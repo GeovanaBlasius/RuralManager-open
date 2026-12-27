@@ -24,6 +24,9 @@ concurrency:
 
 jobs:
   backup:
+    # Desligado ate quem fez o fork/deploy ligar: Settings > Secrets and variables > Actions > Variables,
+    # crie BACKUP_ATIVO = true (alem dos dois secrets). Assim um clone do projeto nao fica falhando todo dia.
+    if: ${{ vars.BACKUP_ATIVO == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:

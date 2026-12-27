@@ -23,7 +23,9 @@ usa só os minutos gratuitos do GitHub Actions (cerca de 2 minutos por dia).
 3. No GitHub: repositório > **Settings > Secrets and variables > Actions > New repository secret**:
    - `SUPABASE_DB_URL` = a URI do passo 1
    - `BACKUP_PASSPHRASE` = a frase do passo 2
-4. Aba **Actions > Backup diario do banco > Run workflow** para testar na hora. Ficou verde: está valendo.
+4. Na mesma tela, aba **Variables**, crie `BACKUP_ATIVO` = `true` (sem ela o workflow fica desligado,
+   para um clone do projeto não ficar falhando todo dia).
+5. Aba **Actions > Backup diario do banco > Run workflow** para testar na hora. Ficou verde: está valendo.
 
 **Baixar e abrir um backup:** Actions > Backup diario do banco > clique numa execução > **Artifacts** >
 baixe o `.zip`, extraia o `.dump.gpg` e rode:
