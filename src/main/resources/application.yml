@@ -54,9 +54,14 @@ rm:
   demo:
     habilitado: ${RM_DEMO_HABILITADO:false}   # true libera a carga dos dados de exemplo do trabalho (so dev/demonstracao)
   email:
-    resend-api-key: ${RM_RESEND_API_KEY:}   # resend.com > API Keys. Em branco, o e-mail so vai pro log.
+    # gmail, resend ou vazio (auto: usa o Gmail se configurado, senao o Resend). Passo a passo em docs/EMAIL.md.
+    provedor: ${RM_EMAIL_PROVEDOR:}
+    resend-api-key: ${RM_RESEND_API_KEY:}   # resend.com > API Keys
     remetente: "${RM_EMAIL_REMETENTE:RuralManager <onboarding@resend.dev>}"
-    # true: cadastro novo so entra apos confirmar o codigo de 6 digitos enviado por e-mail (exige a chave do Resend).
+    # Gmail comum via Google Apps Script (funciona no plano gratuito do Render, que bloqueia SMTP).
+    gmail-script-url: ${RM_GMAIL_SCRIPT_URL:}
+    gmail-script-segredo: ${RM_GMAIL_SCRIPT_SEGREDO:}
+    # true: cadastro novo so entra apos confirmar o codigo de 6 digitos enviado por e-mail (exige um provedor configurado).
     exigir-verificacao: ${RM_EXIGIR_VERIFICACAO_EMAIL:true}
 
 management:

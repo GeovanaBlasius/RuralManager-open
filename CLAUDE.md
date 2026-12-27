@@ -16,7 +16,7 @@ Contexto completo: `docs/CONTEXTO.md`.
 - O Java compila e roda. `mvn test` (precisa do Docker ligado) executa testes unitários e de integração com Testcontainers/Postgres real: isolamento entre produtores, estoque e concorrência, regras de data, login/recuperação/verificação de e-mail, perfis, contrato do relatório e carga de demonstração.
 - Migrations `V1..V12` existem; o Flyway aplica as novas na subida da API (V9 em diante já foram aplicadas no Supabase).
 - Frontend: `tsc`, `vite build` e vitest passam. Regras de negócio documentadas em `docs/REGRAS.md`.
-- Cadastro novo exige confirmar código de 6 dígitos por e-mail (`RM_EXIGIR_VERIFICACAO_EMAIL`, padrão true); sem `RM_RESEND_API_KEY` o cadastro e a recuperação respondem 503. Nos testes, `EmailServico` é substituído por um falso que expõe o código enviado (`codigoEnviadoPara`).
+- Cadastro novo exige confirmar código de 6 dígitos por e-mail (`RM_EXIGIR_VERIFICACAO_EMAIL`, padrão true); o envio sai pelo Gmail (Apps Script, `RM_GMAIL_SCRIPT_URL`/`RM_GMAIL_SCRIPT_SEGREDO`) ou pelo Resend (`RM_RESEND_API_KEY`), escolhido em `EmailServico.escolher` (docs/EMAIL.md); sem nenhum, o cadastro e a recuperação respondem 503. SMTP não serve no Render gratuito (portas bloqueadas). Nos testes, `EmailServico` é substituído por um falso que expõe o código enviado (`codigoEnviadoPara`).
 
 ## Como trabalhar
 1. `mvn test` e `cd frontend && npm run build && npm test` antes de cada commit.
