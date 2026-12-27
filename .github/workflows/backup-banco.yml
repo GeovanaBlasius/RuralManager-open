@@ -1,0 +1,83 @@
+name: Backup diario do banco
+
+# Copia o banco do Supabase todo dia, criptografa com AES-256 e guarda como artefato
+# do GitHub Actions por 14 dias. Nenhuma senha fica no codigo: tudo vem dos Secrets.
+#
+# Configurar uma vez (Settings > Secrets and variables > Actions > New repository secret):
+#   SUPABASE_DB_URL    conexao do "Session pooler" (porta 5432) do Supabase, com a senha. Formato:
+#                      postgresql://postgres.<id-do-projeto>:<SENHA>@aws-0-<regiao>.pooler.supabase.com:5432/postgres
+#   BACKUP_PASSPHRASE  frase longa so sua, para abrir o backup. Guarde num gerenciador de senhas:
+#                      sem ela o backup nao abre.
+# Passo a passo completo e como restaurar: docs/OPERACAO.md, secao "Backup automatico".
+
+on:
+  schedule:
+    - cron: '0 6 * * *'   # 06:00 UTC = 03:00 em Brasilia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup-banco
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Conferir os segredos
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Cadastre os secrets SUPABASE_DB_URL e BACKUP_PASSPHRASE (veja docs/OPERACAO.md)."
+            exit 1
+          fi
+          if [ ${#BACKUP_PASSPHRASE} -lt 20 ]; then
+            echo "::error::BACKUP_PASSPHRASE muito curta: use pelo menos 20 caracteres."
+            exit 1
+          fi
+
+      - name: Instalar o cliente do Postgres 17 (mesma versao do Supabase)
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: Copiar o banco (so o schema public, que e o da aplicacao)
+        run: |
+          set -euo pipefail
+          umask 077
+          ARQ="ruralmanager-$(date -u +%Y%m%d-%H%M).dump"
+          echo "ARQ=$ARQ" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" \
+            --format=custom --no-owner --no-privileges --schema=public --file="$ARQ"
+          # Confere que o arquivo abre e tem as tabelas da aplicacao antes de guardar.
+          TABELAS=$(/usr/lib/postgresql/17/bin/pg_restore --list "$ARQ" | grep -c ' TABLE DATA public ' || true)
+          echo "Tabelas com dados no backup: $TABELAS"
+          if [ "$TABELAS" -lt 10 ]; then
+            echo "::error::Backup com menos tabelas que o esperado ($TABELAS). Confira a conexao."
+            exit 1
+          fi
+
+      - name: Criptografar (AES-256) e apagar o arquivo aberto
+        run: |
+          set -euo pipefail
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 --output "$ARQ.gpg" "$ARQ"
+          shred -u "$ARQ"
+          ls -l "$ARQ.gpg"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ env.ARQ }}
+          path: ${{ env.ARQ }}.gpg
+          retention-days: 14
+          if-no-files-found: error

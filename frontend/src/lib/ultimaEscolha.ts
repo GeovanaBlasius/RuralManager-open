@@ -1,0 +1,42 @@
+/**
+ * Lembra a ultima safra (e cultura) usada num lancamento, para o proximo formulario ja vir com ela.
+ * Quem lanca gasto no campo quase sempre esta na mesma safra: isso poupa um toque e um erro por lancamento.
+ * Guarda so o id, por usuario, neste aparelho.
+ */
+const CAMPOS_LEMBRADOS = ['safraId'] as const;
+type Armazenamento = Pick<Storage, 'getItem' | 'setItem'>;
+
+const chave = (usuarioId: number, campo: string) => `rm:ultima:${usuarioId}:${campo}`;
+
+export function lembrarEscolhas(arm: Armazenamento, usuarioId: number, valores: Record<string, string>): void {
+  for (const c of CAMPOS_LEMBRADOS) {
+    const v = valores[c];
+    if (!v) continue;
+    try {
+      arm.setItem(chave(usuarioId, c), v);
+    } catch {
+      // armazenamento cheio ou bloqueado: so nao lembra
+    }
+  }
+}
+
+/**
+ * Valores para pre-preencher um formulario novo. O filtro escolhido na tela vale mais do que a lembranca;
+ * campos que o formulario nao tem sao ignorados.
+ */
+export function valoresSugeridos(
+  arm: Pick<Storage, 'getItem'>, usuarioId: number, camposDoFormulario: string[], filtro?: { parametro: string; valor: string },
+): Record<string, string> {
+  const r: Record<string, string> = {};
+  for (const c of CAMPOS_LEMBRADOS) {
+    if (!camposDoFormulario.includes(c)) continue;
+    try {
+      const v = arm.getItem(chave(usuarioId, c));
+      if (v) r[c] = v;
+    } catch {
+      // ignora
+    }
+  }
+  if (filtro?.valor && camposDoFormulario.includes(filtro.parametro)) r[filtro.parametro] = filtro.valor;
+  return r;
+}

@@ -1,0 +1,413 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="RuralManager: gestão da lavoura no celular e no computador" width="100%">
+</p>
+
+<p align="center">
+
+![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20(Supabase)-336791?logo=postgresql)
+![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?logo=pwa)
+![CI](https://github.com/GeovanaBlasius/RuralManager-open/actions/workflows/ci.yml/badge.svg)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
+</p>
+
+---
+
+# Sumário
+
+- [Sobre o Projeto](#sobre-o-projeto)
+- [Objetivos](#objetivos)
+- [Funcionalidades](#funcionalidades)
+- [Capturas de Tela](#capturas-de-tela)
+- [Instalação](#instalação)
+- [Executando pelo Código-Fonte](#executando-pelo-código-fonte)
+- [Estrutura do Projeto](#estrutura-do-projeto)
+- [Tecnologias](#tecnologias)
+- [Fluxo de Uso](#fluxo-de-uso)
+- [Modelo de Dados](#modelo-de-dados)
+- [Testes](#testes)
+- [Segurança e Backup](#segurança-e-backup)
+- [Variáveis de Ambiente](#variáveis-de-ambiente)
+- [Deploy](#deploy)
+- [Limitações Conhecidas](#limitações-conhecidas)
+- [Autoria](#autoria)
+- [Licença](#licença)
+
+---
+
+# Sobre o Projeto
+
+O **RuralManager** é um sistema de gestão agrícola para **pequenos e médios produtores rurais**: safras, culturas, colheitas, gastos, vendas, estoque e relatórios de lucro, custo por hectare e produtividade.
+
+É um site responsivo que **se instala como aplicativo** (PWA) no celular e no computador. A ideia é lançar o gasto do diesel ou a colheita do dia **direto da lavoura, no celular**, e ver o resultado da safra no computador do escritório, tudo na mesma conta.
+
+O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13 entidades), passou por um protótipo em Java + MySQL e virou uma aplicação real, em uso por uma família produtora de Santa Catarina.
+
+---
+
+# Objetivos
+
+- Tirar o controle da produção do caderno e da planilha solta;
+- Mostrar **quanto cada safra e cada cultura deu de lucro**, por hectare;
+- Permitir que **mais de uma pessoa da família lance dados** na mesma conta;
+- Funcionar bem **no celular, no sol e com internet ruim**;
+- Ser simples o bastante para quem não gosta de computador.
+
+---
+
+# Funcionalidades
+
+- 🌱 **Safras e culturas**: o que foi plantado, variedade, área e data do plantio;
+- 💸 **Gastos** por safra, cultura ou colheita (sementes, adubo, diesel, mão de obra…);
+- 🌾 **Colheitas** em qualquer unidade (saca, kg, tonelada, caixa) e **outras saídas** (consumo, semente guardada, perda, doação);
+- 🛒 **Vendas** com vários itens, mostrando a unidade, o estoque disponível e o subtotal de cada item;
+- 📦 **Estoque por colheita**: colhido − vendido − outras saídas, nunca negativo (trava no banco contra venda duplicada);
+- 📊 **Painel e relatório da safra**: receita, custo, resultado, margem, custo/ha, receita/ha, produtividade kg/ha e retorno por cultura, com gráficos;
+- 📄 **Exportação**: planilha CSV (abre no Excel em português, protegida contra fórmulas injetadas) e PDF pelo botão "Salvar em PDF";
+- 👨‍👩‍👧 **Equipe**: o titular adiciona operadores (pai, cônjuge, filho, contador) que lançam dados na mesma conta;
+- 📶 **Sem internet**: gasto, colheita e saída lançados offline ficam no aparelho e são enviados sozinhos quando a conexão volta;
+- ☀️ **Tema claro** para ler no sol, tema escuro (padrão) ou automático pelo aparelho;
+- 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo" e a última safra usada já vem preenchida;
+- 📲 **Instalável** no Android, iPhone, Windows, Mac e Linux, com atalhos no ícone (lançar gasto, colheita, venda);
+- 🔐 Login com confirmação de e-mail, recuperação de senha e canal de suporte com painel de administrador;
+- 💾 **Backup automático diário** do banco, criptografado.
+
+---
+
+# Capturas de Tela
+
+| Início no celular | Tema claro (sol) | Nova venda | Relatório da safra |
+| --- | --- | --- | --- |
+| ![Início](docs/screenshots/inicio-celular.jpg) | ![Tema claro](docs/screenshots/inicio-celular-tema-claro.jpg) | ![Venda](docs/screenshots/venda-celular.jpg) | ![Relatório](docs/screenshots/relatorio-celular.jpg) |
+
+| Painel no computador | Gastos no computador (tema claro) |
+| --- | --- |
+| ![Painel](docs/screenshots/painel-computador.jpg) | ![Gastos](docs/screenshots/gastos-computador-tema-claro.jpg) |
+
+---
+
+# Instalação
+
+## Usuário final (celular ou computador)
+
+Não precisa baixar nada de loja nem instalar Java. O RuralManager é um **PWA**: abre no navegador e vira aplicativo com ícone na tela inicial.
+
+👉 Abra o endereço do front publicado (no Render, algo como `https://ruralmanager-web.onrender.com`; veja [Deploy](#deploy) para publicar o seu).
+
+| Aparelho | Como instalar |
+| --- | --- |
+| **Android** | Abra o link no **Chrome** → menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**) |
+| **iPhone / iPad** | Abra o link no **Safari** → **Compartilhar** → **Adicionar à Tela de Início** |
+| **Windows / Mac / Linux** | Abra o link no **Chrome** ou **Edge** → ícone de instalar na barra de endereço (ou menu → **Instalar RuralManager**) |
+
+Depois de instalado ele abre em tela cheia, se atualiza sozinho e aparece no menu Iniciar / na gaveta de apps como qualquer programa. Dentro do app, **Mais > Instalar o app** mostra o passo a passo do aparelho que estiver usando.
+
+> Na hospedagem gratuita o servidor "dorme" depois de 15 minutos sem uso. O primeiro acesso pode levar até 1 minuto: o app avisa e tenta de novo sozinho.
+
+### Outra pessoa lançando dados na sua conta
+
+Para o pai, o irmão ou o contador mandarem as informações para a mesma conta:
+
+1. Quem é titular entra em **Mais > Equipe > Convidar operador** e cadastra a pessoa com nome, e-mail e uma senha inicial combinada pessoalmente;
+2. A pessoa instala o app no celular dela (tabela acima) e entra com esse e-mail e essa senha;
+3. Tudo o que ela lançar cai direto na conta do titular. Operador lança e consulta, mas não mexe na equipe.
+
+Guia curto para mandar para a família: [`docs/INSTALAR.md`](docs/INSTALAR.md).
+
+---
+
+# Executando pelo Código-Fonte
+
+## Pré-requisitos
+
+- JDK 21 e Maven 3.9+
+- Node 22+
+- Um Postgres (local ou Supabase); as tabelas são criadas pelo Flyway na subida
+- Docker, só para os testes de integração e para o `docker compose`
+
+## Passo a passo
+
+```bash
+git clone https://github.com/GeovanaBlasius/RuralManager-open.git
+cd RuralManager-open
+
+cp .env.example .env          # preencha RM_DB_URL, RM_DB_PASSWORD e RM_JWT_SECRET
+set -a; source .env; set +a
+mvn spring-boot:run            # API em http://localhost:8080 (confira /actuator/health/readiness)
+
+cd frontend
+npm install
+npm run dev                    # app em http://localhost:5173, com proxy /api -> :8080
+```
+
+Sem chave do Resend, use `RM_EXIGIR_VERIFICACAO_EMAIL=false` **só em desenvolvimento** para conseguir criar conta. Com `RM_DEMO_HABILITADO=true`, **Mais > Dados de demonstração** carrega os dados de exemplo do trabalho de Banco de Dados.
+
+## Com Docker
+
+```bash
+docker compose up --build      # API + front (nginx) em http://localhost:8081
+```
+
+---
+
+# Estrutura do Projeto
+
+```text
+RuralManager
+│
+├── .github/workflows/
+│   ├── ci.yml                 # testes do front e do back em todo push e PR
+│   └── backup-banco.yml       # backup diário criptografado do banco
+│
+├── src/main/java/br/com/ruralmanager/
+│   ├── auth/                  # cadastro, login, verificação de e-mail, recuperação de senha
+│   ├── seguranca/             # JWT, Spring Security, limitador de tentativas
+│   ├── produtor/              # produtor (dono dos dados)
+│   ├── producao/              # safra, cultura, colheita, gasto, saída
+│   ├── comercial/             # cliente, venda (fatura) e itens
+│   ├── catalogo/              # produtos, unidades, categorias de gasto, destinos
+│   ├── relatorio/             # painel e relatório da safra (SQL agregado)
+│   ├── suporte/               # chamados de suporte
+│   ├── email/                 # envio de e-mail (Resend)
+│   ├── demo/                  # carga dos dados de exemplo
+│   ├── comum/                 # paginação, erros padronizados, CPF/CNPJ, datas
+│   └── config/                # auditoria JPA, relógio
+│
+├── src/main/resources/db/migration/   # V1__produtor.sql … V12__verificacao_email.sql
+├── src/test/                  # testes unitários (*Test) e de integração (*IT)
+│
+├── frontend/                  # React + Vite + PWA
+│   ├── src/pages/             # Painel, Vendas, Estoque, Relatório, Equipe, Mais…
+│   ├── src/resources/         # CRUD genérico guiado por definicoes.ts
+│   ├── src/ui/                # layout, componentes, gráficos, avisos
+│   ├── src/lib/               # tema, fila offline, exportação, formatação
+│   ├── nginx.conf             # servidor do front em produção
+│   └── seguranca.inc          # cabeçalhos de segurança (CSP, HSTS…)
+│
+├── docs/                      # contexto, regras, operação, instalação, material acadêmico
+├── scripts/                   # backup e restauração do banco
+├── Dockerfile                 # imagem da API
+├── docker-compose.yml         # API + front locais
+└── render.yaml                # blueprint de deploy no Render
+```
+
+---
+
+# Tecnologias
+
+| Tecnologia | Finalidade |
+| --- | --- |
+| Java 21 + Spring Boot 3.3 | API REST |
+| Spring Security (JWT HS256, BCrypt 12) | Autenticação stateless |
+| Spring Data JPA + Flyway | Acesso ao banco e migrations versionadas |
+| PostgreSQL 17 (Supabase) | Banco de dados |
+| React 18 + TypeScript + Vite | Interface |
+| TanStack Query + React Router 7 | Dados no front e navegação |
+| vite-plugin-pwa (Workbox) | Instalação e funcionamento offline |
+| JUnit 5 + Testcontainers + Vitest | Testes (com Postgres real) |
+| Docker + nginx + Render | Empacotamento e hospedagem |
+| GitHub Actions | CI e backup automático |
+
+---
+
+# Fluxo de Uso
+
+```text
+Cadastrar a safra (ex.: 2025/2026)
+      │
+      ▼
+Cadastrar as culturas (o que foi plantado, área, data)
+      │
+      ├── Lançar gastos ao longo da safra (no celular, na hora)
+      │
+      ▼
+Registrar as colheitas
+      │
+      ├── Vendas (baixam o estoque)
+      └── Outras saídas (consumo, semente, perda)
+      │
+      ▼
+Relatório da safra: lucro, margem, custo/ha, produtividade
+      │
+      └── Exportar planilha ou PDF
+```
+
+---
+
+# Modelo de Dados
+
+Treze entidades e treze relacionamentos, com duas entidades associativas (Cultura liga Safra e Produto; Item da Fatura liga Fatura e Colheita):
+
+```mermaid
+erDiagram
+    PRODUTOR ||--o{ SAFRA : possui
+    SAFRA ||--o{ CULTURA : contem
+    PRODUTO ||--o{ CULTURA : "e o produto de"
+    SAFRA ||--o{ GASTO : acumula
+    CULTURA ||--o{ GASTO : "classifica (opcional)"
+    CULTURA ||--o{ COLHEITA : produz
+    UNIDADE_MEDIDA ||--o{ COLHEITA : mede
+    CATEGORIA ||--o{ GASTO : classifica
+    COLHEITA ||--o{ GASTO : "classifica (opcional)"
+    COLHEITA ||--o{ ITEM_FATURA : vende
+    COLHEITA ||--o{ SAIDA : destina
+    DESTINO ||--o{ SAIDA : classifica
+    CLIENTE ||--o{ FATURA : realiza
+    FATURA ||--o{ ITEM_FATURA : contem
+
+    PRODUTOR {
+        string cpf
+        string nome
+    }
+    SAFRA {
+        int ano_inicio
+        int ano_fim
+    }
+    CULTURA {
+        string variedade
+        decimal area_ha
+        date data_plantio
+    }
+    COLHEITA {
+        decimal quantidade
+        date data_colheita
+    }
+    GASTO {
+        string descricao
+        decimal valor
+        date data_gasto
+    }
+    SAIDA {
+        decimal quantidade
+        date data_saida
+    }
+    CLIENTE {
+        string nome
+        string cpf_cnpj
+    }
+    FATURA {
+        date data_compra
+    }
+    ITEM_FATURA {
+        decimal quantidade
+        decimal preco_unitario
+    }
+```
+
+## Diferenças em relação ao trabalho de Banco de Dados
+
+- **Postgres no lugar de MySQL** (Supabase), com `IDENTITY`/`NUMERIC` e `CHECK` com regex para CPF/CNPJ;
+- **Tabelas `usuario` e `chamado_suporte`**: a aplicação real precisa de login, equipe e suporte;
+- **`produtor_id` em toda tabela de dono**: multi-tenant, cada produtor isolado dos demais;
+- **CPF/CNPJ do cliente único por produtor**, não globalmente (nota na RN26 de [`docs/REGRAS.md`](docs/REGRAS.md));
+- **Regras que o MySQL faria por gatilho foram para a camada de serviço Java**; o que dá para expressar como `CHECK`/`UNIQUE`/chave estrangeira está no banco.
+
+Regra a regra, do enunciado até a classe Java e o teste que garante cada uma: [`docs/REGRAS.md`](docs/REGRAS.md).
+
+---
+
+# Testes
+
+| Comando | O que roda |
+| --- | --- |
+| `mvn test` | Unitários (`*Test`) e integração (`*IT`) com Postgres real via Testcontainers (**Docker ligado**) |
+| `cd frontend && npm test` | Lógica do front com Vitest (cliente HTTP, formatação, exportação, fila offline, tema, última escolha) |
+| `cd frontend && npm run build` | Checagem de tipos e build de produção |
+
+Os testes de integração cobrem isolamento entre produtores, estoque e concorrência, regras de data, login, recuperação e verificação de e-mail, perfis (Operador/Produtor/Admin), contrato do relatório, busca, superfície exposta da API e carga de demonstração. O perfil `test` usa um segredo JWT fixo que existe só para os testes. O **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo isso em cada push e pull request.
+
+---
+
+# Segurança e Backup
+
+- JWT stateless (8 h), BCrypt(12), CPF/CNPJ validados por dígito verificador;
+- **Isolamento total entre produtores**: o produtor vem só do token, toda consulta filtra pelo dono, registro de outro produtor responde 404;
+- Trava de linha no estoque contra venda duplicada em corrida;
+- Limitador de tentativas de login e de código de recuperação;
+- Confirmação de e-mail no cadastro (código de 6 dígitos guardado só como hash);
+- Front servido com **CSP restritiva, HSTS e Permissions-Policy**, sem scripts de terceiros; API com `default-src 'none'`;
+- RLS ligado no Supabase sem policies (fecha a API REST pública do Supabase);
+- Dependências de produção do front sem vulnerabilidades conhecidas (`npm audit` no CI);
+- **Backup diário criptografado (AES-256)** do banco pelo GitHub Actions, com 14 dias de histórico e script de restauração testado. Configuração em [`docs/OPERACAO.md`](docs/OPERACAO.md).
+
+O token fica em `localStorage` para o PWA continuar logado; o risco de XSS é mitigado pela CSP, pela validade curta e por não haver HTML injetado no código. Se um dia API e front ficarem no mesmo domínio, o caminho é migrar para cookie `HttpOnly`.
+
+Achou uma falha? Veja [`SECURITY.md`](SECURITY.md).
+
+---
+
+# Variáveis de Ambiente
+
+Modelo completo em [`.env.example`](.env.example). **Nenhuma senha fica no código.**
+
+| Variável | Descrição |
+| --- | --- |
+| `RM_DB_URL` | JDBC do Postgres/Supabase (`sslmode=require`) |
+| `RM_DB_USER` / `RM_DB_PASSWORD` | Credenciais do banco |
+| `RM_JWT_SECRET` | Segredo do token, 32+ caracteres (`openssl rand -base64 48`) |
+| `RM_JWT_MINUTOS` | Validade do token (padrão 480) |
+| `RM_CORS_ORIGENS` | Endereço(s) do front, separados por vírgula |
+| `RM_RESEND_API_KEY` | Chave do [Resend](https://resend.com). Sem ela, cadastro com verificação e recuperação de senha respondem 503 |
+| `RM_EMAIL_REMETENTE` | Remetente. O padrão `onboarding@resend.dev` só entrega para o dono da conta Resend |
+| `RM_EXIGIR_VERIFICACAO_EMAIL` | `true` (padrão) exige o código de 6 dígitos no cadastro |
+| `RM_DEMO_HABILITADO` | `true` libera os dados de demonstração (nunca em produção) |
+| `RM_ADMIN_EMAIL` / `RM_ADMIN_SENHA` | Cria o administrador inicial na subida (senha 12+) |
+| `RM_OPENAPI` | `true` liga o Swagger (só em desenvolvimento) |
+| `VITE_API_URL` | (front) endereço da API quando front e API estão em domínios diferentes |
+
+Secrets do GitHub, só para o backup: `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
+
+---
+
+# Deploy
+
+**Render.com + Supabase (gratuito):** o repositório tem um [`render.yaml`](render.yaml) pronto.
+
+1. **Supabase**: crie o projeto e copie a URL **JDBC** do *Session pooler* (porta 5432) e a senha. O Flyway cria as tabelas;
+2. **Resend**: crie a API Key (e verifique um domínio para enviar e-mail a qualquer pessoa);
+3. **Render**: **New > Blueprint** com este repositório. Ele propõe `ruralmanager-api` e `ruralmanager-web`;
+4. Preencha os segredos: `RM_DB_URL`, `RM_DB_PASSWORD`, `RM_JWT_SECRET`, `RM_RESEND_API_KEY`, `RM_ADMIN_EMAIL`, `RM_ADMIN_SENHA`. Deixe `RM_OPENAPI=false` e não defina `RM_DEMO_HABILITADO`;
+5. Se o Render acrescentar sufixo aos nomes (ex. `ruralmanager-web-abcd`), ajuste `RM_CORS_ORIGENS` na API e `VITE_API_URL` no front;
+6. Teste `https://SUA-API.onrender.com/actuator/health/readiness` (deve mostrar `UP`) e crie uma conta;
+7. **Configure o backup** ([`docs/OPERACAO.md`](docs/OPERACAO.md)) no mesmo dia.
+
+O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na subida da API. Se o repositório ficar **privado**, o Render continua puxando o código pela conexão do GitHub já autorizada: confira em *Render > Account Settings > Git Providers* (ou no GitHub, *Settings > Applications > Render*) que o Render tem acesso a este repositório.
+
+---
+
+# Limitações Conhecidas
+
+- **Plano gratuito do Render**: a API dorme após 15 min; o primeiro acesso leva até ~1 min;
+- **Offline**: só gasto, colheita e saída; relatórios e listas precisam de internet. Refazer à mão um lançamento que está na fila duplica;
+- **Token em `localStorage`**: não há revogação antes de expirar, além de desativar o usuário;
+- **Limitador de tentativas por instância**: para várias instâncias, use rate limit no gateway;
+- **Exportação**: CSV e PDF do navegador; ainda sem XLSX;
+- **Janela do plantio**: usa o ano da safra, não datas exatas;
+- **Testes de tela**: ainda não há testes automáticos de interface (só de lógica).
+
+---
+
+# Autoria
+
+Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)), Ciência da Computação, IFC Campus Rio do Sul.
+
+Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção) e [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+---
+
+# Licença
+
+Este projeto está licenciado sob a [Licença MIT](LICENSE).
+
+---
+
+<div align="center">
+
+Desenvolvido no curso de **Ciência da Computação**
+
+**INSTITUTO FEDERAL CATARINENSE - CAMPUS RIO DO SUL**
+
+</div>
