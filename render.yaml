@@ -19,11 +19,16 @@ services:
         value: "480"
       - key: RM_CORS_ORIGENS
         value: "https://ruralmanager-web.onrender.com"   # troque pela URL real do front se o Render acrescentar sufixo
-      # Obrigatoria: sem ela nao sai e-mail e o cadastro novo (com verificacao) e a recuperacao de senha ficam indisponiveis.
+      # E-mail: configure o Brevo (RM_BREVO_API_KEY) ou o Resend (RM_RESEND_API_KEY). Sem nenhum, o cadastro
+      # novo (com verificacao) e a recuperacao de senha ficam indisponiveis. Passo a passo em docs/EMAIL.md.
+      - key: RM_EMAIL_PROVEDOR
+        sync: false
+      - key: RM_BREVO_API_KEY
+        sync: false
       - key: RM_RESEND_API_KEY
         sync: false
-      # Troque pelo remetente de um dominio verificado no Resend. O padrao (onboarding@resend.dev)
-      # so entrega para o e-mail dono da conta Resend.
+      # No Brevo: o e-mail confirmado como remetente (ex.: RuralManager <voce@gmail.com>). No Resend: um
+      # remetente do dominio verificado; o padrao (onboarding@resend.dev) so entrega para o dono da conta.
       - key: RM_EMAIL_REMETENTE
         value: "RuralManager <onboarding@resend.dev>"
       - key: RM_EXIGIR_VERIFICACAO_EMAIL

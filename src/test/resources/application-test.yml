@@ -7,5 +7,7 @@ rm:
     jwt-expiracao-minutos: 480
     cors-origens: http://localhost:5173
   email:
+    provedor: ""
     resend-api-key: ""
+    brevo-api-key: ""
     remetente: "RuralManager <onboarding@resend.dev>"
