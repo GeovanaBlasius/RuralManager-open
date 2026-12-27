@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
  * enviar configurado e {@link #enviar} devolve true so quando o provedor aceitou a mensagem. Os detalhes
  * de uma falha ficam no log, nunca na resposta ao cliente.
  *
- * Provedores: Gmail via Apps Script (RM_GMAIL_SCRIPT_URL + RM_GMAIL_SCRIPT_SEGREDO) ou Resend
- * (RM_RESEND_API_KEY). Com RM_EMAIL_PROVEDOR vazio, o Gmail tem preferencia quando esta configurado.
- * Passo a passo em docs/EMAIL.md.
+ * Provedores: Brevo (RM_BREVO_API_KEY) ou Resend (RM_RESEND_API_KEY). Com RM_EMAIL_PROVEDOR vazio, o
+ * Brevo tem preferencia quando esta configurado. SMTP nao e usado: o plano gratuito do Render bloqueia
+ * as portas de SMTP. Passo a passo em docs/EMAIL.md.
  */
 @Service
 @EnableConfigurationProperties(PropriedadesEmail.class)
@@ -30,7 +30,7 @@ public class EmailServico {
     public EmailServico(PropriedadesEmail props) {
         this.transporte = escolher(props).orElse(null);
         if (transporte == null) {
-            log.warn("Nenhum envio de e-mail configurado (Gmail ou Resend): cadastro com verificacao e "
+            log.warn("Nenhum envio de e-mail configurado (Brevo ou Resend): cadastro com verificacao e "
                     + "recuperacao de senha ficam indisponiveis. Veja docs/EMAIL.md.");
         } else {
             log.info("E-mails transacionais saem por: {}", transporte.nome());
@@ -60,35 +60,37 @@ public class EmailServico {
         String remetente = vazio(props.remetente()) ? REMETENTE_PADRAO : props.remetente().trim();
         String provedor = vazio(props.provedor()) ? "auto" : props.provedor().trim().toLowerCase(Locale.ROOT);
 
-        boolean temGmail = !vazio(props.gmailScriptUrl()) && !vazio(props.gmailScriptSegredo());
-        boolean temResend = !vazio(props.resendApiKey());
-        if (temGmail && !TransporteGmailScript.urlValida(props.gmailScriptUrl())) {
-            log.error("RM_GMAIL_SCRIPT_URL invalida: precisa ser a URL do app da Web do Apps Script "
-                    + "(https://script.google.com/macros/s/.../exec). O Gmail nao sera usado.");
-            temGmail = false;
+        boolean temBrevo = !vazio(props.brevoApiKey());
+        String emailRemetente = emailDoRemetente(remetente);
+        if (temBrevo && (emailRemetente == null || emailRemetente.endsWith("@resend.dev"))) {
+            log.error("RM_EMAIL_REMETENTE precisa ser o e-mail confirmado como remetente no Brevo "
+                    + "(ex.: RuralManager <voce@gmail.com>). O Brevo nao sera usado.");
+            temBrevo = false;
         }
-        if (temGmail && props.gmailScriptSegredo().trim().length() < 24) {
-            log.error("RM_GMAIL_SCRIPT_SEGREDO curto demais (minimo 24 caracteres). O Gmail nao sera usado.");
-            temGmail = false;
-        }
-
-        Optional<Transporte> gmail = temGmail
-                ? Optional.of(new TransporteGmailScript(props.gmailScriptUrl(), props.gmailScriptSegredo().trim(),
-                        nomeDoRemetente(remetente)))
+        Optional<Transporte> brevo = temBrevo
+                ? Optional.of(new TransporteBrevo(props.brevoApiKey().trim(), nomeDoRemetente(remetente), emailRemetente))
                 : Optional.empty();
-        Optional<Transporte> resend = temResend
-                ? Optional.of(new TransporteResend(props.resendApiKey().trim(), remetente))
-                : Optional.empty();
+        Optional<Transporte> resend = vazio(props.resendApiKey())
+                ? Optional.empty()
+                : Optional.of(new TransporteResend(props.resendApiKey().trim(), remetente));
 
         return switch (provedor) {
-            case "gmail" -> avisarSeVazio(gmail, "RM_EMAIL_PROVEDOR=gmail, mas o Gmail nao esta configurado.");
+            case "brevo" -> avisarSeVazio(brevo, "RM_EMAIL_PROVEDOR=brevo, mas o Brevo nao esta configurado.");
             case "resend" -> avisarSeVazio(resend, "RM_EMAIL_PROVEDOR=resend, mas RM_RESEND_API_KEY esta vazia.");
-            case "auto" -> gmail.isPresent() ? gmail : resend;
+            case "auto" -> brevo.isPresent() ? brevo : resend;
             default -> {
-                log.error("RM_EMAIL_PROVEDOR='{}' desconhecido (use gmail, resend ou deixe vazio).", provedor);
+                log.error("RM_EMAIL_PROVEDOR='{}' desconhecido (use brevo, resend ou deixe vazio).", provedor);
                 yield Optional.empty();
             }
         };
+    }
+
+    /** "RuralManager <x@y.com>" vira "x@y.com"; "x@y.com" fica igual; sem @, null. */
+    static String emailDoRemetente(String remetente) {
+        int i = remetente.indexOf('<');
+        int j = remetente.indexOf('>', i + 1);
+        String email = (i >= 0 && j > i ? remetente.substring(i + 1, j) : remetente).trim().toLowerCase(Locale.ROOT);
+        return email.matches("[^\\s@<>,;]+@[^\\s@<>,;]+\\.[^\\s@<>,;]+") ? email : null;
     }
 
     /** "RuralManager <x@y>" vira "RuralManager"; sem nome, "RuralManager". */

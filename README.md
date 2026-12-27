@@ -350,11 +350,10 @@ Modelo completo em [`.env.example`](.env.example). **Nenhuma senha fica no códi
 | `RM_JWT_SECRET` | Segredo do token, 32+ caracteres (`openssl rand -base64 48`) |
 | `RM_JWT_MINUTOS` | Validade do token (padrão 480) |
 | `RM_CORS_ORIGENS` | Endereço(s) do front, separados por vírgula |
-| `RM_EMAIL_PROVEDOR` | `gmail`, `resend` ou vazio (usa o Gmail se configurado, senão o Resend). Veja [docs/EMAIL.md](docs/EMAIL.md) |
-| `RM_GMAIL_SCRIPT_URL` | URL do app da Web do Google Apps Script que envia pelo Gmail (sem domínio próprio) |
-| `RM_GMAIL_SCRIPT_SEGREDO` | Segredo compartilhado com esse script (gerado pela função `criarSegredo`) |
+| `RM_EMAIL_PROVEDOR` | `brevo`, `resend` ou vazio (usa o Brevo se configurado, senão o Resend). Veja [docs/EMAIL.md](docs/EMAIL.md) |
+| `RM_BREVO_API_KEY` | Chave do [Brevo](https://www.brevo.com) (grátis, 300 e-mails por dia, sem domínio próprio) |
 | `RM_RESEND_API_KEY` | Chave do [Resend](https://resend.com). Sem nenhum provedor, cadastro com verificação e recuperação de senha respondem 503 |
-| `RM_EMAIL_REMETENTE` | Remetente. No Resend, o padrão `onboarding@resend.dev` só entrega para o dono da conta. No Gmail, só o nome é usado |
+| `RM_EMAIL_REMETENTE` | Remetente. No Resend, o padrão `onboarding@resend.dev` só entrega para o dono da conta. No Brevo, precisa ser o e-mail confirmado como remetente |
 | `RM_EXIGIR_VERIFICACAO_EMAIL` | `true` (padrão) exige o código de 6 dígitos no cadastro |
 | `RM_DEMO_HABILITADO` | `true` libera os dados de demonstração (nunca em produção) |
 | `RM_ADMIN_EMAIL` / `RM_ADMIN_SENHA` | Cria o administrador inicial na subida (senha 12+) |
@@ -372,7 +371,7 @@ Secrets do GitHub, só para o backup: `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
 1. **Supabase**: crie o projeto e copie a URL **JDBC** do *Session pooler* (porta 5432) e a senha. O Flyway cria as tabelas;
 2. **Resend**: crie a API Key (e verifique um domínio para enviar e-mail a qualquer pessoa);
 3. **Render**: **New > Blueprint** com este repositório. Ele propõe `ruralmanager-api` e `ruralmanager-web`;
-4. Preencha os segredos: `RM_DB_URL`, `RM_DB_PASSWORD`, `RM_JWT_SECRET`, o e-mail (`RM_GMAIL_SCRIPT_URL` e `RM_GMAIL_SCRIPT_SEGREDO`, ou `RM_RESEND_API_KEY`; veja [docs/EMAIL.md](docs/EMAIL.md)), `RM_ADMIN_EMAIL`, `RM_ADMIN_SENHA`. Deixe `RM_OPENAPI=false` e não defina `RM_DEMO_HABILITADO`;
+4. Preencha os segredos: `RM_DB_URL`, `RM_DB_PASSWORD`, `RM_JWT_SECRET`, o e-mail (`RM_BREVO_API_KEY` ou `RM_RESEND_API_KEY`, mais `RM_EMAIL_REMETENTE`; veja [docs/EMAIL.md](docs/EMAIL.md)), `RM_ADMIN_EMAIL`, `RM_ADMIN_SENHA`. Deixe `RM_OPENAPI=false` e não defina `RM_DEMO_HABILITADO`;
 5. Se o Render acrescentar sufixo aos nomes (ex. `ruralmanager-web-abcd`), ajuste `RM_CORS_ORIGENS` na API e `VITE_API_URL` no front;
 6. Teste `https://SUA-API.onrender.com/actuator/health/readiness` (deve mostrar `UP`) e crie uma conta;
 7. **Configure o backup** ([`docs/OPERACAO.md`](docs/OPERACAO.md)) no mesmo dia.

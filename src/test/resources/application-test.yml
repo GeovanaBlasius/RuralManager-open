@@ -9,6 +9,5 @@ rm:
   email:
     provedor: ""
     resend-api-key: ""
-    gmail-script-url: ""
-    gmail-script-segredo: ""
+    brevo-api-key: ""
     remetente: "RuralManager <onboarding@resend.dev>"

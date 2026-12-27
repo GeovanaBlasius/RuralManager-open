@@ -24,7 +24,7 @@ final class TransporteResend implements Transporte {
                 .build();
         if (remetente.contains("onboarding@resend.dev")) {
             log.warn("Remetente de teste do Resend em uso: so e entregue ao e-mail dono da conta Resend. "
-                    + "Verifique um dominio e ajuste RM_EMAIL_REMETENTE, ou use o Gmail (docs/EMAIL.md).");
+                    + "Verifique um dominio e ajuste RM_EMAIL_REMETENTE, ou use o Brevo (docs/EMAIL.md).");
         }
     }
 
