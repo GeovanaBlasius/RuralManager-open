@@ -1,5 +1,7 @@
 package br.com.ruralmanager.comercial;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.comercial.ComercialDtos.ClienteRequest;
 import br.com.ruralmanager.comercial.ComercialDtos.ClienteResponse;
 import br.com.ruralmanager.comum.Documentos;
@@ -19,9 +21,11 @@ public class ClienteServico {
     private final FaturaRepository faturas;
     private final ProdutorRepository produtores;
     private final ContextoUsuario contexto;
+    private final Auditoria auditoria;
 
     public ClienteServico(ClienteRepository clientes, FaturaRepository faturas, ProdutorRepository produtores,
-                          ContextoUsuario contexto) {
+                          ContextoUsuario contexto, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.clientes = clientes;
         this.faturas = faturas;
         this.produtores = produtores;
@@ -82,6 +86,7 @@ public class ClienteServico {
             throw new RegraDeNegocioException("Este cliente tem vendas registradas e não pode ser excluído.");
         }
         clientes.delete(c);
+        auditoria.registrar(EventoAuditoria.CLIENTE_EXCLUIDO, contexto.atual().id(), contexto.produtorId(), "cliente:" + id);
     }
 
     private String documento(ClienteRequest req) {

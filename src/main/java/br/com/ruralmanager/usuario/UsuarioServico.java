@@ -1,5 +1,7 @@
 package br.com.ruralmanager.usuario;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.comum.RecursoNaoEncontradoException;
 import br.com.ruralmanager.comum.RegraDeNegocioException;
 import br.com.ruralmanager.produtor.ProdutorRepository;
@@ -22,9 +24,11 @@ public class UsuarioServico {
     private final ProdutorRepository produtores;
     private final PasswordEncoder encoder;
     private final ContextoUsuario contexto;
+    private final Auditoria auditoria;
 
     public UsuarioServico(UsuarioRepository usuarios, ProdutorRepository produtores, PasswordEncoder encoder,
-                          ContextoUsuario contexto) {
+                          ContextoUsuario contexto, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.produtores = produtores;
         this.encoder = encoder;
@@ -45,7 +49,9 @@ public class UsuarioServico {
         }
         Usuario u = new Usuario(req.nome(), req.email(), encoder.encode(req.senha()), PerfilUsuario.OPERADOR,
                 produtores.getReferenceById(contexto.produtorId()));
-        return UsuarioResponse.de(usuarios.save(u));
+        Usuario salvo = usuarios.save(u);
+        auditoria.registrar(EventoAuditoria.OPERADOR_CRIADO, contexto.atual().id(), contexto.produtorId(), "usuario:" + salvo.getId());
+        return UsuarioResponse.de(salvo);
     }
 
     @Transactional
@@ -62,6 +68,8 @@ public class UsuarioServico {
         } else {
             u.desativar();
         }
+        auditoria.registrar(ativo ? EventoAuditoria.OPERADOR_REATIVADO : EventoAuditoria.OPERADOR_DESATIVADO,
+                contexto.atual().id(), contexto.produtorId(), "usuario:" + u.getId());
         return UsuarioResponse.de(u);
     }
 }

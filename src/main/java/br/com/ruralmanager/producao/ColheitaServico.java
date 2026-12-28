@@ -1,5 +1,7 @@
 package br.com.ruralmanager.producao;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.catalogo.UnidadeMedida;
 import br.com.ruralmanager.catalogo.UnidadeMedidaRepository;
 import br.com.ruralmanager.comercial.ItemFaturaRepository;
@@ -33,10 +35,12 @@ public class ColheitaServico {
     private final ContextoUsuario contexto;
     private final Datas datas;
     private final ExclusaoEmCascata cascata;
+    private final Auditoria auditoria;
 
     public ColheitaServico(ColheitaRepository colheitas, CulturaServico culturas, UnidadeMedidaRepository unidades,
                            ItemFaturaRepository itens, SaidaRepository saidas, GastoRepository gastos,
-                           ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata) {
+                           ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.cascata = cascata;
         this.colheitas = colheitas;
         this.culturas = culturas;
@@ -137,6 +141,7 @@ public class ColheitaServico {
         contexto.exigirTitular();
         buscarTravando(id);
         cascata.excluirColheita(id);
+        auditoria.registrar(EventoAuditoria.COLHEITA_EXCLUIDA, contexto.atual().id(), contexto.produtorId(), "colheita:" + id);
     }
 
     @Transactional(readOnly = true)

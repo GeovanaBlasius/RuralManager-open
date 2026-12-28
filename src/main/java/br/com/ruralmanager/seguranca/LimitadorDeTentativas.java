@@ -39,13 +39,19 @@ public class LimitadorDeTentativas {
         }
     }
 
-    public void registrarFalha(String chave) {
+    /** Conta uma falha e devolve quantas ja houve na janela; ao chegar no maximo, a chave fica bloqueada. */
+    public int registrarFalha(String chave) {
         if (registros.size() > TETO_DO_MAPA) {
             Instant limite = Instant.now().minus(JANELA);
             registros.entrySet().removeIf(e -> e.getValue().desde().isBefore(limite));
         }
-        registros.merge(chave, new Registro(1, Instant.now()),
-                (antigo, novo) -> new Registro(antigo.falhas() + 1, antigo.desde()));
+        return registros.merge(chave, new Registro(1, Instant.now()),
+                (antigo, novo) -> new Registro(antigo.falhas() + 1, antigo.desde())).falhas();
+    }
+
+    /** Quantas falhas bloqueiam a chave. */
+    public int maximo() {
+        return MAXIMO;
     }
 
     public void registrarSucesso(String chave) {

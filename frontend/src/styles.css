@@ -626,3 +626,16 @@ img, svg, video { max-width: 100%; }
 
 /* Exclusoes que so o titular faz: o operador ve por que o botao nao esta ali. */
 .dica-titular { margin: 6px 0 0; font-size: 0.86rem; color: var(--texto-suave); }
+
+/* Mais > Dados pessoais e Atividade da conta */
+.dados-pessoais { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 12px 0 4px; }
+.dados-pessoais dt { color: var(--texto-suave); font-size: 0.9rem; }
+.dados-pessoais dd { margin: 0; overflow-wrap: anywhere; }
+.lista-atividade { list-style: none; margin: 12px 0 0; padding: 0; }
+.lista-atividade li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-top: 1px solid var(--borda); }
+.lista-atividade li:first-child { border-top: 0; }
+.lista-atividade .quando-quem { font-size: 0.85rem; color: var(--texto-suave); }
+.lista-atividade li.falhou .o-que { color: var(--perigo); }
+@media (min-width: 900px) {
+  .lista-atividade li { flex-direction: row; justify-content: space-between; align-items: baseline; gap: 16px; }
+}

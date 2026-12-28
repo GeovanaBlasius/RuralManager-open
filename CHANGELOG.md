@@ -6,6 +6,14 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Segurança e LGPD: histórico de atividades e correção de dados
+- **Atividade da conta** (Mais): entradas, tentativas com senha errada, bloqueio por muitas tentativas, troca e redefinição de senha, saída de todos os aparelhos, mudanças na equipe, exclusões, cópia e correção de dados. O titular vê a conta inteira, com a equipe; quem é da equipe vê só o que fez. Guarda só tipo, data, quem e qual registro, nunca senha, código, e-mail ou IP (migração V19, tabela `registro_auditoria`).
+- O banco não deixa alterar nem esvaziar o histórico, e só deixa apagar um registro depois de 1 ano; uma rotina de madrugada apaga o que passou disso.
+- O histórico vai junto no **Baixar meus dados**.
+- **Dados pessoais** (Mais): cada pessoa corrige o próprio nome e e-mail; o titular corrige também CPF, telefone e endereço. CPF e e-mail pedem a senha atual. Com a confirmação de e-mail ligada, o e-mail novo só vale depois do código mandado para ele, e o endereço antigo recebe um aviso.
+- Procedimento de resposta a incidentes em [`docs/INCIDENTES.md`](docs/INCIDENTES.md), com o prazo da ANPD (Resolução CD/ANPD nº 15/2024).
+- Política de privacidade atualizada: histórico, prazo de 1 ano e correção de dados.
+
 ### Segurança: sessões, senhas e exclusões
 - **Sessões que acabam de verdade**: a API confere no banco, a cada requisição, se a conta está ativa e se aquele login ainda vale (migração V18, coluna `usuario.versao_sessao`). Antes, um operador desativado continuava entrando por até 8 horas.
 - **Trocar senha** (Mais > Senha e aparelhos) para titular, operador, admin e suporte, confirmando a senha atual. Os outros aparelhos saem da conta; este continua.

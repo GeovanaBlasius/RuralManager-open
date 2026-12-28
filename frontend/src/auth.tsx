@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, EVENTO_SESSAO_EXPIRADA } from './api/client';
 import { useQueryClient } from '@tanstack/react-query';
-import { gravarSessao, lerSessao, limparSessao, sessaoVencida, type Sessao } from './api/sessao';
+import { gravarSessao, lerSessao, limparSessao, sessaoVencida, type Sessao, type Usuario } from './api/sessao';
 import { apagarDadosDoAparelho } from './lib/dadosLocais';
 import type { AuthResponse, CadastroResponse } from './api/types';
 
@@ -28,6 +28,8 @@ interface ContextoAuth {
    * sem internet continuam guardados (cifrados) para enviar depois de entrar de novo.
    */
   sairDeTodos: () => Promise<void>;
+  /** Depois de corrigir nome ou e-mail: atualiza o que o app mostra, sem novo login. */
+  atualizarUsuario: (mudancas: Partial<Pick<Usuario, 'nome' | 'email' | 'produtorNome'>>) => void;
 }
 
 const Ctx = createContext<ContextoAuth | null>(null);
@@ -95,6 +97,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sairDeTodos: async () => {
         await api.post<void>('/api/auth/sair-de-todos', {});
         expirou();
+      },
+      atualizarUsuario: (mudancas) => {
+        setSessao((atual) => {
+          if (!atual) return atual;
+          const nova = { ...atual, usuario: { ...atual.usuario, ...mudancas } };
+          gravarSessao(nova);
+          return nova;
+        });
       },
     }),
     [sessao, sair, aplicar, expirou],

@@ -1,5 +1,7 @@
 package br.com.ruralmanager.auth;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.auth.AuthDtos.*;
 import br.com.ruralmanager.comum.Documentos;
 import br.com.ruralmanager.comum.EmailNaoVerificadoException;
@@ -38,14 +40,16 @@ public class AuthService {
     private final LimitadorDeTentativas limitador;
     private final EmailServico email;
     private final PropriedadesEmail propriedades;
+    private final Auditoria auditoria;
     /** Hash de uma senha qualquer, usado para gastar o mesmo tempo quando o e-mail nao existe. */
     private final String hashFalso;
     private final SecureRandom aleatorio = new SecureRandom();
 
     public AuthService(UsuarioRepository usuarios, ProdutorRepository produtores, PasswordEncoder encoder,
                        TokenService tokens, LimitadorDeTentativas limitador, EmailServico email,
-                       PropriedadesEmail propriedades) {
+                       PropriedadesEmail propriedades, Auditoria auditoria) {
         this.propriedades = propriedades;
+        this.auditoria = auditoria;
         this.usuarios = usuarios;
         this.produtores = produtores;
         this.encoder = encoder;
@@ -93,11 +97,13 @@ public class AuthService {
         if (!verificar) {
             usuario.registrarAcesso(LocalDateTime.now());
             usuarios.save(usuario);
+            auditoria.registrar(EventoAuditoria.CADASTRO, usuario.getId(), produtor.getId());
             return new CadastroResponse(endereco, false, false, resposta(usuario));
         }
         String codigo = gerarCodigo();
         usuario.exigirVerificacao(encoder.encode(codigo), LocalDateTime.now().plusMinutes(15));
         usuarios.save(usuario);
+        auditoria.registrar(EventoAuditoria.CADASTRO, usuario.getId(), produtor.getId());
         boolean enviado = enviarCodigoDeVerificacao(usuario, codigo);
         return new CadastroResponse(endereco, true, enviado, null);
     }
@@ -150,6 +156,7 @@ public class AuthService {
         limitador.registrarSucesso(chave);
         usuario.confirmarEmail();
         usuario.registrarAcesso(LocalDateTime.now());
+        auditoria.registrar(EventoAuditoria.EMAIL_CONFIRMADO, usuario.getId(), usuario.getProdutorId());
         return resposta(usuario);
     }
 
@@ -178,14 +185,20 @@ public class AuthService {
     @Transactional
     public AuthResponse entrar(LoginRequest req) {
         String email = req.email().trim().toLowerCase(Locale.ROOT);
+        Usuario usuario = usuarios.findByEmailIgnoreCase(email).orElse(null);
         limitador.exigirLiberado(email);
 
-        Usuario usuario = usuarios.findByEmailIgnoreCase(email).orElse(null);
         // Sempre confere um hash, exista ou nao o e-mail, para o tempo de resposta nao revelar quem tem conta.
         boolean senhaOk = encoder.matches(req.senha(), usuario != null ? usuario.getSenhaHash() : hashFalso);
 
         if (usuario == null || !senhaOk || !usuario.isAtivo()) {
-            limitador.registrarFalha(email);
+            int falhas = limitador.registrarFalha(email);
+            // So entra no historico quando o e-mail e de uma conta (tentativa em e-mail qualquer nao e de ninguem).
+            // No maximo 10 por janela de 15 min, porque depois disso o limitador recusa antes de chegar aqui.
+            if (usuario != null) {
+                auditoria.registrarFalha(falhas >= limitador.maximo() ? EventoAuditoria.LOGIN_BLOQUEADO
+                        : EventoAuditoria.LOGIN_FALHOU, usuario.getId(), usuario.getProdutorId());
+            }
             throw new BadCredentialsException(MSG_CREDENCIAIS);
         }
         limitador.registrarSucesso(email);
@@ -194,6 +207,7 @@ public class AuthService {
             throw new EmailNaoVerificadoException();
         }
         usuario.registrarAcesso(LocalDateTime.now());
+        auditoria.registrar(EventoAuditoria.LOGIN, usuario.getId(), usuario.getProdutorId());
         return resposta(usuario);
     }
 
@@ -215,6 +229,7 @@ public class AuthService {
         if (usuario != null && usuario.isAtivo()) {
             String codigo = gerarCodigo();
             usuario.definirCodigoRecuperacao(encoder.encode(codigo), LocalDateTime.now().plusMinutes(15));
+            auditoria.registrar(EventoAuditoria.RECUPERACAO_PEDIDA, usuario.getId(), usuario.getProdutorId());
             this.email.enviar(usuario.getEmail(), "Código para redefinir sua senha",
                     "<p>Ola, " + HtmlUtils.htmlEscape(usuario.getNome()) + ".</p>"
                             + "<p>Use o código abaixo para redefinir sua senha no RuralManager. "
@@ -243,6 +258,7 @@ public class AuthService {
         usuario.limparCodigoRecuperacao();
         // Quem redefine a senha pode estar tirando um invasor da conta: todos os aparelhos saem.
         usuario.encerrarSessoes();
+        auditoria.registrar(EventoAuditoria.SENHA_REDEFINIDA, usuario.getId(), usuario.getProdutorId());
     }
 
     /**
@@ -257,6 +273,7 @@ public class AuthService {
         limitador.exigirLiberado(chave);
         if (!encoder.matches(req.senhaAtual(), usuario.getSenhaHash())) {
             limitador.registrarFalha(chave);
+            auditoria.registrarFalha(EventoAuditoria.SENHA_ALTERACAO_RECUSADA, usuario.getId(), usuario.getProdutorId());
             throw new RegraDeNegocioException("A senha atual não confere.");
         }
         if (encoder.matches(req.novaSenha(), usuario.getSenhaHash())) {
@@ -266,13 +283,17 @@ public class AuthService {
         usuario.setSenhaHash(encoder.encode(req.novaSenha()));
         usuario.limparCodigoRecuperacao();
         usuario.encerrarSessoes();
+        auditoria.registrar(EventoAuditoria.SENHA_ALTERADA, usuario.getId(), usuario.getProdutorId());
         return resposta(usuario);
     }
 
     /** Encerra a sessao em todos os aparelhos, inclusive neste: a pessoa precisa entrar de novo. */
     @Transactional
     public void sairDeTodos(Long usuarioId) {
-        usuarios.findById(usuarioId).ifPresent(Usuario::encerrarSessoes);
+        usuarios.findById(usuarioId).ifPresent(u -> {
+            u.encerrarSessoes();
+            auditoria.registrar(EventoAuditoria.SAIU_DE_TODOS, u.getId(), u.getProdutorId());
+        });
     }
 
     private String gerarCodigo() {
@@ -289,7 +310,7 @@ public class AuthService {
         return new AuthResponse(tokens.emitir(u), "Bearer", tokens.segundosDeValidade(), resumo(u));
     }
 
-    static UsuarioResumo resumo(Usuario u) {
+    public static UsuarioResumo resumo(Usuario u) {
         return new UsuarioResumo(u.getId(), u.getNome(), u.getEmail(), u.getPerfil(),
                 u.getProdutorId(), u.getProdutor() == null ? null : u.getProdutor().getNome());
     }

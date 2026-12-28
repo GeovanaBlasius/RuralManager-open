@@ -55,6 +55,11 @@ export function Privacidade() {
           chamados de suporte que você abre.</li>
         <li><strong>Uso:</strong> data do último acesso e registros técnicos do servidor (como horário e
           endereço IP das requisições), usados para segurança e para corrigir erros.</li>
+        <li><strong>Histórico de atividades:</strong> o que aconteceu de importante na conta (entradas, tentativas
+          de entrar com senha errada, troca de senha, saída de todos os aparelhos, mudanças na equipe, exclusões,
+          cópia e correção de dados), com data, hora e quem fez. Não guarda senha, código, e-mail, IP nem o
+          conteúdo dos lançamentos. O titular vê o histórico da conta inteira, inclusive o que a equipe fez;
+          quem é da equipe vê só o que ele mesmo fez, em <strong>Mais &gt; Atividade da conta</strong>.</li>
       </ul>
       <p>Não pedimos nem guardamos dados de cartão, dados bancários ou localização.</p>
 
@@ -64,7 +69,8 @@ export function Privacidade() {
           para redefinir a senha.</li>
         <li>Guardar e calcular os seus lançamentos e relatórios (lucro, custo por hectare, produtividade).</li>
         <li>Responder aos seus chamados de suporte.</li>
-        <li>Prevenir abuso e acesso indevido, como limitar tentativas de login.</li>
+        <li>Prevenir abuso e acesso indevido, como limitar tentativas de login, e mostrar a você o histórico de
+          atividades, para perceber um acesso que não foi seu.</li>
       </ul>
       <p>
         A base legal é a execução do serviço que você pediu ao criar a conta (art. 7º, V, da LGPD) e, nos
@@ -115,23 +121,29 @@ export function Privacidade() {
       <p>
         Os dados ficam guardados enquanto a sua conta existir. Cadastros que nunca confirmaram o e-mail são
         apagados sozinhos depois de 7 dias. Ao excluir a conta, os dados saem do banco na hora, e as cópias
-        de segurança antigas deixam de existir em até 14 dias.
+        de segurança antigas deixam de existir em até 14 dias. O histórico de atividades guarda cada registro
+        por 1 ano, para segurança, e depois apaga sozinho. Nesse prazo, ninguém consegue alterar nem apagar um
+        registro, nem quem administra o sistema. Se a conta for excluída, o que sobra do histórico são só
+        números internos, sem nome, e-mail ou CPF, que não ligam mais a ninguém, e eles também somem em até 1 ano.
       </p>
 
       <h2>Segurança</h2>
       <p>
-        Usamos conexão cifrada (HTTPS), senha guardada com BCrypt, sessão com token de validade limitada,
-        separação dos dados por produtor e cópia de segurança diária criptografada. Nenhum sistema é
+        Usamos conexão cifrada (HTTPS), senha guardada com BCrypt, sessão com token de validade limitada que
+        cai na hora quando você troca a senha ou sai de todos os aparelhos, separação dos dados por produtor,
+        histórico de atividades que não pode ser alterado e cópia de segurança diária criptografada. Nenhum sistema é
         totalmente imune a falhas; se houver um incidente que possa trazer risco a você, avisaremos você e a
-        ANPD, como manda a lei.
+        ANPD no prazo da lei (Resolução CD/ANPD nº 15/2024), dizendo o que aconteceu, quais dados foram
+        afetados e o que você pode fazer.
       </p>
 
       <h2>Seus direitos</h2>
       <p>
         Você pode, a qualquer momento: confirmar se tratamos os seus dados, acessar, corrigir, pedir uma cópia
         ou a exclusão deles, saber com quem compartilhamos e revogar o consentimento quando ele for a base do
-        tratamento (art. 18 da LGPD). A maior parte dos dados você mesmo corrige dentro do sistema. Em
-        <strong>Mais &gt; Seus dados</strong>, o produtor baixa uma cópia de tudo e exclui a conta. Para os
+        tratamento (art. 18 da LGPD). Em <strong>Mais &gt; Dados pessoais</strong>, cada pessoa corrige o próprio
+        nome e e-mail, e o titular corrige também o CPF, o telefone e o endereço. Em <strong>Mais &gt; Seus
+        dados</strong>, o produtor baixa uma cópia de tudo, com o histórico de atividades, e exclui a conta. Para os
         outros pedidos, escreva para <Contato /> ou abra um chamado em Suporte. Respondemos em até 15 dias.
         Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
