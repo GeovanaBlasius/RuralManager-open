@@ -6,6 +6,9 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Política de privacidade
+- O trecho "Armazenamento no seu aparelho" agora diz o que o app guarda de fato: fila e listas cifradas, apagadas ao enviar ou em 7 dias, resumo do PIN, e tudo apagado ao sair.
+
 ### React 19
 - React e React DOM 18 → 19 (com os tipos), TanStack Query 5.59 → 5.109. Uma linha de código mudou (`useRef` com valor inicial, como o React 19 pede).
 

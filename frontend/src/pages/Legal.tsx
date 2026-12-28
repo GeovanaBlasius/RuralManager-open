@@ -101,9 +101,12 @@ export function Privacidade() {
 
       <h2>Armazenamento no seu aparelho</h2>
       <p>
-        O aplicativo guarda no armazenamento do navegador (localStorage) a sua sessão de login, o tema
-        escolhido, as últimas escolhas de formulário e os lançamentos feitos sem internet que ainda não foram
-        enviados. Não usamos cookies de terceiros. Ao sair da conta, a sessão é apagada.
+        O aplicativo guarda no armazenamento do navegador a sua sessão de login, o tema escolhido e as últimas
+        escolhas de formulário. Os lançamentos feitos sem internet e as listas de escolha (só nomes, como safras e
+        categorias) ficam cifrados, com uma chave que não sai do aparelho, e são apagados quando enviados ou
+        depois de 7 dias. Se você usar o PIN do app, fica guardado só um resumo dele, nunca o PIN. As respostas do
+        servidor não ficam no cache do navegador. Não usamos cookies de terceiros. Ao sair da conta, tudo o que o
+        app guardou neste aparelho é apagado.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>
