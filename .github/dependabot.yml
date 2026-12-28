@@ -1,4 +1,6 @@
 # Avisa (com PR) quando sai versao nova das dependencias. As de seguranca chegam mesmo fora do agendamento.
+# Atualizacoes pequenas (minor e patch) chegam juntas num PR por tipo. As grandes (major) chegam uma
+# por PR, porque podem quebrar o sistema e precisam de teste proprio (veja CONTRIBUTING, secao 9).
 version: 2
 updates:
   - package-ecosystem: maven
@@ -7,22 +9,34 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
-      spring:
-        patterns: ["org.springframework*"]
+      maven-pequenas:
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /frontend
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      npm-pequenas:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: monthly
+    groups:
+      imagens-api:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /frontend
     schedule:
       interval: monthly
+    groups:
+      imagens-front:
+        patterns: ["*"]
