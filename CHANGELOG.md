@@ -6,6 +6,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+- Spring Boot 3.3.5 → 3.5.16 e springdoc 2.6 → 2.10.3 (correções de segurança; a 3.3 já não recebia mais).
 - Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
   precisa manter o código aberto.
 - Guia de contribuição completo, modelos de issue e de PR, código de conduta, CODEOWNERS,
