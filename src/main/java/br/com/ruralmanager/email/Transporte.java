@@ -1,6 +1,6 @@
 package br.com.ruralmanager.email;
 
-/** Um jeito de entregar o e-mail (Brevo, Resend...). */
+/** Um jeito de entregar o e-mail (Gmail, Resend...). */
 interface Transporte {
 
     /** Nome curto para os logs. */

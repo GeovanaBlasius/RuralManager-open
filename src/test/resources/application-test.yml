@@ -9,7 +9,9 @@ rm:
   email:
     provedor: ""
     resend-api-key: ""
-    brevo-api-key: ""
+    gmail-client-id: ""
+    gmail-client-secret: ""
+    gmail-refresh-token: ""
     remetente: "RuralManager <onboarding@resend.dev>"
   agendamento:
     habilitado: false

@@ -14,9 +14,9 @@ import org.springframework.stereotype.Service;
  * enviar configurado e {@link #enviar} devolve true so quando o provedor aceitou a mensagem. Os detalhes
  * de uma falha ficam no log, nunca na resposta ao cliente.
  *
- * Provedores: Brevo (RM_BREVO_API_KEY) ou Resend (RM_RESEND_API_KEY). Com RM_EMAIL_PROVEDOR vazio, o
- * Brevo tem preferencia quando esta configurado. SMTP nao e usado: o plano gratuito do Render bloqueia
- * as portas de SMTP. Passo a passo em docs/EMAIL.md.
+ * Provedores: API do Gmail (RM_GMAIL_CLIENT_ID, RM_GMAIL_CLIENT_SECRET, RM_GMAIL_REFRESH_TOKEN) ou Resend
+ * (RM_RESEND_API_KEY). Com RM_EMAIL_PROVEDOR vazio, o Gmail tem preferencia quando esta configurado.
+ * SMTP nao e usado: o plano gratuito do Render bloqueia as portas de SMTP. Passo a passo em docs/EMAIL.md.
  */
 @Service
 @EnableConfigurationProperties(PropriedadesEmail.class)
@@ -30,7 +30,7 @@ public class EmailServico {
     public EmailServico(PropriedadesEmail props) {
         this.transporte = escolher(props).orElse(null);
         if (transporte == null) {
-            log.warn("Nenhum envio de e-mail configurado (Brevo ou Resend): cadastro com verificacao e "
+            log.warn("Nenhum envio de e-mail configurado (Gmail ou Resend): cadastro com verificacao e "
                     + "recuperacao de senha ficam indisponiveis. Veja docs/EMAIL.md.");
         } else {
             log.info("E-mails transacionais saem por: {}", transporte.nome());
@@ -60,26 +60,28 @@ public class EmailServico {
         String remetente = vazio(props.remetente()) ? REMETENTE_PADRAO : props.remetente().trim();
         String provedor = vazio(props.provedor()) ? "auto" : props.provedor().trim().toLowerCase(Locale.ROOT);
 
-        boolean temBrevo = !vazio(props.brevoApiKey());
+        boolean temGmail = !vazio(props.gmailClientId()) && !vazio(props.gmailClientSecret())
+                && !vazio(props.gmailRefreshToken());
         String emailRemetente = emailDoRemetente(remetente);
-        if (temBrevo && (emailRemetente == null || emailRemetente.endsWith("@resend.dev"))) {
-            log.error("RM_EMAIL_REMETENTE precisa ser o e-mail confirmado como remetente no Brevo "
-                    + "(ex.: RuralManager <voce@gmail.com>). O Brevo nao sera usado.");
-            temBrevo = false;
+        if (temGmail && (emailRemetente == null || emailRemetente.endsWith("@resend.dev"))) {
+            log.error("RM_EMAIL_REMETENTE precisa ser o e-mail da conta Gmail que autorizou o envio "
+                    + "(ex.: RuralManager <conta@gmail.com>). O Gmail nao sera usado.");
+            temGmail = false;
         }
-        Optional<Transporte> brevo = temBrevo
-                ? Optional.of(new TransporteBrevo(props.brevoApiKey().trim(), nomeDoRemetente(remetente), emailRemetente))
+        Optional<Transporte> gmail = temGmail
+                ? Optional.of(new TransporteGmailApi(props.gmailClientId().trim(), props.gmailClientSecret().trim(),
+                        props.gmailRefreshToken().trim(), nomeDoRemetente(remetente), emailRemetente))
                 : Optional.empty();
         Optional<Transporte> resend = vazio(props.resendApiKey())
                 ? Optional.empty()
                 : Optional.of(new TransporteResend(props.resendApiKey().trim(), remetente));
 
         return switch (provedor) {
-            case "brevo" -> avisarSeVazio(brevo, "RM_EMAIL_PROVEDOR=brevo, mas o Brevo nao esta configurado.");
+            case "gmail" -> avisarSeVazio(gmail, "RM_EMAIL_PROVEDOR=gmail, mas o Gmail nao esta configurado.");
             case "resend" -> avisarSeVazio(resend, "RM_EMAIL_PROVEDOR=resend, mas RM_RESEND_API_KEY esta vazia.");
-            case "auto" -> brevo.isPresent() ? brevo : resend;
+            case "auto" -> gmail.isPresent() ? gmail : resend;
             default -> {
-                log.error("RM_EMAIL_PROVEDOR='{}' desconhecido (use brevo, resend ou deixe vazio).", provedor);
+                log.error("RM_EMAIL_PROVEDOR='{}' desconhecido (use gmail, resend ou deixe vazio).", provedor);
                 yield Optional.empty();
             }
         };
