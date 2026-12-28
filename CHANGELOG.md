@@ -17,6 +17,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - Respostas da API nunca vão para o cache do navegador (`cache: no-store` além do `Cache-Control` do servidor).
 - Logs sem dado pessoal: e-mail mascarado e, em conflito de dado duplicado, só o nome da regra (antes saía o CPF).
 - Issues automáticas do suporte também tiram nomes de clientes e da equipe.
+- Endereço da API que não existe responde 404 (antes 500, com a pilha inteira no log).
 
 ### Início, cadastros e exclusão
 - Início com a ordem do dia a dia: **Gasto** sempre ativo; **Colheita** e **Venda** ficam em cinza até

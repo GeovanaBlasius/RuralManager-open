@@ -85,6 +85,12 @@ public class TratadorDeErros {
                 "A operação conflita com dados existentes (registro duplicado ou ainda em uso).");
     }
 
+    /** Endereco que nao existe: 404 curto, sem pilha no log (antes caia no 500 abaixo). */
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    ProblemDetail naoExiste(Exception e) {
+        return problema(HttpStatus.NOT_FOUND, "Não encontrado", "Esse endereço não existe.");
+    }
+
     @ExceptionHandler(Exception.class)
     ProblemDetail inesperado(Exception e) {
         log.error("Erro inesperado", e);

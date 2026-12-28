@@ -46,7 +46,7 @@ o PIN do app (Mais > PIN do app), que tranca a tela ao abrir e depois de 5 minut
 |---|---|
 | Logs do Spring | Sem corpo de requisição. E-mail aparece mascarado (`m***@dominio`, `Mascara.email`). Conflito de dado duplicado registra só o nome da regra, nunca a mensagem do banco (que repetia o CPF). |
 | Logs do Nginx | Endereço e caminho da página; nenhum dado vai em query string. |
-| Mensagens de erro da API | Textos fixos; o detalhe técnico fica no log, sem dados. |
+| Mensagens de erro da API | Textos fixos; o detalhe técnico fica no log, sem dados. Endereço que não existe dá 404 sem pilha no log (antes dava 500 e enchia o log). |
 | Endereços (URL) | Nenhum CPF, e-mail ou código vai na URL; o código de verificação e o de recuperação vão no corpo. `Referrer-Policy: no-referrer`. |
 | Preenchimento automático | Senhas com `current-password`/`new-password`; código com `one-time-code`; PIN e busca com `autocomplete=off`. |
 | Exportações (CSV, PDF, "Seus dados") | Geradas no próprio aparelho e salvas onde a pessoa escolher. O app não guarda cópia. |
