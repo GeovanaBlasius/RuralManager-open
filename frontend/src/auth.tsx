@@ -21,6 +21,13 @@ interface ContextoAuth {
   confirmarEmail: (email: string, codigo: string) => Promise<void>;
   /** Sai da conta e apaga deste aparelho tudo o que e dela (fila, listas, PIN, ultimas escolhas). */
   sair: () => Promise<void>;
+  /** Troca a propria senha: os outros aparelhos saem da conta; este recebe um token novo e continua. */
+  trocarSenha: (senhaAtual: string, novaSenha: string) => Promise<void>;
+  /**
+   * Encerra a sessao em todos os aparelhos, inclusive neste. Como na sessao vencida, os lancamentos feitos
+   * sem internet continuam guardados (cifrados) para enviar depois de entrar de novo.
+   */
+  sairDeTodos: () => Promise<void>;
 }
 
 const Ctx = createContext<ContextoAuth | null>(null);
@@ -83,8 +90,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       confirmarEmail: async (email, codigo) =>
         aplicar(await api.post<AuthResponse>('/api/auth/verificar-email', { email, codigo })),
+      trocarSenha: async (senhaAtual, novaSenha) =>
+        aplicar(await api.post<AuthResponse>('/api/auth/senha', { senhaAtual, novaSenha })),
+      sairDeTodos: async () => {
+        await api.post<void>('/api/auth/sair-de-todos', {});
+        expirou();
+      },
     }),
-    [sessao, sair, aplicar],
+    [sessao, sair, aplicar, expirou],
   );
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

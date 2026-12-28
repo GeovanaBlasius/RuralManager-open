@@ -7,7 +7,7 @@ e o que o sistema faz em cada um. Vale para quem mantém o projeto e para quem r
 
 | O quê | Onde | Por quanto tempo | Protegido como |
 |---|---|---|---|
-| Sessão de login (token, nome, e-mail, perfil) | `localStorage` `rm.sessao` | 8 horas (sem internet, até 7 dias, só para continuar lançando) | Token curto; a API recusa token vencido |
+| Sessão de login (token, nome, e-mail, perfil) | `localStorage` `rm.sessao` | 8 horas (sem internet, até 7 dias, só para continuar lançando) | Token curto; a API recusa token vencido e o que foi encerrado (troca de senha, sair de todos, conta desativada) |
 | Lançamentos feitos sem internet | `localStorage` `rm:fila-cifrada` | Até o servidor confirmar, no máximo 7 dias | Cifrado (AES-GCM 256) |
 | Nomes das listas de escolha (safras, culturas, categorias, unidades, destinos) | `localStorage` `rm:listas-cifradas` | Até sair da conta; trocadas a cada abertura com internet | Cifrado; só nome e id, nada de valores, clientes ou estoque |
 | Chave da cifra | IndexedDB `rm-cofre` | Até sair da conta | Chave **não exportável**: nem o próprio app lê os bytes dela |

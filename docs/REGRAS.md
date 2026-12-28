@@ -89,3 +89,5 @@ Coberto por `SafraFormatosIT`.
 
 Excluir uma **safra** apaga, numa transação só, as culturas, colheitas, gastos (gerais e ligados), outras saídas e os itens de venda das colheitas dela. Excluir uma **cultura** apaga as colheitas, os gastos ligados a ela ou às colheitas, as saídas e os itens de venda. Excluir uma **colheita** apaga os gastos ligados, as saídas e os itens de venda. A venda que fica sem item é apagada; a que ainda tem item de outra colheita continua. Clientes nunca são apagados. Antes de confirmar, o app mostra a contagem (`GET /api/{safras|culturas|colheitas}/{id}/exclusao`). Código: `ExclusaoEmCascata`; teste: `ExclusaoEmCascataIT`.
 
+**Quem exclui:** só o titular da conta (perfil PRODUTOR) exclui safra, cultura, colheita, cliente e venda. O operador lança e corrige, vê a prévia do que iria junto, e pode apagar só um gasto ou uma saída avulsa, para corrigir um lançamento. A API recusa com 403 (`ContextoUsuario.exigirTitular`) e o app esconde o botão. Teste: `ExclusaoSoDoTitularIT`.
+

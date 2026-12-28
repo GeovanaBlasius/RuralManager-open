@@ -64,4 +64,10 @@ public final class AuthDtos {
             @NotBlank(message = "Informe a nova senha")
             @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres") String novaSenha) {
     }
+
+    public record TrocarSenhaRequest(
+            @NotBlank(message = "Informe a senha atual") @Size(max = 72) String senhaAtual,
+            @NotBlank(message = "Informe a nova senha")
+            @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres") String novaSenha) {
+    }
 }

@@ -76,6 +76,7 @@ public class ClienteServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirTitular();
         Cliente c = buscar(id);
         if (faturas.existsByClienteId(id)) {
             throw new RegraDeNegocioException("Este cliente tem vendas registradas e não pode ser excluído.");

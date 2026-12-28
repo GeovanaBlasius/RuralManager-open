@@ -98,6 +98,7 @@ public class FaturaServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirTitular();
         Fatura f = buscar(id);
         itens.excluirDaFatura(id);
         faturas.delete(f);

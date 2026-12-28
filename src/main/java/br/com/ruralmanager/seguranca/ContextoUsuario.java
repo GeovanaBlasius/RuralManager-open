@@ -47,4 +47,14 @@ public class ContextoUsuario {
         }
         throw new AcessoProibidoException("Seu perfil não tem permissão para esta operação.");
     }
+
+    /**
+     * Exclusoes que levam outros dados junto (safra, cultura, colheita) ou que apagam cadastros e vendas
+     * sao so do titular da conta (perfil PRODUTOR). O operador lanca e corrige, mas nao apaga a propriedade.
+     */
+    public void exigirTitular() {
+        if (atual().perfil() != PerfilUsuario.PRODUTOR) {
+            throw new AcessoProibidoException("Só o titular da conta pode fazer esta exclusão.");
+        }
+    }
 }

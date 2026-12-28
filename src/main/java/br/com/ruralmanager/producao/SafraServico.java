@@ -87,6 +87,7 @@ public class SafraServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirTitular();
         buscar(id);
         cascata.excluirSafra(id);
     }

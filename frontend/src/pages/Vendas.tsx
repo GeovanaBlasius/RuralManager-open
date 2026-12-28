@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
+import { useAuth } from '../auth';
+import { podeExcluirVendaOuSafra } from '../resources/permissoes';
 import type { Pagina, Venda } from '../api/types';
 import { dataBr, hojeIso, lerDecimal, moeda, numero } from '../lib/formato';
 import { useAvisar } from '../ui/Toast';
@@ -73,6 +75,9 @@ export function Vendas() {
 
 function FormularioVenda({ venda, aoFechar }: { venda?: Venda; aoFechar: () => void }) {
   const qc = useQueryClient();
+  const { sessao } = useAuth();
+  // Excluir venda e so do titular; o servidor tambem recusa o operador.
+  const podeExcluir = podeExcluirVendaOuSafra(sessao?.usuario.perfil);
   const editando = venda !== undefined;
 
   const [clienteId, setClienteId] = useState(venda ? String(venda.clienteId) : '');
@@ -195,7 +200,8 @@ function FormularioVenda({ venda, aoFechar }: { venda?: Venda; aoFechar: () => v
         <MensagemErro erro={salvar.error ?? excluir.error} />
         <div className="acoes">
           <button className="btn cheio" type="submit" disabled={salvar.isPending}>{salvar.isPending ? 'Salvando…' : 'Salvar venda'}</button>
-          {editando && !confirmando && <button className="btn perigo cheio" type="button" onClick={() => setConfirmando(true)}>Excluir venda</button>}
+          {editando && !confirmando && podeExcluir && <button className="btn perigo cheio" type="button" onClick={() => setConfirmando(true)}>Excluir venda</button>}
+          {editando && !podeExcluir && <p className="dica-titular">Só o titular da conta pode excluir esta venda.</p>}
           {editando && confirmando && (
             <button className="btn perigo cheio" type="button" disabled={excluir.isPending} onClick={() => excluir.mutate()}>
               Toque de novo para confirmar a exclusão

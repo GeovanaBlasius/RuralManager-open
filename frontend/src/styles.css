@@ -623,3 +623,6 @@ img, svg, video { max-width: 100%; }
   .nav-lateral .grupo { padding: 6px 12px 1px; }
   .nav-lateral .rodape-nav { gap: 6px; padding-top: 8px; }
 }
+
+/* Exclusoes que so o titular faz: o operador ve por que o botao nao esta ali. */
+.dica-titular { margin: 6px 0 0; font-size: 0.86rem; color: var(--texto-suave); }

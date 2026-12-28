@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import { useAuth } from '../auth';
+import { podeExcluirVendaOuSafra } from '../resources/permissoes';
 import type { RelatorioSafra as Dados } from '../api/types';
 import { baixarCsv, linhasDoRelatorio } from '../lib/exportar';
 import { moeda, numero } from '../lib/formato';
@@ -13,6 +15,9 @@ import type { PreviaExclusao } from '../lib/exclusao';
 
 export function RelatorioSafra() {
   const { id } = useParams();
+  const { sessao } = useAuth();
+  // Excluir a safra inteira e so do titular; o servidor tambem recusa o operador.
+  const podeExcluir = podeExcluirVendaOuSafra(sessao?.usuario.perfil);
   const q = useQuery({ queryKey: ['relatorio-safra', id], queryFn: () => api.get<Dados>(`/api/relatorios/safras/${id}`) });
   const r = q.data;
 
@@ -102,7 +107,7 @@ export function RelatorioSafra() {
             ))}
           </div>
 
-          <ExcluirSafra id={id!} />
+          {podeExcluir && <ExcluirSafra id={id!} />}
         </>
       )}
     </>

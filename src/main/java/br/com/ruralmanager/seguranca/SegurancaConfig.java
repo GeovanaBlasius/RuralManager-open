@@ -20,6 +20,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
@@ -96,9 +97,11 @@ public class SegurancaConfig {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(SecretKey chave) {
+    JwtDecoder jwtDecoder(SecretKey chave, ValidadorDeSessao sessao) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(chave).macAlgorithm(MacAlgorithm.HS256).build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(EMISSOR));
+        // Assinatura, validade e emissor; depois, se a conta continua ativa e a sessao nao foi encerrada.
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(EMISSOR), sessao));
         return decoder;
     }
 

@@ -100,6 +100,7 @@ public class CulturaServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirTitular();
         buscar(id);
         cascata.excluirCultura(id);
     }

@@ -241,6 +241,38 @@ public class AuthService {
         limitador.registrarSucesso("redefinir:" + email);
         usuario.setSenhaHash(encoder.encode(req.novaSenha()));
         usuario.limparCodigoRecuperacao();
+        // Quem redefine a senha pode estar tirando um invasor da conta: todos os aparelhos saem.
+        usuario.encerrarSessoes();
+    }
+
+    /**
+     * Troca da propria senha, para qualquer perfil, confirmando a senha atual. Os outros aparelhos saem
+     * da conta; quem trocou recebe um token novo e continua entrando.
+     */
+    @Transactional
+    public AuthResponse trocarSenha(Long usuarioId, TrocarSenhaRequest req) {
+        Usuario usuario = usuarios.findById(usuarioId)
+                .orElseThrow(() -> new BadCredentialsException("Sessão inválida."));
+        String chave = "trocar-senha:" + usuarioId;
+        limitador.exigirLiberado(chave);
+        if (!encoder.matches(req.senhaAtual(), usuario.getSenhaHash())) {
+            limitador.registrarFalha(chave);
+            throw new RegraDeNegocioException("A senha atual não confere.");
+        }
+        if (encoder.matches(req.novaSenha(), usuario.getSenhaHash())) {
+            throw new RegraDeNegocioException("A nova senha precisa ser diferente da atual.");
+        }
+        limitador.registrarSucesso(chave);
+        usuario.setSenhaHash(encoder.encode(req.novaSenha()));
+        usuario.limparCodigoRecuperacao();
+        usuario.encerrarSessoes();
+        return resposta(usuario);
+    }
+
+    /** Encerra a sessao em todos os aparelhos, inclusive neste: a pessoa precisa entrar de novo. */
+    @Transactional
+    public void sairDeTodos(Long usuarioId) {
+        usuarios.findById(usuarioId).ifPresent(Usuario::encerrarSessoes);
     }
 
     private String gerarCodigo() {

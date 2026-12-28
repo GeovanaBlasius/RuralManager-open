@@ -5,6 +5,7 @@ import { api, ApiError } from '../api/client';
 import type { Pagina } from '../api/types';
 import { CampoForm, CartaoVazio, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
 import { useAuth } from '../auth';
+import { podeExcluir } from './permissoes';
 import { oQueVaiJunto, type PreviaExclusao } from '../lib/exclusao';
 import { cofreDoAparelho } from '../lib/cofre';
 import { ehBuscavel, useOpcoes, type FonteBuscavel } from '../lib/fontes';
@@ -186,6 +187,8 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
   const { sessao } = useAuth();
   const avisar = useAvisar();
   const nomeSingular = `${recurso.singular[0].toUpperCase()}${recurso.singular.slice(1)}`;
+  // Exclusao em cascata e de cadastros (clientes) e so do titular; o servidor tambem recusa.
+  const excluivel = podeExcluir(sessao?.usuario.perfil, recurso);
   const salvar = useMutation({
     mutationFn: async (): Promise<{ id?: number } | undefined> => {
       if (editando) return api.put(`${recurso.caminho}/${registro.id}`, recurso.paraPayload(valores));
@@ -275,11 +278,12 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
         >
           {salvar.isPending ? 'Salvando…' : 'Salvar'}
         </button>
-        {editando && !confirmando && (
+        {editando && !confirmando && excluivel && (
           <button className="btn perigo cheio" type="button" onClick={() => setConfirmando(true)}>
             Excluir
           </button>
         )}
+        {editando && !excluivel && <p className="dica-titular">Só o titular da conta pode excluir {recurso.feminino ? 'esta' : 'este'} {recurso.singular}.</p>}
         {editando && confirmando && recurso.exclusaoEmCascata && (
           <AvisoExclusao caminho={`${recurso.caminho}/${registro?.id}/exclusao`} singular={recurso.singular}
             feminino={recurso.feminino} />

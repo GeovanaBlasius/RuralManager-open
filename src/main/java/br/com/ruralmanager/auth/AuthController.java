@@ -57,6 +57,19 @@ public class AuthController {
         servico.redefinirSenha(req);
     }
 
+    /** Troca a propria senha (qualquer perfil). Devolve um token novo; os outros aparelhos saem da conta. */
+    @PostMapping("/senha")
+    public AuthResponse trocarSenha(@Valid @RequestBody TrocarSenhaRequest req) {
+        return servico.trocarSenha(contexto.atual().id(), req);
+    }
+
+    /** Sai da conta em todos os aparelhos, inclusive neste. */
+    @PostMapping("/sair-de-todos")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sairDeTodos() {
+        servico.sairDeTodos(contexto.atual().id());
+    }
+
     /** Dados do usuario do token atual. Exige autenticacao, apesar de ficar sob /api/auth. */
     @GetMapping("/eu")
     public UsuarioResumo eu() {
