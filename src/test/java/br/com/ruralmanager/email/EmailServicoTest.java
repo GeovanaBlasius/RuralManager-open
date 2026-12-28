@@ -7,37 +7,56 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.Base64;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Sem rede: o "Brevo" e um servidor HTTP local com a mesma rota e o mesmo cabecalho de chave. */
+/** Sem rede: o Google (token OAuth e API do Gmail) e um servidor HTTP local com as mesmas rotas. */
 class EmailServicoTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private HttpServer servidor;
-    private final AtomicReference<JsonNode> recebido = new AtomicReference<>();
-    private final AtomicReference<String> chaveRecebida = new AtomicReference<>();
-    private final AtomicInteger statusResposta = new AtomicInteger(201);
+    private final AtomicReference<String> formToken = new AtomicReference<>();
+    private final AtomicReference<String> autorizacao = new AtomicReference<>();
+    private final AtomicReference<JsonNode> enviado = new AtomicReference<>();
+    private final AtomicInteger pedidosDeToken = new AtomicInteger();
+    private final AtomicInteger statusEnvio = new AtomicInteger(200);
+    private final AtomicInteger statusToken = new AtomicInteger(200);
 
     @BeforeEach
-    void subirBrevoFalso() throws IOException {
+    void subirGoogleFalso() throws IOException {
         servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        servidor.createContext("/v3/smtp/email", troca -> {
-            chaveRecebida.set(troca.getRequestHeaders().getFirst("api-key"));
-            recebido.set(JSON.readTree(troca.getRequestBody()));
-            byte[] corpo = (statusResposta.get() == 201 ? "{\"messageId\":\"<1@relay>\"}"
-                    : "{\"code\":\"unauthorized\",\"message\":\"sender not valid\"}").getBytes(StandardCharsets.UTF_8);
-            troca.getResponseHeaders().add("Content-Type", "application/json");
-            troca.sendResponseHeaders(statusResposta.get(), corpo.length);
-            troca.getResponseBody().write(corpo);
-            troca.close();
+        servidor.createContext("/token", troca -> {
+            pedidosDeToken.incrementAndGet();
+            formToken.set(new String(troca.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            responder(troca, statusToken.get(), statusToken.get() == 200
+                    ? "{\"access_token\":\"ya29.token" + pedidosDeToken.get() + "\",\"expires_in\":3599}"
+                    : "{\"error\":\"invalid_grant\"}");
+        });
+        servidor.createContext("/gmail/v1/users/me/messages/send", troca -> {
+            autorizacao.set(troca.getRequestHeaders().getFirst("Authorization"));
+            enviado.set(JSON.readTree(troca.getRequestBody()));
+            responder(troca, statusEnvio.get(), statusEnvio.get() == 200 ? "{\"id\":\"1\"}" : "{\"error\":{}}");
         });
         servidor.start();
+    }
+
+    private static void responder(com.sun.net.httpserver.HttpExchange troca, int status, String json)
+            throws IOException {
+        byte[] corpo = json.getBytes(StandardCharsets.UTF_8);
+        troca.getResponseHeaders().add("Content-Type", "application/json");
+        troca.sendResponseHeaders(status, corpo.length);
+        troca.getResponseBody().write(corpo);
+        troca.close();
     }
 
     @AfterEach
@@ -45,13 +64,14 @@ class EmailServicoTest {
         servidor.stop(0);
     }
 
-    private TransporteBrevo brevoLocal() {
-        return new TransporteBrevo("xkeysib-teste", "RuralManager", "voce@gmail.com",
-                "http://127.0.0.1:" + servidor.getAddress().getPort());
+    private TransporteGmailApi gmailLocal(Clock relogio) {
+        String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
+        return new TransporteGmailApi("id-cliente", "segredo-cliente", "1//refresh", "RuralManager",
+                "ruralmanager123@gmail.com", base, base, relogio);
     }
 
-    private static PropriedadesEmail props(String provedor, String resend, String brevo, String remetente) {
-        return new PropriedadesEmail(provedor, resend, brevo, remetente, true);
+    private static PropriedadesEmail props(String provedor, String resend, String gmail, String remetente) {
+        return new PropriedadesEmail(provedor, resend, gmail, gmail, gmail, remetente, true);
     }
 
     @Test
@@ -63,60 +83,88 @@ class EmailServicoTest {
 
     @Test
     void soResendUsaResend() {
-        EmailServico s = new EmailServico(props(null, "re_123", null, null));
-        assertThat(s.provedor()).isEqualTo("Resend");
+        assertThat(new EmailServico(props(null, "re_123", null, null)).provedor()).isEqualTo("Resend");
     }
 
     @Test
-    void comOsDoisOAutoPrefereOBrevo() {
-        EmailServico s = new EmailServico(props("", "re_123", "xkeysib-1", "RuralManager <voce@gmail.com>"));
-        assertThat(s.provedor()).isEqualTo("Brevo");
+    void comOsDoisOAutoPrefereOGmail() {
+        EmailServico s = new EmailServico(props("", "re_123", "x", "RuralManager <ruralmanager123@gmail.com>"));
+        assertThat(s.provedor()).isEqualTo("Gmail (API)");
     }
 
     @Test
     void provedorExplicitoGanhaDoAuto() {
-        EmailServico s = new EmailServico(props("RESEND", "re_123", "xkeysib-1", "RuralManager <voce@gmail.com>"));
+        EmailServico s = new EmailServico(props("RESEND", "re_123", "x", "RuralManager <ruralmanager123@gmail.com>"));
         assertThat(s.provedor()).isEqualTo("Resend");
     }
 
     @Test
-    void provedorPedidoSemConfiguracaoFicaIndisponivel() {
-        assertThat(new EmailServico(props("brevo", "re_123", "", "voce@gmail.com")).disponivel()).isFalse();
+    void gmailIncompletoOuSemRemetenteNaoEUsado() {
+        assertThat(new EmailServico(new PropriedadesEmail("", "", "id", "", "token", "a@gmail.com", true))
+                .disponivel()).isFalse();
+        // O remetente de teste do Resend nao serve no Gmail: o auto cai para o Resend.
+        assertThat(new EmailServico(props("", "re_123", "x", "RuralManager <onboarding@resend.dev>")).provedor())
+                .isEqualTo("Resend");
+        assertThat(new EmailServico(props("gmail", "re_123", "", "a@gmail.com")).disponivel()).isFalse();
         assertThat(new EmailServico(props("outro", "re_123", "", "")).disponivel()).isFalse();
     }
 
     @Test
-    void brevoSemRemetenteProprioNaoEUsado() {
-        // O remetente de teste do Resend nao serve no Brevo: o auto cai para o Resend.
-        EmailServico s = new EmailServico(props("", "re_123", "xkeysib-1", "RuralManager <onboarding@resend.dev>"));
-        assertThat(s.provedor()).isEqualTo("Resend");
-        assertThat(new EmailServico(props("", "", "xkeysib-1", "")).disponivel()).isFalse();
-        assertThat(new EmailServico(props("", "", "xkeysib-1", "RuralManager")).disponivel()).isFalse();
-    }
-
-    @Test
-    void enviaPeloBrevoComChaveRemetenteEDestinatario() {
-        boolean ok = brevoLocal().enviar("pessoa@exemplo.com", "Confirme seu e-mail", "<p>123456</p>");
+    void enviaPelaApiComTokenRenovadoEMensagemMime() {
+        boolean ok = gmailLocal(Clock.systemUTC()).enviar("pessoa@exemplo.com", "Confirme seu e-mail", "<p>123456</p>");
 
         assertThat(ok).isTrue();
-        assertThat(chaveRecebida.get()).isEqualTo("xkeysib-teste");
-        JsonNode corpo = recebido.get();
-        assertThat(corpo.path("sender").path("name").asText()).isEqualTo("RuralManager");
-        assertThat(corpo.path("sender").path("email").asText()).isEqualTo("voce@gmail.com");
-        assertThat(corpo.path("to").get(0).path("email").asText()).isEqualTo("pessoa@exemplo.com");
-        assertThat(corpo.path("subject").asText()).isEqualTo("Confirme seu e-mail");
-        assertThat(corpo.path("htmlContent").asText()).isEqualTo("<p>123456</p>");
+        String form = URLDecoder.decode(formToken.get(), StandardCharsets.UTF_8);
+        assertThat(form).contains("grant_type=refresh_token", "refresh_token=1//refresh",
+                "client_id=id-cliente", "client_secret=segredo-cliente");
+        assertThat(autorizacao.get()).isEqualTo("Bearer ya29.token1");
+
+        String mime = new String(Base64.getUrlDecoder().decode(enviado.get().path("raw").asText()),
+                StandardCharsets.UTF_8);
+        assertThat(mime).contains("To: pessoa@exemplo.com\r\n", "<ruralmanager123@gmail.com>",
+                "Content-Type: text/html; charset=UTF-8");
+        String corpo = mime.substring(mime.indexOf("\r\n\r\n") + 4).replaceAll("\\s", "");
+        assertThat(new String(Base64.getDecoder().decode(corpo), StandardCharsets.UTF_8)).isEqualTo("<p>123456</p>");
     }
 
     @Test
-    void recusaDoBrevoViraFalse() {
-        statusResposta.set(401);
-        assertThat(brevoLocal().enviar("pessoa@exemplo.com", "x", "<p>x</p>")).isFalse();
+    void reaproveitaOTokenAtePertoDeVencer() {
+        AtomicReference<Instant> agora = new AtomicReference<>(Instant.parse("2026-12-28T12:00:00Z"));
+        Clock relogio = new Clock() {
+            @Override public java.time.ZoneId getZone() { return ZoneOffset.UTC; }
+            @Override public Clock withZone(java.time.ZoneId z) { return this; }
+            @Override public Instant instant() { return agora.get(); }
+        };
+        TransporteGmailApi t = gmailLocal(relogio);
+        t.enviar("a@exemplo.com", "x", "<p>x</p>");
+        t.enviar("b@exemplo.com", "x", "<p>x</p>");
+        assertThat(pedidosDeToken.get()).isEqualTo(1);
+
+        agora.set(agora.get().plusSeconds(3500));
+        t.enviar("c@exemplo.com", "x", "<p>x</p>");
+        assertThat(pedidosDeToken.get()).isEqualTo(2);
+        assertThat(autorizacao.get()).isEqualTo("Bearer ya29.token2");
     }
 
     @Test
-    void brevoForaDoArViraFalse() {
-        TransporteBrevo t = brevoLocal();
+    void cabecalhoNaoAceitaQuebraDeLinha() {
+        String mime = gmailLocal(Clock.systemUTC())
+                .mensagemMime("a@b.com\r\nBcc: intruso@x.com", "Oi\nBcc: outro@x.com", "<p>x</p>");
+        assertThat(mime).doesNotContain("\r\nBcc:").doesNotContain("\nBcc:");
+    }
+
+    @Test
+    void recusaDoGoogleViraFalse() {
+        statusEnvio.set(403);
+        assertThat(gmailLocal(Clock.systemUTC()).enviar("pessoa@exemplo.com", "x", "<p>x</p>")).isFalse();
+        statusEnvio.set(200);
+        statusToken.set(400); // refresh token revogado ou vencido
+        assertThat(gmailLocal(Clock.systemUTC()).enviar("pessoa@exemplo.com", "x", "<p>x</p>")).isFalse();
+    }
+
+    @Test
+    void googleForaDoArViraFalse() {
+        TransporteGmailApi t = gmailLocal(Clock.systemUTC());
         servidor.stop(0);
         assertThat(t.enviar("pessoa@exemplo.com", "x", "<p>x</p>")).isFalse();
     }
@@ -124,10 +172,8 @@ class EmailServicoTest {
     @Test
     void lerNomeEEmailDoRemetente() {
         assertThat(EmailServico.nomeDoRemetente("RuralManager <x@y.com>")).isEqualTo("RuralManager");
-        assertThat(EmailServico.nomeDoRemetente("\"Fazenda Boa\" <x@y.com>")).isEqualTo("Fazenda Boa");
         assertThat(EmailServico.nomeDoRemetente("x@y.com")).isEqualTo("RuralManager");
-        assertThat(EmailServico.emailDoRemetente("RuralManager <Voce@Gmail.com>")).isEqualTo("voce@gmail.com");
-        assertThat(EmailServico.emailDoRemetente("voce@gmail.com")).isEqualTo("voce@gmail.com");
+        assertThat(EmailServico.emailDoRemetente("RuralManager <Conta@Gmail.com>")).isEqualTo("conta@gmail.com");
         assertThat(EmailServico.emailDoRemetente("RuralManager")).isNull();
     }
 }

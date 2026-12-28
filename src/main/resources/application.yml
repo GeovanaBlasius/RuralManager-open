@@ -54,11 +54,13 @@ rm:
   demo:
     habilitado: ${RM_DEMO_HABILITADO:false}   # true libera a carga dos dados de exemplo do trabalho (so dev/demonstracao)
   email:
-    # brevo, resend ou vazio (auto: usa o Brevo se configurado, senao o Resend). Passo a passo em docs/EMAIL.md.
+    # gmail, resend ou vazio (auto: usa o Gmail se configurado, senao o Resend). Passo a passo em docs/EMAIL.md.
     provedor: ${RM_EMAIL_PROVEDOR:}
     resend-api-key: ${RM_RESEND_API_KEY:}   # resend.com > API Keys
-    # brevo.com > SMTP e API > Chaves de API. Funciona no plano gratuito do Render (que bloqueia SMTP).
-    brevo-api-key: ${RM_BREVO_API_KEY:}
+    # API do Gmail via OAuth (escopo gmail.send). Funciona no plano gratuito do Render, que bloqueia SMTP.
+    gmail-client-id: ${RM_GMAIL_CLIENT_ID:}
+    gmail-client-secret: ${RM_GMAIL_CLIENT_SECRET:}
+    gmail-refresh-token: ${RM_GMAIL_REFRESH_TOKEN:}
     remetente: "${RM_EMAIL_REMETENTE:RuralManager <onboarding@resend.dev>}"
     # true: cadastro novo so entra apos confirmar o codigo de 6 digitos enviado por e-mail (exige um provedor configurado).
     exigir-verificacao: ${RM_EXIGIR_VERIFICACAO_EMAIL:true}
