@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from './auth';
 import { AdminSuporte } from './pages/AdminSuporte';
 import { Cadastros } from './pages/Cadastros';
@@ -7,6 +7,7 @@ import { Equipe } from './pages/Equipe';
 import { Estoque } from './pages/Estoque';
 import { Mais } from './pages/Mais';
 import { Painel } from './pages/Painel';
+import { Privacidade, Termos } from './pages/Legal';
 import { RelatorioSafra } from './pages/RelatorioSafra';
 import { Vendas } from './pages/Vendas';
 import { CrudPagina } from './resources/CrudPagina';
@@ -15,6 +16,10 @@ import { Layout } from './ui/Layout';
 
 export function App() {
   const { sessao } = useAuth();
+  const { pathname } = useLocation();
+  // Paginas publicas: abrem com ou sem login (o Google pede os links na tela de consentimento).
+  if (pathname === '/privacidade') return <Privacidade />;
+  if (pathname === '/termos') return <Termos />;
   if (!sessao) return <Entrar />;
   const ehAdmin = sessao.usuario.perfil === 'ADMIN';
 

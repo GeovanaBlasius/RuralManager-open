@@ -489,3 +489,24 @@ img, svg, video { max-width: 100%; }
 @media (max-width: 899px) { .so-computador { display: none !important; } }
 /* Abas quebram linha em vez de esconder a ultima fora da tela. */
 .abas { flex-wrap: wrap; overflow-x: visible; }
+
+/* Paginas publicas de privacidade e termos */
+.links-legais { text-align: center; font-size: 0.85rem; color: var(--texto-suave); margin: 18px 0 90px; }
+.links-legais a { color: var(--texto-suave); }
+.pagina-legal { min-height: 100vh; padding: 0 18px 48px; }
+.pagina-legal-topo {
+  display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between;
+  max-width: 760px; margin: 0 auto; padding: 18px 0; border-bottom: 1px solid var(--borda);
+}
+.pagina-legal-topo nav { display: flex; gap: 16px; }
+.pagina-legal-topo a { color: var(--texto-suave); text-decoration: none; }
+.pagina-legal-topo a:hover { color: var(--texto); }
+.pagina-legal-marca { font-weight: 700; color: var(--destaque-texto) !important; }
+.pagina-legal-texto { max-width: 760px; margin: 0 auto; line-height: 1.6; overflow-wrap: anywhere; }
+.pagina-legal-texto h1 { font-size: 1.7rem; margin: 28px 0 4px; }
+.pagina-legal-texto h2 { font-size: 1.1rem; margin: 28px 0 8px; }
+.pagina-legal-texto p, .pagina-legal-texto li { color: var(--texto); }
+.pagina-legal-texto ul { padding-left: 20px; display: grid; gap: 6px; }
+.pagina-legal-texto a { color: var(--destaque-texto); }
+.pagina-legal-data { color: var(--texto-suave) !important; font-size: 0.9rem; }
+.pagina-legal-voltar { margin-top: 36px; }
