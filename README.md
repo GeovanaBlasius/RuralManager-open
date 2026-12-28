@@ -210,7 +210,7 @@ RuralManager
 | Spring Security (JWT HS256, BCrypt 12) | Autenticação stateless |
 | Spring Data JPA + Flyway | Acesso ao banco e migrations versionadas |
 | PostgreSQL 17 (Supabase) | Banco de dados |
-| React 18 + TypeScript 7 + Vite 8 | Interface |
+| React 19 + TypeScript 7 + Vite 8 | Interface |
 | TanStack Query + React Router 7 | Dados no front e navegação |
 | vite-plugin-pwa (Workbox) | Instalação e funcionamento offline |
 | JUnit 5 + Testcontainers + Vitest 5 | Testes (com Postgres real) |
