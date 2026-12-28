@@ -30,11 +30,11 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: ${{ matrix.linguagem }}
           build-mode: ${{ matrix.linguagem == 'java-kotlin' && 'manual' || 'none' }}
       - name: Compilar a API
         if: matrix.linguagem == 'java-kotlin'
         run: mvn -B -q -DskipTests compile
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
