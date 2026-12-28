@@ -5,7 +5,7 @@ Projeto da Geovana Blasius (única autora). Nasceu como trabalho de Banco de Dad
 Contexto completo: `docs/CONTEXTO.md`.
 
 ## Stack
-- Backend: Spring Boot 3.3.5, Java 21, JPA (`ddl-auto: validate`), Flyway, Spring Security stateless JWT (HS256), BCrypt.
+- Backend: Spring Boot 3.5, Java 25 (LTS), JPA (`ddl-auto: validate`), Flyway, Spring Security stateless JWT (HS256), BCrypt.
 - Banco: Postgres (Supabase ou qualquer Postgres 15+). Flyway com `baseline-version: 8` (o banco original recebeu V1..V8 direto); num banco vazio todas as migrations rodam.
 - Frontend: `frontend/` — React 18 + Vite 8 + TypeScript 7 (vitest 5, vite-plugin-pwa 2; config de teste vem de `vitest/config`) + TanStack Query + React Router 7, PWA instalável. CRUD genérico guiado por `src/resources/definicoes.ts`. Tema escuro (padrão) / claro / auto em `src/lib/tema.ts` via `data-tema` no `<html>`; cores sempre por variável CSS (nada de cor fixa nova em `styles.css`).
 - CI: `.github/workflows/ci.yml` (front + `mvn test`). Backup diário criptografado: `.github/workflows/backup-banco.yml` (Secrets `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`; ver `docs/OPERACAO.md`).
