@@ -118,10 +118,13 @@ public class CulturaServico {
         }
         LocalDate plantio = req.dataPlantio();
         datas.naoFutura(plantio, "A data do plantio");
-        // O plantio cai num dos dois anos civis da safra (ex.: safra 2025/2026 => 2025 ou 2026).
+        // O plantio cai num dos anos civis da safra (safra 2026 => 2026; safra 2025/2026 => 2025 ou 2026).
         if (plantio.getYear() < safra.getAnoInicio() || plantio.getYear() > safra.getAnoFim()) {
+            String anos = safra.getAnoInicio() == safra.getAnoFim()
+                    ? "no ano " + safra.getAnoInicio()
+                    : "nos anos " + safra.getAnoInicio() + " ou " + safra.getAnoFim();
             throw new RegraDeNegocioException("O plantio precisa estar dentro da safra "
-                    + safra.getRotulo() + " (anos " + safra.getAnoInicio() + " a " + safra.getAnoFim() + ").");
+                    + safra.getRotulo() + " (" + anos + ").");
         }
     }
 }

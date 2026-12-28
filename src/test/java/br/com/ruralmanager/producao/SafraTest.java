@@ -16,7 +16,13 @@ class SafraTest {
 
     @Test
     void safraDeUmUnicoAnoCivil() {
-        assertThat(new Safra(null, 2025, 2025, null).getRotulo()).isEqualTo("2025/2025");
+        assertThat(new Safra(null, 2025, 2025, null).getRotulo()).isEqualTo("2025");
+    }
+
+    @Test
+    void rotuloMostraUmAnoOuOsDois() {
+        assertThat(Safra.rotulo(2026, 2026)).isEqualTo("2026");
+        assertThat(Safra.rotulo(2026, 2027)).isEqualTo("2026/2027");
     }
 
     @Test

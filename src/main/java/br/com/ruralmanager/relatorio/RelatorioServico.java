@@ -1,6 +1,7 @@
 package br.com.ruralmanager.relatorio;
 
 import br.com.ruralmanager.comum.RecursoNaoEncontradoException;
+import br.com.ruralmanager.producao.Safra;
 import br.com.ruralmanager.relatorio.RelatorioDtos.*;
 import br.com.ruralmanager.seguranca.ContextoUsuario;
 import java.math.BigDecimal;
@@ -51,7 +52,7 @@ public class RelatorioServico {
                 .query((rs, n) -> {
                     BigDecimal custo = rs.getBigDecimal("custo");
                     BigDecimal receita = rs.getBigDecimal("receita");
-                    return new ResumoSafra(rs.getLong("id"), rs.getInt("ano_inicio") + "/" + rs.getInt("ano_fim"),
+                    return new ResumoSafra(rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
                             rs.getInt("culturas"), rs.getBigDecimal("area"), custo, receita, receita.subtract(custo));
                 }).list();
 
@@ -68,7 +69,7 @@ public class RelatorioServico {
 
         var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim FROM safra WHERE id = :sid AND produtor_id = :pid")
                 .param("sid", safraId).param("pid", pid)
-                .query((rs, n) -> new Object[]{rs.getLong("id"), rs.getInt("ano_inicio") + "/" + rs.getInt("ano_fim")})
+                .query((rs, n) -> new Object[]{rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim"))})
                 .optional()
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Safra"));
 
@@ -159,7 +160,7 @@ public class RelatorioServico {
                 .query((rs, n) -> {
                     BigDecimal area = rs.getBigDecimal("area");
                     BigDecimal kg = rs.getBigDecimal("kg");
-                    return new ProdutividadeSafra(rs.getLong("id"), rs.getInt("ano_inicio") + "/" + rs.getInt("ano_fim"),
+                    return new ProdutividadeSafra(rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
                             rs.getString("produto"), area, kg, dividir(kg, area));
                 }).list();
     }
@@ -189,7 +190,7 @@ public class RelatorioServico {
                     BigDecimal vendido = rs.getBigDecimal("vendido");
                     BigDecimal destinado = rs.getBigDecimal("destinado");
                     return new EstoqueColheita(rs.getLong("id"), rs.getString("produto"), rs.getString("variedade"),
-                            rs.getInt("ano_inicio") + "/" + rs.getInt("ano_fim"),
+                            Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
                             rs.getDate("data_colheita").toLocalDate(), rs.getString("sigla"), colhido, vendido,
                             destinado, colhido.subtract(vendido).subtract(destinado));
                 }).list();

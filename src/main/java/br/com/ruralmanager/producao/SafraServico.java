@@ -53,7 +53,7 @@ public class SafraServico {
         Long pid = contexto.produtorId();
         validarPeriodo(req.anoInicio(), req.anoFim());
         if (safras.existsByProdutor_IdAndAnoInicioAndAnoFim(pid, req.anoInicio().shortValue(), req.anoFim().shortValue())) {
-            throw new RegraDeNegocioException("Você já cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
+            throw new RegraDeNegocioException("Você já cadastrou a safra " + Safra.rotulo(req.anoInicio(), req.anoFim()) + ".");
         }
         Safra s = new Safra(produtores.getReferenceById(pid), req.anoInicio(), req.anoFim(), null);
         s.setDescricao(req.descricao());
@@ -73,7 +73,7 @@ public class SafraServico {
             }
             if (safras.existsByProdutor_IdAndAnoInicioAndAnoFimAndIdNot(s.getProdutorId(),
                     req.anoInicio().shortValue(), req.anoFim().shortValue(), id)) {
-                throw new RegraDeNegocioException("Você já cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
+                throw new RegraDeNegocioException("Você já cadastrou a safra " + Safra.rotulo(req.anoInicio(), req.anoFim()) + ".");
             }
             s.definirPeriodo(req.anoInicio(), req.anoFim());
         }

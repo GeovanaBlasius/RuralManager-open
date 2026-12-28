@@ -38,7 +38,7 @@ só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 | RN | Resumo | Garantido no banco | Garantido no serviço | Teste |
 |---|---|---|---|---|
 | RN15 | Produtor: CPF único e validado quanto ao formato | `uk_produtor_cpf`, `ck_produtor_cpf` (V1) | `Documentos.cpfValido`, `AuthService.cadastrar` | ✅ `DocumentosTest` |
-| RN16 | Safra: ano início obrigatório ≥ 1900; ano fim obrigatório, ≥ início, ≤ início + 1 | sem CHECK (ficou só no serviço) | `SafraServico.validarPeriodo` | ✅ `SafraTest` |
+| RN16 | Safra: ano início obrigatório ≥ 1900; ano fim obrigatório, igual ao início (safra de um ano só, rótulo `2026`) ou o seguinte (safra que atravessa o ano, rótulo `2026/2027`). As duas formas convivem para o mesmo produtor | `ck_safra_ano_inicio`, `ck_safra_ano_fim` e `uk_safra_periodo` (V4) | `SafraServico.validarPeriodo`, `Safra.rotulo` | ✅ `SafraTest`, `SafraFormatosIT` |
 | RN17 | Cultura: área plantada > 0 | `ck_cultura_area` (V4) | `CulturaServico.validarCampos` | ❌ |
 | RN18 | Cultura: plantio obrigatório, não futuro, dentro do período da safra | sem CHECK (depende da safra relacionada) | `Datas.naoFutura`, `CulturaServico.validarCampos` | ✅ `RegrasDeDataIT` (fora do período e plantio futuro) |
 | RN19 | Cultura: não repete produto + variedade na mesma safra | `uk_cultura_natural` (V4) | `CulturaServico.criar/atualizar` (mensagem amigável antes do banco reclamar) | ❌ |

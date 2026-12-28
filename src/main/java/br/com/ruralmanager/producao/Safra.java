@@ -7,8 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Safra: o periodo agricola de um produtor. Atravessa dois anos civis
- * (plantio no segundo semestre, colheita no primeiro do ano seguinte).
+ * Safra: o periodo agricola de um produtor. Pode ser de um ano so (ex.: 2026, milho de verao ou
+ * hortalicas) ou atravessar dois anos civis (ex.: 2026/2027, cebola plantada num ano e colhida no
+ * outro). As duas formas podem existir lado a lado para o mesmo produtor.
  */
 @Entity
 @Table(name = "safra")
@@ -54,7 +55,12 @@ public class Safra extends EntidadeAuditavel {
     }
 
     public String getRotulo() {
-        return anoInicio + "/" + anoFim;
+        return rotulo(anoInicio, anoFim);
+    }
+
+    /** "2026" para safra de um ano so e "2026/2027" para a que atravessa o ano. */
+    public static String rotulo(int anoInicio, int anoFim) {
+        return anoInicio == anoFim ? String.valueOf(anoInicio) : anoInicio + "/" + anoFim;
     }
 
     public Long getId() { return id; }
