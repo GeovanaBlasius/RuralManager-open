@@ -67,6 +67,24 @@ export function Painel() {
 
           <Produtividade />
 
+          {q.data.porAnoDaColheita.length > 0 && (
+            <>
+              <h2 className="secao">Por ano da colheita</h2>
+              <p className="dica-grafico">O ano oficial é o ano em que cada colheita foi feita.</p>
+              <div className="lista">
+                {q.data.porAnoDaColheita.map((a) => (
+                  <div key={a.ano} className="item">
+                    <div className="corpo">
+                      <div className="titulo">{a.ano}</div>
+                      <div className="detalhes"><span>{a.colheitas} colheita(s)</span></div>
+                    </div>
+                    <div className="destaque">{moeda(a.receita)}</div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <h2 className="secao">Suas safras</h2>
           {q.data.safras.length === 0 && (
             <Vazio>

@@ -57,6 +57,7 @@ public class SafraServico {
         }
         Safra s = new Safra(produtores.getReferenceById(pid), req.anoInicio(), req.anoFim(), null);
         s.setDescricao(req.descricao());
+        s.setNome(req.nome());
         return SafraResponse.de(safras.save(s));
     }
 
@@ -78,6 +79,7 @@ public class SafraServico {
             s.definirPeriodo(req.anoInicio(), req.anoFim());
         }
         s.setDescricao(req.descricao());
+        s.setNome(req.nome());
         return SafraResponse.de(s);
     }
 

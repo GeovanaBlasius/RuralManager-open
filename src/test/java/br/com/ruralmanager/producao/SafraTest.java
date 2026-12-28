@@ -26,6 +26,16 @@ class SafraTest {
     }
 
     @Test
+    void nomeLivreDoProdutorVemNoLugarDosAnos() {
+        Safra s = new Safra(null, 2026, 2027, null);
+        s.setNome("  Cebola 26/27 ");
+        assertThat(s.getRotulo()).isEqualTo("Cebola 26/27");
+        s.setNome(" ");
+        assertThat(s.getNome()).isNull();
+        assertThat(s.getRotulo()).isEqualTo("2026/2027");
+    }
+
+    @Test
     void recusaFimAnteriorAoInicio() {
         assertThatThrownBy(() -> new Safra(null, 2026, 2025, null)).isInstanceOf(IllegalArgumentException.class);
     }

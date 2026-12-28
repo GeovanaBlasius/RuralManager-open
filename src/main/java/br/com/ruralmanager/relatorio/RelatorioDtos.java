@@ -15,7 +15,14 @@ public final class RelatorioDtos {
     }
 
     public record Painel(int totalSafras, BigDecimal custoTotal, BigDecimal receitaTotal, BigDecimal lucroTotal,
-                         List<ResumoSafra> safras) {
+                         List<ResumoSafra> safras, List<AnoDaColheita> porAnoDaColheita) {
+    }
+
+    /**
+     * Colheitas e receita pelo ano oficial, que e o ano da data da colheita. Uma safra 2026/2027
+     * colhida em janeiro de 2027 conta em 2027, mesmo tendo comecado em 2026.
+     */
+    public record AnoDaColheita(int ano, long colheitas, BigDecimal receita) {
     }
 
     /**
@@ -38,7 +45,7 @@ public final class RelatorioDtos {
     public record RelatorioSafra(Long safraId, String rotulo, BigDecimal areaTotalHa, BigDecimal custoTotal,
                                  BigDecimal custoGeral, BigDecimal receitaTotal, BigDecimal lucro,
                                  BigDecimal margemPercentual, List<DesempenhoCultura> culturas,
-                                 List<GastoPorCategoria> gastosPorCategoria) {
+                                 List<GastoPorCategoria> gastosPorCategoria, List<Integer> anosDaColheita) {
     }
 
     /**
@@ -50,7 +57,7 @@ public final class RelatorioDtos {
     }
 
     public record EstoqueColheita(Long colheitaId, String produto, String variedade, String safra,
-                                  LocalDate dataColheita, String unidade, BigDecimal colhido,
+                                  LocalDate dataColheita, int anoDaColheita, String unidade, BigDecimal colhido,
                                   BigDecimal vendido, BigDecimal destinado, BigDecimal estoque) {
     }
 }

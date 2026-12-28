@@ -38,7 +38,7 @@ só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 | RN | Resumo | Garantido no banco | Garantido no serviço | Teste |
 |---|---|---|---|---|
 | RN15 | Produtor: CPF único e validado quanto ao formato | `uk_produtor_cpf`, `ck_produtor_cpf` (V1) | `Documentos.cpfValido`, `AuthService.cadastrar` | ✅ `DocumentosTest` |
-| RN16 | Safra: ano início obrigatório ≥ 1900; ano fim obrigatório, igual ao início (safra de um ano só, rótulo `2026`) ou o seguinte (safra que atravessa o ano, rótulo `2026/2027`). As duas formas convivem para o mesmo produtor | `ck_safra_ano_inicio`, `ck_safra_ano_fim` e `uk_safra_periodo` (V4) | `SafraServico.validarPeriodo`, `Safra.rotulo` | ✅ `SafraTest`, `SafraFormatosIT` |
+| RN16 | Safra: ano início obrigatório ≥ 1900; ano fim obrigatório, igual ao início (safra de um ano só, rótulo `2026`) ou o seguinte (safra que atravessa o ano, rótulo `2026/2027`). As duas formas convivem para o mesmo produtor. O nome ("Cebola 26/27") é livre e opcional (V16) e, quando preenchido, aparece no lugar dos anos | `ck_safra_ano_inicio`, `ck_safra_ano_fim` e `uk_safra_periodo` (V4); `safra.nome` (V16) | `SafraServico.validarPeriodo`, `Safra.rotulo` | ✅ `SafraTest`, `SafraFormatosIT` |
 | RN17 | Cultura: área plantada > 0 | `ck_cultura_area` (V4) | `CulturaServico.validarCampos` | ❌ |
 | RN18 | Cultura: plantio obrigatório, não futuro, dentro do período da safra | sem CHECK (depende da safra relacionada) | `Datas.naoFutura`, `CulturaServico.validarCampos` | ✅ `RegrasDeDataIT` (fora do período e plantio futuro) |
 | RN19 | Cultura: não repete produto + variedade na mesma safra | `uk_cultura_natural` (V4) | `CulturaServico.criar/atualizar` (mensagem amigável antes do banco reclamar) | ❌ |
@@ -74,3 +74,14 @@ roda tudo (precisa do Docker ligado).
 
 Ainda sem teste dedicado: RN11 (chaves compostas da V11, hoje só exercitadas indiretamente),
 RN12/RN21/RN24 (catálogo em uso não é removido: 409), RN17, RN19, RN20, RN22, RN27 e RN28.
+
+### Ano oficial da colheita
+
+O nome e os anos da safra servem para o produtor se organizar. Para os números, valem as datas reais:
+a data de plantio de cada cultura e a data de cada colheita. O **ano oficial** de uma colheita é o ano
+da data em que ela foi colhida. Uma safra "2026/2027" colhida em dezembro de 2026 conta em 2026, e a
+parte colhida em janeiro de 2027 conta em 2027. O painel mostra colheitas e receita por ano da
+colheita (`RelatorioServico.painel`, campo `porAnoDaColheita`), o relatório da safra e o CSV mostram os
+anos das colheitas (`anosDaColheita`), e o estoque traz o ano de cada colheita (`anoDaColheita`).
+Coberto por `SafraFormatosIT`.
+

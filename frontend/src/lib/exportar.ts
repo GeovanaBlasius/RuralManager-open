@@ -27,6 +27,7 @@ export function gerarCsv(linhas: Celula[][]): string {
 export function linhasDoRelatorio(r: RelatorioSafra): Celula[][] {
   return [
     [`Relatório da safra ${r.rotulo}`],
+    ['Ano oficial (ano da colheita)', r.anosDaColheita.length ? r.anosDaColheita.join(' e ') : 'sem colheita ainda'],
     [],
     ['Resumo'],
     ['Receita (R$)', r.receitaTotal],

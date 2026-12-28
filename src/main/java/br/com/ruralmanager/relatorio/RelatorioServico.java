@@ -35,7 +35,7 @@ public class RelatorioServico {
     @Transactional(readOnly = true)
     public Painel painel() {
         List<ResumoSafra> safras = jdbc.sql("""
-                SELECT s.id, s.ano_inicio, s.ano_fim,
+                SELECT s.id, s.ano_inicio, s.ano_fim, s.nome,
                        (SELECT COUNT(*) FROM cultura cu WHERE cu.safra_id = s.id) AS culturas,
                        (SELECT COALESCE(SUM(cu.area_ha), 0) FROM cultura cu WHERE cu.safra_id = s.id) AS area,
                        (SELECT COALESCE(SUM(g.valor), 0) FROM gasto g WHERE g.safra_id = s.id) AS custo,
@@ -52,13 +52,27 @@ public class RelatorioServico {
                 .query((rs, n) -> {
                     BigDecimal custo = rs.getBigDecimal("custo");
                     BigDecimal receita = rs.getBigDecimal("receita");
-                    return new ResumoSafra(rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
+                    return new ResumoSafra(rs.getLong("id"), Safra.rotulo(rs.getString("nome"), rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
                             rs.getInt("culturas"), rs.getBigDecimal("area"), custo, receita, receita.subtract(custo));
                 }).list();
 
         BigDecimal custo = safras.stream().map(ResumoSafra::custo).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal receita = safras.stream().map(ResumoSafra::receita).reduce(BigDecimal.ZERO, BigDecimal::add);
-        return new Painel(safras.size(), custo, receita, receita.subtract(custo), safras);
+        List<AnoDaColheita> porAno = jdbc.sql("""
+                SELECT CAST(EXTRACT(YEAR FROM co.data_colheita) AS INT) AS ano, COUNT(*) AS colheitas,
+                       COALESCE(SUM((SELECT SUM(i.quantidade * i.preco_unitario)
+                                      FROM item_fatura i WHERE i.colheita_id = co.id)), 0) AS receita
+                  FROM colheita co
+                  JOIN cultura cu ON cu.id = co.cultura_id
+                  JOIN safra s ON s.id = cu.safra_id
+                 WHERE s.produtor_id = :pid
+                 GROUP BY 1
+                 ORDER BY 1 DESC
+                """)
+                .param("pid", contexto.produtorId())
+                .query((rs, n) -> new AnoDaColheita(rs.getInt("ano"), rs.getLong("colheitas"), rs.getBigDecimal("receita")))
+                .list();
+        return new Painel(safras.size(), custo, receita, receita.subtract(custo), safras, porAno);
     }
 
     // --------------------------------------------------------- relatorio de safra
@@ -67,9 +81,9 @@ public class RelatorioServico {
     public RelatorioSafra safra(Long safraId) {
         Long pid = contexto.produtorId();
 
-        var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim FROM safra WHERE id = :sid AND produtor_id = :pid")
+        var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim, nome FROM safra WHERE id = :sid AND produtor_id = :pid")
                 .param("sid", safraId).param("pid", pid)
-                .query((rs, n) -> new Object[]{rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim"))})
+                .query((rs, n) -> new Object[]{rs.getLong("id"), Safra.rotulo(rs.getString("nome"), rs.getInt("ano_inicio"), rs.getInt("ano_fim"))})
                 .optional()
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Safra"));
 
@@ -130,8 +144,18 @@ public class RelatorioServico {
                         percentual(rs.getBigDecimal("total"), custoTotal)))
                 .list();
 
+        List<Integer> anosDaColheita = jdbc.sql("""
+                SELECT DISTINCT CAST(EXTRACT(YEAR FROM co.data_colheita) AS INT) AS ano
+                  FROM colheita co
+                  JOIN cultura cu ON cu.id = co.cultura_id
+                 WHERE cu.safra_id = :sid
+                 ORDER BY 1
+                """)
+                .param("sid", safraId)
+                .query((rs, n) -> rs.getInt("ano"))
+                .list();
         return new RelatorioSafra((Long) safra[0], (String) safra[1], area, custoTotal, custoGeral, receitaTotal,
-                lucro, percentual(lucro, receitaTotal), culturas, categorias);
+                lucro, percentual(lucro, receitaTotal), culturas, categorias, anosDaColheita);
     }
 
     // ------------------------------------------------------- produtividade entre safras
@@ -139,7 +163,7 @@ public class RelatorioServico {
     @Transactional(readOnly = true)
     public List<ProdutividadeSafra> produtividade() {
         return jdbc.sql("""
-                SELECT s.id, s.ano_inicio, s.ano_fim, p.nome AS produto,
+                SELECT s.id, s.ano_inicio, s.ano_fim, s.nome, p.nome AS produto,
                        SUM(c.area_ha) AS area, SUM(k.kg) AS kg
                   FROM safra s
                   JOIN cultura c ON c.safra_id = s.id
@@ -153,14 +177,14 @@ public class RelatorioServico {
                          GROUP BY co.cultura_id
                         HAVING BOOL_AND(u.fator_kg IS NOT NULL)) k ON k.cultura_id = c.id
                  WHERE s.produtor_id = :pid
-                 GROUP BY s.id, s.ano_inicio, s.ano_fim, p.nome
+                 GROUP BY s.id, s.ano_inicio, s.ano_fim, s.nome, p.nome
                  ORDER BY p.nome, s.ano_inicio, s.ano_fim
                 """)
                 .param("pid", contexto.produtorId())
                 .query((rs, n) -> {
                     BigDecimal area = rs.getBigDecimal("area");
                     BigDecimal kg = rs.getBigDecimal("kg");
-                    return new ProdutividadeSafra(rs.getLong("id"), Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
+                    return new ProdutividadeSafra(rs.getLong("id"), Safra.rotulo(rs.getString("nome"), rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
                             rs.getString("produto"), area, kg, dividir(kg, area));
                 }).list();
     }
@@ -170,7 +194,7 @@ public class RelatorioServico {
     @Transactional(readOnly = true)
     public List<EstoqueColheita> estoque(Long safraId) {
         return jdbc.sql("""
-                SELECT co.id, p.nome AS produto, cu.variedade, sa.ano_inicio, sa.ano_fim, co.data_colheita,
+                SELECT co.id, p.nome AS produto, cu.variedade, sa.ano_inicio, sa.ano_fim, sa.nome, co.data_colheita,
                        u.sigla, co.quantidade AS colhido,
                        COALESCE((SELECT SUM(i.quantidade) FROM item_fatura i WHERE i.colheita_id = co.id), 0) AS vendido,
                        COALESCE((SELECT SUM(s.quantidade) FROM saida s WHERE s.colheita_id = co.id), 0) AS destinado
@@ -190,8 +214,9 @@ public class RelatorioServico {
                     BigDecimal vendido = rs.getBigDecimal("vendido");
                     BigDecimal destinado = rs.getBigDecimal("destinado");
                     return new EstoqueColheita(rs.getLong("id"), rs.getString("produto"), rs.getString("variedade"),
-                            Safra.rotulo(rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
-                            rs.getDate("data_colheita").toLocalDate(), rs.getString("sigla"), colhido, vendido,
+                            Safra.rotulo(rs.getString("nome"), rs.getInt("ano_inicio"), rs.getInt("ano_fim")),
+                            rs.getDate("data_colheita").toLocalDate(), rs.getDate("data_colheita").toLocalDate().getYear(),
+                            rs.getString("sigla"), colhido, vendido,
                             destinado, colhido.subtract(vendido).subtract(destinado));
                 }).list();
     }
