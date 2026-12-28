@@ -61,6 +61,88 @@ function Aparencia() {
   );
 }
 
+/**
+ * Senha e aparelhos, para qualquer perfil: trocar a propria senha (os outros aparelhos saem da conta) e
+ * sair de todos os aparelhos de uma vez, por exemplo depois de perder o celular.
+ */
+function SenhaEAparelhos() {
+  const { trocarSenha, sairDeTodos } = useAuth();
+  const [abrindo, setAbrindo] = useState<'senha' | 'sair' | null>(null);
+  const [atual, setAtual] = useState('');
+  const [nova, setNova] = useState('');
+  const [repetida, setRepetida] = useState('');
+  const [erroLocal, setErroLocal] = useState<string | null>(null);
+  const [trocou, setTrocou] = useState(false);
+
+  const trocar = useMutation({
+    mutationFn: () => trocarSenha(atual, nova),
+    onSuccess: () => { setTrocou(true); setAbrindo(null); setAtual(''); setNova(''); setRepetida(''); },
+  });
+  const sair = useMutation({ mutationFn: () => sairDeTodos() });
+
+  function enviar() {
+    setErroLocal(null);
+    if (nova.length < 8) return setErroLocal('A nova senha precisa ter pelo menos 8 caracteres.');
+    if (nova !== repetida) return setErroLocal('A confirmação não é igual à nova senha.');
+    trocar.mutate();
+  }
+
+  return (
+    <div className="cartao" style={{ marginTop: 18 }}>
+      <h2>Senha e aparelhos</h2>
+      {trocou && <p className="aviso" role="status" style={{ marginTop: 10 }}>Senha trocada. Os outros aparelhos saíram da conta; este continua.</p>}
+
+      {abrindo === 'senha' ? (
+        <form style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); enviar(); }}>
+          <CampoForm id="senha-atual" rotulo="Senha atual">
+            <CampoSenha id="senha-atual" value={atual} onChange={(e) => setAtual(e.target.value)} autoComplete="current-password" />
+          </CampoForm>
+          <CampoForm id="senha-nova" rotulo="Nova senha (mínimo 8 caracteres)">
+            <CampoSenha id="senha-nova" value={nova} onChange={(e) => setNova(e.target.value)} autoComplete="new-password" />
+          </CampoForm>
+          <CampoForm id="senha-repetida" rotulo="Repita a nova senha">
+            <CampoSenha id="senha-repetida" value={repetida} onChange={(e) => setRepetida(e.target.value)} autoComplete="new-password" />
+          </CampoForm>
+          {erroLocal && <div className="aviso erro" role="alert">{erroLocal}</div>}
+          <MensagemErro erro={trocar.error} />
+          <p style={{ marginTop: 8, color: 'var(--texto-suave)' }}>Ao trocar, a conta sai dos outros aparelhos. Este continua conectado.</p>
+          <button type="submit" className="btn cheio" style={{ marginTop: 10 }} disabled={trocar.isPending || !atual || !nova || !repetida}>
+            {trocar.isPending ? 'Trocando…' : 'Trocar senha'}
+          </button>
+          <button type="button" className="btn secundario cheio" style={{ marginTop: 8 }}
+            onClick={() => { setAbrindo(null); setErroLocal(null); setAtual(''); setNova(''); setRepetida(''); }}>
+            Cancelar
+          </button>
+        </form>
+      ) : abrindo === 'sair' ? (
+        <div style={{ marginTop: 12 }}>
+          <p>
+            A conta sai de todos os aparelhos, inclusive deste, e cada um vai pedir a senha de novo.
+            Lançamentos feitos sem internet que ainda não foram enviados ficam guardados neste aparelho e vão depois que você entrar.
+          </p>
+          <MensagemErro erro={sair.error} />
+          <button type="button" className="btn perigo cheio" style={{ marginTop: 10 }} disabled={sair.isPending} onClick={() => sair.mutate()}>
+            {sair.isPending ? 'Saindo…' : 'Sair de todos os aparelhos'}
+          </button>
+          <button type="button" className="btn secundario cheio" style={{ marginTop: 8 }} onClick={() => setAbrindo(null)}>Cancelar</button>
+        </div>
+      ) : (
+        <>
+          <p style={{ marginTop: 6, color: 'var(--texto-suave)' }}>
+            Perdeu o celular ou acha que alguém sabe a sua senha? Troque a senha ou saia de todos os aparelhos.
+          </p>
+          <button type="button" className="btn secundario cheio" style={{ marginTop: 10 }} onClick={() => { setTrocou(false); setAbrindo('senha'); }}>
+            Trocar senha
+          </button>
+          <button type="button" className="btn secundario cheio" style={{ marginTop: 8 }} onClick={() => { setTrocou(false); setAbrindo('sair'); }}>
+            Sair de todos os aparelhos
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Direitos do titular (LGPD): baixar tudo o que a conta guarda e excluir a conta. So o produtor. */
 function SeusDados() {
   const { sessao, sair } = useAuth();
@@ -169,6 +251,7 @@ export function Mais() {
         </div>
       ))}
 
+      <SenhaEAparelhos />
       <SeusDados />
       <DadosDeDemonstracao />
 

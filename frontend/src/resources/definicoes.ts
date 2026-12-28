@@ -155,7 +155,7 @@ export const saidas: Recurso<Saida> = {
 };
 
 export const clientes: Recurso<Cliente> = {
-  chave: 'clientes', icone: Icones.pessoas, titulo: 'Clientes', singular: 'cliente', caminho: '/api/clientes', paginado: true,
+  chave: 'clientes', soTitularExclui: true, icone: Icones.pessoas, titulo: 'Clientes', singular: 'cliente', caminho: '/api/clientes', paginado: true,
   busca: { rotulo: 'Buscar cliente', dica: 'Nome do cliente' },
   textoVazio: 'Nenhum cliente ainda.',
   campos: [

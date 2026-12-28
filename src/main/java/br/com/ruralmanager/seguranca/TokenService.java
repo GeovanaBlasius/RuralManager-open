@@ -32,7 +32,9 @@ public class TokenService {
                 .issuedAt(agora)
                 .expiresAt(agora.plus(props.jwtExpiracaoMinutos(), ChronoUnit.MINUTES))
                 .subject(String.valueOf(usuario.getId()))
-                .claim("perfil", usuario.getPerfil().name());
+                .claim("perfil", usuario.getPerfil().name())
+                // Conferido a cada requisicao (ValidadorDeSessao): quando a versao do usuario sobe, este token cai.
+                .claim("sv", usuario.getVersaoSessao());
         // Admin nao tem produtor; o claim simplesmente nao existe para ele.
         if (usuario.getProdutorId() != null) {
             claims.claim("pid", usuario.getProdutorId());

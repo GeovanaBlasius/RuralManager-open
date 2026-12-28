@@ -6,6 +6,13 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Segurança: sessões, senhas e exclusões
+- **Sessões que acabam de verdade**: a API confere no banco, a cada requisição, se a conta está ativa e se aquele login ainda vale (migração V18, coluna `usuario.versao_sessao`). Antes, um operador desativado continuava entrando por até 8 horas.
+- **Trocar senha** (Mais > Senha e aparelhos) para titular, operador, admin e suporte, confirmando a senha atual. Os outros aparelhos saem da conta; este continua.
+- **Sair de todos os aparelhos**, inclusive deste. Lançamentos feitos sem internet e ainda não enviados ficam guardados para depois do login.
+- Redefinir a senha pelo código do e-mail também desconecta todos os aparelhos.
+- Excluir safra, cultura, colheita, cliente e venda ficou só com o titular. O operador ainda apaga um gasto ou uma saída avulsa; nas outras telas aparece "Só o titular da conta pode excluir".
+
 ### Documentação
 - Textos do projeto sem a menção à instituição de ensino e ao curso de origem.
 

@@ -96,6 +96,10 @@ public class Usuario extends EntidadeAuditavel {
     @Column(name = "codigo_verificacao_expira")
     private LocalDateTime codigoVerificacaoExpira;
 
+    /** Vai no token; quando sobe (troca de senha, "sair de todos", desativacao), os tokens antigos caem. */
+    @Column(name = "versao_sessao", nullable = false)
+    private int versaoSessao;
+
     /** Construtor exigido pelo JPA. */
     protected Usuario() {
     }
@@ -138,6 +142,16 @@ public class Usuario extends EntidadeAuditavel {
 
     public void desativar() {
         this.ativo = false;
+        encerrarSessoes();
+    }
+
+    /** Encerra todas as sessoes abertas: os tokens emitidos ate agora deixam de valer na proxima requisicao. */
+    public void encerrarSessoes() {
+        this.versaoSessao++;
+    }
+
+    public int getVersaoSessao() {
+        return versaoSessao;
     }
 
     public void ativar() {

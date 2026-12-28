@@ -134,6 +134,7 @@ public class ColheitaServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirTitular();
         buscarTravando(id);
         cascata.excluirColheita(id);
     }

@@ -119,7 +119,8 @@ Para o pai, o irmão ou o contador mandarem as informações para a mesma conta:
 
 1. Quem é titular entra em **Mais > Equipe > Convidar operador** e cadastra a pessoa com nome, e-mail e uma senha inicial combinada pessoalmente;
 2. A pessoa instala o app no celular dela (tabela acima) e entra com esse e-mail e essa senha;
-3. Tudo o que ela lançar cai direto na conta do titular. Operador lança e consulta, mas não mexe na equipe.
+3. Tudo o que ela lançar cai direto na conta do titular. Operador lança e consulta, mas não mexe na equipe e não exclui safra, cultura, colheita, cliente nem venda;
+4. No primeiro acesso, a pessoa troca a senha combinada por uma só dela em **Mais > Senha e aparelhos**.
 
 Guia curto para mandar para a família: [`docs/INSTALAR.md`](docs/INSTALAR.md).
 
@@ -333,7 +334,9 @@ Os testes de integração cobrem isolamento entre produtores, estoque e concorr�
 
 # Segurança e Backup
 
-- JWT stateless (8 h), BCrypt(12), CPF/CNPJ validados por dígito verificador;
+- JWT (8 h) conferido no banco a cada requisição: trocar ou redefinir a senha, **sair de todos os aparelhos** ou ter a conta desativada derruba os logins antigos na hora; BCrypt(12), CPF/CNPJ validados por dígito verificador;
+- Troca de senha para todos os perfis (pede a senha atual);
+- Exclusão de safra, cultura, colheita, cliente e venda só pelo titular; o operador lança, corrige e apaga só um gasto ou uma saída avulsa;
 - **Isolamento total entre produtores**: o produtor vem só do token, toda consulta filtra pelo dono, registro de outro produtor responde 404;
 - Trava de linha no estoque contra venda duplicada em corrida;
 - Limitador de tentativas de login e de código de recuperação;
@@ -398,7 +401,7 @@ O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na su
 
 - **Plano gratuito do Render**: a API dorme após 15 min; o primeiro acesso leva até ~1 min;
 - **Offline**: só gasto, colheita e saída; relatórios e listas precisam de internet. Refazer à mão um lançamento que está na fila duplica;
-- **Token em `localStorage`**: não há revogação antes de expirar, além de desativar o usuário;
+- **Token em `localStorage`**: fica no aparelho; dá para derrubá-lo antes de vencer trocando a senha ou com **Sair de todos os aparelhos**;
 - **Limitador de tentativas por instância**: para várias instâncias, use rate limit no gateway;
 - **Exportação**: CSV e PDF do navegador; ainda sem XLSX;
 - **Janela do plantio**: usa o ano da safra, não datas exatas;

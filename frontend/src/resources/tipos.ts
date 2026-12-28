@@ -53,6 +53,8 @@ export interface Recurso<T extends { id: number }> {
   icone?: ReactNode;
   /** Excluir leva junto o que depende do registro: antes de confirmar, o app mostra o que vai junto. */
   exclusaoEmCascata?: boolean;
+  /** So o titular exclui (o operador lanca e corrige, mas nao apaga cadastros). Cascata ja implica isto. */
+  soTitularExclui?: boolean;
   /** Filtro de listagem por um select no topo (ex.: so gastos de uma safra). */
   filtro?: { fonte: Fonte; parametro: string; rotulo: string };
   /** A API aceita ?busca= nesta listagem: mostra um campo de busca no topo. */
