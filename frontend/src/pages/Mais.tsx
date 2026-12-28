@@ -12,7 +12,7 @@ interface EventoInstalacao extends Event {
   prompt: () => Promise<void>;
 }
 
-/** So aparece onde a API libera (RM_DEMO_HABILITADO): carrega os dados de exemplo do trabalho de Banco de Dados. */
+/** So aparece onde a API libera (RM_DEMO_HABILITADO): carrega os dados de exemplo. */
 function DadosDeDemonstracao() {
   const qc = useQueryClient();
   const estado = useQuery({ queryKey: ['demo'], queryFn: () => api.get<{ habilitado: boolean; jaCarregado: boolean }>('/api/demo') });
@@ -29,7 +29,7 @@ function DadosDeDemonstracao() {
   return (
     <div className="cartao" style={{ marginTop: 18 }}>
       <h2>Dados de demonstração</h2>
-      <p style={{ marginTop: 6 }}>Carrega os dados de exemplo do trabalho (safras, culturas, colheitas, gastos, clientes e vendas).</p>
+      <p style={{ marginTop: 6 }}>Carrega dados de exemplo (safras, culturas, colheitas, gastos, clientes e vendas).</p>
       <MensagemErro erro={carregar.error} />
       {carregar.data && <p style={{ marginTop: 8, color: 'var(--verde-escuro)' }}>{carregar.data.mensagem}</p>}
       <button type="button" className="btn cheio" style={{ marginTop: 10 }}

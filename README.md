@@ -44,7 +44,7 @@ O **RuralManager** é um sistema de gestão agrícola para **pequenos e médios 
 
 É um site responsivo que **se instala como aplicativo** (PWA) no celular e no computador. A ideia é lançar o gasto do diesel ou a colheita do dia **direto da lavoura, no celular**, e ver o resultado da safra no computador do escritório, tudo na mesma conta.
 
-O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13 entidades), passou por um protótipo em Java + MySQL e virou uma aplicação real, em uso por uma família produtora de Santa Catarina.
+O projeto nasceu como uma modelagem completa de 13 entidades, passou por um protótipo em Java + MySQL e virou uma aplicação real, em uso por uma família produtora de Santa Catarina.
 
 ---
 
@@ -149,7 +149,7 @@ npm install
 npm run dev                    # app em http://localhost:5173, com proxy /api -> :8080
 ```
 
-Sem chave do Resend, use `RM_EXIGIR_VERIFICACAO_EMAIL=false` **só em desenvolvimento** para conseguir criar conta. Com `RM_DEMO_HABILITADO=true`, **Mais > Dados de demonstração** carrega os dados de exemplo do trabalho de Banco de Dados.
+Sem chave do Resend, use `RM_EXIGIR_VERIFICACAO_EMAIL=false` **só em desenvolvimento** para conseguir criar conta. Com `RM_DEMO_HABILITADO=true`, **Mais > Dados de demonstração** carrega os dados de exemplo da modelagem original.
 
 ## Com Docker
 
@@ -307,7 +307,7 @@ erDiagram
     }
 ```
 
-## Diferenças em relação ao trabalho de Banco de Dados
+## Diferenças em relação à modelagem original
 
 - **Postgres no lugar de MySQL** (Supabase), com `IDENTITY`/`NUMERIC` e `CHECK` com regex para CPF/CNPJ;
 - **Tabelas `usuario` e `chamado_suporte`**: a aplicação real precisa de login, equipe e suporte;
@@ -315,7 +315,7 @@ erDiagram
 - **CPF/CNPJ do cliente único por produtor**, não globalmente (nota na RN26 de [`docs/REGRAS.md`](docs/REGRAS.md));
 - **Regras que o MySQL faria por gatilho foram para a camada de serviço Java**; o que dá para expressar como `CHECK`/`UNIQUE`/chave estrangeira está no banco.
 
-Regra a regra, do enunciado até a classe Java e o teste que garante cada uma: [`docs/REGRAS.md`](docs/REGRAS.md).
+Regra a regra, da especificação original até a classe Java e o teste que garante cada uma: [`docs/REGRAS.md`](docs/REGRAS.md).
 
 ---
 
@@ -415,7 +415,7 @@ Contribuições são bem-vindas. O [CONTRIBUTING.md](CONTRIBUTING.md) explica o 
 
 # Autoria
 
-Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)), Ciência da Computação, IFC Campus Rio do Sul.
+Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)).
 
 Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
@@ -429,12 +429,3 @@ Em palavras simples: qualquer pessoa pode usar, estudar, mudar e distribuir o Ru
 
 Copyright (C) 2026 Geovana Blasius.
 
----
-
-<div align="center">
-
-Desenvolvido no curso de **Ciência da Computação**
-
-**INSTITUTO FEDERAL CATARINENSE - CAMPUS RIO DO SUL**
-
-</div>

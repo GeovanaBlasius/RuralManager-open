@@ -1,7 +1,7 @@
 # RuralManager — guia para o Claude Code
 
 Sistema de gestão agrícola para pequenos e médios produtores (safras, culturas, colheitas, gastos, vendas, estoque, relatórios).
-Projeto da Geovana Blasius (única autora). Nasceu como trabalho de Banco de Dados I (IFC Rio do Sul) e virou aplicação real.
+Projeto da Geovana Blasius (única autora). Nasceu como uma modelagem de banco de dados e virou aplicação real.
 Contexto completo: `docs/CONTEXTO.md`.
 
 ## Stack

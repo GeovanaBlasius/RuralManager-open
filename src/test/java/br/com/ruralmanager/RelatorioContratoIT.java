@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
 /**
- * Teste de contrato dos relatorios com os numeros do trabalho de Banco de Dados:
+ * Teste de contrato dos relatorios com os numeros da modelagem original:
  * soja em 18,5 ha, colheita de 620 sc60 (60 kg cada) = 37.200 kg => 2.010,81 kg/ha;
  * custo direto de R$ 4.500 => R$ 243,24 por hectare. Passa pela API e pelo banco de
  * verdade, inclusive a conversao de saca para quilo (o teste unitario so cobre a conta).

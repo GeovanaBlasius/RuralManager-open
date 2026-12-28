@@ -15,11 +15,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Carrega na conta do produtor logado os dados de exemplo do trabalho de Banco de Dados
- * (script SQL do trabalho de Banco de Dados I): 10 culturas, colheitas, gastos, saidas,
- * 5 faturas e 5 clientes, para a demonstracao ficar igual ao trabalho.
+ * Carrega na conta do produtor logado os dados de exemplo da modelagem original
+ * (script SQL original): 10 culturas, colheitas, gastos, saidas,
+ * 5 faturas e 5 clientes, para a demonstracao ficar igual a modelagem original.
  *
- * Os cinco produtores do trabalho viram um so (a conta que esta carregando), entao as safras
+ * Os cinco produtores dos dados de exemplo viram um so (a conta que esta carregando), entao as safras
  * de mesmo periodo se juntam em uma. Fica desligado por padrao (rm.demo.habilitado) e exige
  * confirmacao explicita. E idempotente: o cliente "Cooperativa Agricola do Alto Vale" serve de
  * marca de que a carga ja foi feita nesta conta.
