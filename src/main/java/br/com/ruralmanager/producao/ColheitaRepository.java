@@ -1,5 +1,6 @@
 package br.com.ruralmanager.producao;
 
+import java.util.UUID;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -42,4 +43,6 @@ public interface ColheitaRepository extends JpaRepository<Colheita, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Colheita c where c.id = :id")
     Optional<Colheita> bloquear(@Param("id") Long id);
+
+    Optional<Colheita> findByChaveEnvioAndCultura_Safra_Produtor_Id(UUID chaveEnvio, Long produtorId);
 }

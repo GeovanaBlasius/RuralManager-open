@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../auth';
+import { BotaoSair } from '../ui/BotaoSair';
 import { LINKS_SECUNDARIOS } from '../ui/Layout';
 import { CampoForm, CampoSenha, Icones, MensagemErro } from '../ui/componentes';
 import { lerTema, salvarTema, type Tema } from '../lib/tema';
@@ -127,7 +128,7 @@ function SeusDados() {
 }
 
 export function Mais() {
-  const { sessao, sair } = useAuth();
+  const { sessao } = useAuth();
   const [instalar, setInstalar] = useState<EventoInstalacao | null>(null);
 
   useEffect(() => {
@@ -210,7 +211,7 @@ export function Mais() {
       <div className="cartao" style={{ marginTop: 18 }}>
         <div className="linha-par"><span>Conectado como</span><span>{sessao?.usuario.nome}</span></div>
         <div className="linha-par"><span>E-mail</span><span>{sessao?.usuario.email}</span></div>
-        <button type="button" className="btn perigo cheio" style={{ marginTop: 12 }} onClick={sair}>Sair</button>
+        <BotaoSair className="btn perigo cheio" style={{ marginTop: 12 }} />
       </div>
     </>
   );

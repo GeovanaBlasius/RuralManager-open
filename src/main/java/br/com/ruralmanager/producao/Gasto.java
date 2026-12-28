@@ -9,6 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * Despesa de uma safra. Cultura e colheita sao opcionais: custos gerais
@@ -55,6 +56,10 @@ public class Gasto extends EntidadeAuditavel {
     @Column(name = "data_gasto", nullable = false)
     private LocalDate dataGasto;
 
+    /** Chave gerada no aparelho para lancamento feito sem internet (evita duplicar no reenvio). */
+    @Column(name = "chave_envio", updatable = false)
+    private UUID chaveEnvio;
+
     protected Gasto() {
     }
 
@@ -88,4 +93,12 @@ public class Gasto extends EntidadeAuditavel {
         return this == o || (o instanceof Gasto g && id != null && id.equals(g.id));
     }
     @Override public int hashCode() { return getClass().hashCode(); }
+
+    public UUID getChaveEnvio() {
+        return chaveEnvio;
+    }
+
+    public void setChaveEnvio(UUID chaveEnvio) {
+        this.chaveEnvio = chaveEnvio;
+    }
 }

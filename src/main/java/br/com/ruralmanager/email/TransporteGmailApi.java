@@ -1,5 +1,6 @@
 package br.com.ruralmanager.email;
 
+import br.com.ruralmanager.comum.Mascara;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
@@ -80,7 +81,7 @@ final class TransporteGmailApi implements Transporte {
             return true;
         } catch (Exception e) {
             // Sem detalhes da resposta no log: ela pode citar o token. A mensagem do erro basta.
-            log.error("Falha ao enviar e-mail pela API do Gmail para {}: {}", destinatario, e.getMessage());
+            log.error("Falha ao enviar e-mail pela API do Gmail para {}: {}", Mascara.email(destinatario), e.getMessage());
             synchronized (this) {
                 venceEm = Instant.EPOCH; // na proxima tentativa pede um token novo
             }

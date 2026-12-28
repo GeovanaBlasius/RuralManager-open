@@ -8,6 +8,12 @@
  * ou armazenamento bloqueado nao pode derrubar o app.
  */
 const CHAVE = 'rm.sessao';
+/** Mesmo prazo da fila offline (7 dias). */
+const PRAZO_OFFLINE_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function sessaoVencida(s: Sessao): boolean {
+  return s.expiraEm <= Date.now();
+}
 
 export interface Sessao {
   token: string;
@@ -29,7 +35,16 @@ export function lerSessao(): Sessao | null {
     const bruto = localStorage.getItem(CHAVE);
     if (!bruto) return null;
     const s = JSON.parse(bruto) as Sessao;
-    if (!s.token || s.expiraEm <= Date.now()) {
+    if (!s.token) {
+      limparSessao();
+      return null;
+    }
+    if (s.expiraEm <= Date.now()) {
+      // Sem internet o app continua aberto com a sessao vencida, para o produtor lancar na roca: nada vai ao
+      // servidor assim. Quando a internet volta, a API recusa o token vencido e o app pede login de novo
+      // (a fila de lancamentos fica guardada e e enviada depois do login). Ate PRAZO_OFFLINE_MS, no maximo.
+      const semInternet = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (semInternet && Date.now() - s.expiraEm < PRAZO_OFFLINE_MS) return s;
       limparSessao();
       return null;
     }

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /**
  * Producao fisica retirada de uma lavoura. Nao guarda preco nem indicacao de
@@ -40,6 +41,10 @@ public class Colheita extends EntidadeAuditavel {
     @Column(name = "data_colheita", nullable = false)
     private LocalDate dataColheita;
 
+    /** Chave gerada no aparelho para lancamento feito sem internet (evita duplicar no reenvio). */
+    @Column(name = "chave_envio", updatable = false)
+    private UUID chaveEnvio;
+
     protected Colheita() {
     }
 
@@ -63,4 +68,12 @@ public class Colheita extends EntidadeAuditavel {
         return this == o || (o instanceof Colheita c && id != null && id.equals(c.id));
     }
     @Override public int hashCode() { return getClass().hashCode(); }
+
+    public UUID getChaveEnvio() {
+        return chaveEnvio;
+    }
+
+    public void setChaveEnvio(UUID chaveEnvio) {
+        this.chaveEnvio = chaveEnvio;
+    }
 }

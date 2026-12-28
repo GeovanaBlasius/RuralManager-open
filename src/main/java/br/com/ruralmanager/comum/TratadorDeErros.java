@@ -79,8 +79,8 @@ public class TratadorDeErros {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     ProblemDetail integridade(DataIntegrityViolationException e) {
-        // O detalhe (nome de constraint, SQL) fica no log; o cliente recebe so o essencial.
-        log.warn("Violacao de integridade: {}", e.getMostSpecificCause().getMessage());
+        // So o nome da constraint vai para o log: a mensagem do banco repete os valores (ex.: o CPF duplicado).
+        log.warn("Violacao de integridade: {}", nomeDaConstraint(e));
         return problema(HttpStatus.CONFLICT, "Conflito",
                 "A operação conflita com dados existentes (registro duplicado ou ainda em uso).");
     }
@@ -90,6 +90,15 @@ public class TratadorDeErros {
         log.error("Erro inesperado", e);
         return problema(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno",
                 "Ocorreu um erro inesperado. Tente novamente em instantes.");
+    }
+
+    static String nomeDaConstraint(DataIntegrityViolationException e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof org.hibernate.exception.ConstraintViolationException c && c.getConstraintName() != null) {
+                return c.getConstraintName();
+            }
+        }
+        return "(sem nome)";
     }
 
     private static ProblemDetail problema(HttpStatus status, String titulo, String detalhe) {

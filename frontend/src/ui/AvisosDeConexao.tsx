@@ -2,8 +2,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { api, EVENTO_API_ACORDANDO } from '../api/client';
 import { useAuth } from '../auth';
+import { cofreDoAparelho } from '../lib/cofre';
 import {
-  descartar, enviarFila, EVENTO_FILA, lerFila, type ItemFila,
+  descartar, diasRestantes, enviarFila, EVENTO_FILA, lerFila, type ItemFila,
 } from '../lib/filaOffline';
 
 function armazenamento(): Storage | null {
@@ -29,16 +30,21 @@ export function AvisosDeConexao() {
 
   const recarregar = useCallback(() => {
     const s = armazenamento();
-    setFila(s && usuarioId !== undefined ? lerFila(s).filter((i) => i.usuarioId === usuarioId) : []);
+    if (!s || usuarioId === undefined) { setFila([]); return; }
+    lerFila(s, cofreDoAparelho)
+      .then((f) => setFila(f.filter((i) => i.usuarioId === usuarioId)))
+      .catch(() => setFila([]));
   }, [usuarioId]);
 
   const enviar = useCallback(async () => {
     const s = armazenamento();
     if (!s || usuarioId === undefined || !navigator.onLine) return;
-    if (!lerFila(s).some((i) => i.usuarioId === usuarioId && !i.erro)) return;
+    const fila = await lerFila(s, cofreDoAparelho).catch(() => []);
+    if (!fila.some((i) => i.usuarioId === usuarioId && !i.erro)) return;
     setEnviando(true);
     try {
-      const r = await enviarFila(s, usuarioId, (caminho, corpo) => api.post(caminho, corpo));
+      const r = await enviarFila(s, cofreDoAparelho, usuarioId,
+        (caminho, corpo, chave) => api.post(caminho, corpo, { 'Idempotency-Key': chave }));
       if (r.enviados > 0) await qc.invalidateQueries();
     } finally {
       setEnviando(false);
@@ -78,8 +84,11 @@ export function AvisosDeConexao() {
       )}
       {pendentes.length > 0 && (
         <div className="aviso aviso-conexao" role="status">
-          {pendentes.length} lançamento(s) salvo(s) neste aparelho aguardando envio:{' '}
+          {pendentes.length === 1 ? '1 lançamento aguardando envio' : `${pendentes.length} lançamentos aguardando envio`}:{' '}
           {pendentes.map((i) => i.rotulo).join(', ')}.{' '}
+          {Math.min(...pendentes.map((i) => diasRestantes(i))) <= 3 && (
+            <>Se não enviar em {Math.min(...pendentes.map((i) => diasRestantes(i)))} dia(s), o aparelho apaga sozinho.{' '}</>
+          )}
           {navigator.onLine
             ? <button type="button" className="btn secundario pequeno" disabled={enviando} onClick={() => void enviar()}>
                 {enviando ? 'Enviando…' : 'Enviar agora'}
@@ -91,7 +100,7 @@ export function AvisosDeConexao() {
         <div key={i.id} className="aviso erro" role="alert">
           O servidor não aceitou &quot;{i.rotulo}&quot;: {i.erro}{' '}
           <button type="button" className="btn secundario pequeno"
-            onClick={() => { const s = armazenamento(); if (s) descartar(s, i.id); }}>
+            onClick={() => { const s = armazenamento(); if (s) void descartar(s, cofreDoAparelho, i.id); }}>
             Descartar
           </button>
         </div>

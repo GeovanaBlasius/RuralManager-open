@@ -1,5 +1,6 @@
 package br.com.ruralmanager.email;
 
+import br.com.ruralmanager.comum.Mascara;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,7 +44,7 @@ final class TransporteResend implements Transporte {
                     .toBodilessEntity();
             return true;
         } catch (Exception e) {
-            log.error("Falha ao enviar e-mail via Resend para {}", destinatario, e);
+            log.error("Falha ao enviar e-mail via Resend para {}", Mascara.email(destinatario), e);
             return false;
         }
     }

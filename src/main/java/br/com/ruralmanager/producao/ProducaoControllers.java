@@ -5,6 +5,7 @@ import br.com.ruralmanager.comum.Paginacao;
 import br.com.ruralmanager.producao.ProducaoDtos.*;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -123,8 +124,9 @@ public final class ProducaoControllers {
 
         @PostMapping
         @ResponseStatus(HttpStatus.CREATED)
-        public ColheitaResponse criar(@Valid @RequestBody ColheitaRequest req) {
-            return servico.criar(req);
+        public ColheitaResponse criar(@RequestHeader(value = "Idempotency-Key", required = false) UUID chaveEnvio,
+                @Valid @RequestBody ColheitaRequest req) {
+            return servico.criar(req, chaveEnvio);
         }
 
         @PutMapping("/{id}")
@@ -168,8 +170,9 @@ public final class ProducaoControllers {
 
         @PostMapping
         @ResponseStatus(HttpStatus.CREATED)
-        public GastoResponse criar(@Valid @RequestBody GastoRequest req) {
-            return servico.criar(req);
+        public GastoResponse criar(@RequestHeader(value = "Idempotency-Key", required = false) UUID chaveEnvio,
+                @Valid @RequestBody GastoRequest req) {
+            return servico.criar(req, chaveEnvio);
         }
 
         @PutMapping("/{id}")
@@ -206,8 +209,9 @@ public final class ProducaoControllers {
 
         @PostMapping
         @ResponseStatus(HttpStatus.CREATED)
-        public SaidaResponse criar(@Valid @RequestBody SaidaRequest req) {
-            return servico.criar(req);
+        public SaidaResponse criar(@RequestHeader(value = "Idempotency-Key", required = false) UUID chaveEnvio,
+                @Valid @RequestBody SaidaRequest req) {
+            return servico.criar(req, chaveEnvio);
         }
 
         @PutMapping("/{id}")

@@ -90,15 +90,18 @@ export function acordarApi(): void {
   fetch(`${BASE}/actuator/health/liveness`, { mode: 'no-cors' }).catch(() => undefined);
 }
 
-async function request<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
+async function request<T>(metodo: string, caminho: string, corpo?: unknown, extras?: Record<string, string>): Promise<T> {
   const sessao = lerSessao();
   const cabecalhos: Record<string, string> = { Accept: 'application/json' };
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
   if (sessao) cabecalhos.Authorization = `Bearer ${sessao.token}`;
+  Object.assign(cabecalhos, extras);
 
   const resposta = await buscarComRetentativa(`${BASE}${caminho}`, {
     method: metodo,
     headers: cabecalhos,
+    // Resposta da API nunca vai para o cache do navegador (o servidor tambem manda Cache-Control: no-store).
+    cache: 'no-store',
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
   });
 
@@ -142,7 +145,8 @@ function mensagemPadrao(status: number): string {
 
 export const api = {
   get: <T>(caminho: string) => request<T>('GET', caminho),
-  post: <T>(caminho: string, corpo?: unknown) => request<T>('POST', caminho, corpo ?? {}),
+  post: <T>(caminho: string, corpo?: unknown, cabecalhos?: Record<string, string>) =>
+    request<T>('POST', caminho, corpo ?? {}, cabecalhos),
   put: <T>(caminho: string, corpo?: unknown) => request<T>('PUT', caminho, corpo ?? {}),
   del: (caminho: string) => request<void>('DELETE', caminho),
 };

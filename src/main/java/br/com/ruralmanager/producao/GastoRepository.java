@@ -1,5 +1,6 @@
 package br.com.ruralmanager.producao;
 
+import java.util.UUID;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,4 +19,6 @@ public interface GastoRepository extends JpaRepository<Gasto, Long> {
     boolean existsByCulturaId(Long culturaId);
 
     boolean existsByColheitaId(Long colheitaId);
+
+    Optional<Gasto> findByChaveEnvioAndSafra_Produtor_Id(UUID chaveEnvio, Long produtorId);
 }

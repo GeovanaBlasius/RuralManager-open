@@ -1,56 +1,105 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiError } from '../api/client';
-import { descartar, enfileirar, enviarFila, lerFila, type Armazenamento } from './filaOffline';
+import { criarCofre, novaChave, type Cofre } from './cofre';
+import {
+  apagarFila, CHAVE_FILA, CHAVE_FILA_ANTIGA, descartar, diasRestantes, enfileirar, enviarFila, lerFila, PRAZO_DIAS,
+  type Armazenamento,
+} from './filaOffline';
 
-function memoria(): Armazenamento {
+function memoria(): Armazenamento & { dados: Map<string, string> } {
   const dados = new Map<string, string>();
-  return { getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => void dados.set(k, v) };
+  return { dados, getItem: (k) => dados.get(k) ?? null, setItem: (k, v) => void dados.set(k, v), removeItem: (k) => void dados.delete(k) };
+}
+
+function cofreDeTeste(): Cofre {
+  let chave: Promise<CryptoKey> | null = null;
+  return criarCofre(() => (chave ??= novaChave()), async () => { chave = null; });
 }
 
 describe('fila offline', () => {
-  let s: Armazenamento;
-  beforeEach(() => { s = memoria(); });
+  let s: ReturnType<typeof memoria>;
+  let c: Cofre;
+  beforeEach(() => { s = memoria(); c = cofreDeTeste(); });
 
   const item = (usuarioId: number, rotulo: string) => ({ usuarioId, caminho: '/api/gastos', corpo: { rotulo }, rotulo });
 
-  it('envia em ordem e esvazia a fila', async () => {
-    enfileirar(s, item(1, 'A'));
-    enfileirar(s, item(1, 'B'));
+  it('envia em ordem, com uma chave por item, e esvazia a fila', async () => {
+    await enfileirar(s, c, item(1, 'A'));
+    await enfileirar(s, c, item(1, 'B'));
     const enviados: string[] = [];
-    const r = await enviarFila(s, 1, async (_c, corpo) => { enviados.push((corpo as { rotulo: string }).rotulo); });
+    const chaves: string[] = [];
+    const r = await enviarFila(s, c, 1, async (_c, corpo, chave) => {
+      enviados.push((corpo as { rotulo: string }).rotulo); chaves.push(chave);
+    });
     expect(enviados).toEqual(['A', 'B']);
+    expect(new Set(chaves).size).toBe(2);
     expect(r).toEqual({ enviados: 2, recusados: 0, interrompido: false });
-    expect(lerFila(s)).toHaveLength(0);
+    expect(await lerFila(s, c)).toHaveLength(0);
+    expect(s.dados.has(CHAVE_FILA)).toBe(false);
+  });
+
+  it('guarda cifrado: nada do lançamento aparece em texto no armazenamento', async () => {
+    await enfileirar(s, c, item(1, 'Adubo do João'));
+    const bruto = [...s.dados.values()].join('');
+    expect(bruto).not.toContain('Adubo');
+    expect(bruto).not.toContain('/api/gastos');
+  });
+
+  it('sem a chave (saiu da conta), o que estava guardado não pode ser lido', async () => {
+    await enfileirar(s, c, item(1, 'A'));
+    await c.esquecerChave();
+    expect(await lerFila(s, c)).toEqual([]);
+  });
+
+  it('migra a fila antiga em texto aberto e apaga o texto', async () => {
+    s.setItem(CHAVE_FILA_ANTIGA, JSON.stringify([{ ...item(1, 'velho'), id: 'x', criadoEm: new Date().toISOString() }]));
+    expect((await lerFila(s, c)).map((i) => i.rotulo)).toEqual(['velho']);
+    expect(s.dados.has(CHAVE_FILA_ANTIGA)).toBe(false);
+    expect(s.dados.get(CHAVE_FILA)).not.toContain('velho');
+  });
+
+  it(`apaga o que ficou mais de ${PRAZO_DIAS} dias sem enviar`, async () => {
+    const a = await enfileirar(s, c, item(1, 'A'));
+    const depois = Date.parse(a.criadoEm) + (PRAZO_DIAS + 1) * 86_400_000;
+    expect(diasRestantes(a)).toBe(PRAZO_DIAS);
+    expect(await lerFila(s, c, depois)).toHaveLength(0);
   });
 
   it('não envia lançamento de outra conta', async () => {
-    enfileirar(s, item(2, 'de outro usuário'));
-    const r = await enviarFila(s, 1, async () => { throw new Error('não deveria enviar'); });
+    await enfileirar(s, c, item(2, 'de outro usuário'));
+    const r = await enviarFila(s, c, 1, async () => { throw new Error('não deveria enviar'); });
     expect(r.enviados).toBe(0);
-    expect(lerFila(s)).toHaveLength(1);
+    expect(await lerFila(s, c)).toHaveLength(1);
   });
 
   it('marca como recusado (sem apagar) quando o servidor rejeita o dado', async () => {
-    enfileirar(s, item(1, 'ruim'));
-    const r = await enviarFila(s, 1, async () => { throw new ApiError(422, 'Data futura'); });
+    await enfileirar(s, c, item(1, 'ruim'));
+    const r = await enviarFila(s, c, 1, async () => { throw new ApiError(422, 'Data futura'); });
     expect(r.recusados).toBe(1);
-    expect(lerFila(s)[0].erro).toBe('Data futura');
-    // Item com erro nao e reenviado sozinho.
-    const r2 = await enviarFila(s, 1, async () => { throw new Error('não deveria reenviar'); });
+    expect((await lerFila(s, c))[0].erro).toBe('Data futura');
+    const r2 = await enviarFila(s, c, 1, async () => { throw new Error('não deveria reenviar'); });
     expect(r2.enviados).toBe(0);
   });
 
   it('para e mantém tudo quando a conexão cai, para tentar de novo depois', async () => {
-    enfileirar(s, item(1, 'A'));
-    enfileirar(s, item(1, 'B'));
-    const r = await enviarFila(s, 1, async () => { throw new ApiError(0, 'Sem conexão'); });
+    await enfileirar(s, c, item(1, 'A'));
+    await enfileirar(s, c, item(1, 'B'));
+    const r = await enviarFila(s, c, 1, async () => { throw new ApiError(0, 'Sem conexão'); });
     expect(r.interrompido).toBe(true);
-    expect(lerFila(s)).toHaveLength(2);
+    expect(await lerFila(s, c)).toHaveLength(2);
   });
 
-  it('permite descartar um item', () => {
-    const a = enfileirar(s, item(1, 'A'));
-    descartar(s, a.id);
-    expect(lerFila(s)).toHaveLength(0);
+  it('lançamentos feitos ao mesmo tempo não se apagam', async () => {
+    await Promise.all([enfileirar(s, c, item(1, 'A')), enfileirar(s, c, item(1, 'B')), enfileirar(s, c, item(1, 'C'))]);
+    expect(await lerFila(s, c)).toHaveLength(3);
+  });
+
+  it('permite descartar um item e apagar tudo', async () => {
+    const a = await enfileirar(s, c, item(1, 'A'));
+    await enfileirar(s, c, item(1, 'B'));
+    await descartar(s, c, a.id);
+    expect(await lerFila(s, c)).toHaveLength(1);
+    apagarFila(s);
+    expect(s.dados.size).toBe(0);
   });
 });

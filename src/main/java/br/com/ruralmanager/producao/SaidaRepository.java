@@ -1,5 +1,6 @@
 package br.com.ruralmanager.producao;
 
+import java.util.UUID;
 import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
@@ -30,4 +31,6 @@ public interface SaidaRepository extends JpaRepository<Saida, Long> {
     @Query("select s.colheita.id as colheitaId, sum(s.quantidade) as total from Saida s "
             + "where s.colheita.id in :ids group by s.colheita.id")
     List<TotalPorColheita> totaisDestinados(@Param("ids") Collection<Long> ids);
+
+    Optional<Saida> findByChaveEnvioAndColheita_Cultura_Safra_Produtor_Id(UUID chaveEnvio, Long produtorId);
 }

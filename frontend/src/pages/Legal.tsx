@@ -101,9 +101,14 @@ export function Privacidade() {
 
       <h2>Armazenamento no seu aparelho</h2>
       <p>
-        O aplicativo guarda no armazenamento do navegador (localStorage) a sua sessão de login, o tema
-        escolhido, as últimas escolhas de formulário e os lançamentos feitos sem internet que ainda não foram
-        enviados. Não usamos cookies de terceiros. Ao sair da conta, a sessão é apagada.
+        O aplicativo guarda no navegador só o necessário para funcionar: a sessão de login (vale 8 horas), o
+        tema, a última safra e unidade usadas, o resumo do PIN (se você ligar o PIN, nunca o PIN em si), os
+        lançamentos feitos sem internet que ainda não foram enviados e os nomes das listas de escolha (safras,
+        culturas, categorias), para lançar sem sinal. Os lançamentos e as listas ficam cifrados, com uma chave
+        que nasce e fica no próprio aparelho. Cada lançamento sai do aparelho assim que o servidor confirma, e
+        o que ficar 7 dias sem conseguir enviar é apagado. Números, relatórios, clientes e vendas não ficam
+        guardados no aparelho: as telas do app ficam salvas para abrir sem internet, os seus dados não. Ao sair
+        da conta ou excluir a conta, tudo isso é apagado do aparelho. Não usamos cookies de terceiros.
       </p>
 
       <h2>Por quanto tempo guardamos</h2>

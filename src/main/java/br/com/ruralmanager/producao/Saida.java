@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.UUID;
 
 /** Producao que deixa o estoque sem ser venda: consumo proprio, semente, perda, doacao. */
 @Entity
@@ -41,6 +42,10 @@ public class Saida extends EntidadeAuditavel {
     @Column(length = 160)
     private String observacao;
 
+    /** Chave gerada no aparelho para lancamento feito sem internet (evita duplicar no reenvio). */
+    @Column(name = "chave_envio", updatable = false)
+    private UUID chaveEnvio;
+
     protected Saida() {
     }
 
@@ -67,4 +72,12 @@ public class Saida extends EntidadeAuditavel {
         return this == o || (o instanceof Saida s && id != null && id.equals(s.id));
     }
     @Override public int hashCode() { return getClass().hashCode(); }
+
+    public UUID getChaveEnvio() {
+        return chaveEnvio;
+    }
+
+    public void setChaveEnvio(UUID chaveEnvio) {
+        this.chaveEnvio = chaveEnvio;
+    }
 }
