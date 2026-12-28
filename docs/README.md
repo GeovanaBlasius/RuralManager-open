@@ -1,0 +1,12 @@
+# Documentação
+
+| Documento | Para quê |
+|---|---|
+| [INSTALAR.md](INSTALAR.md) | Guia curto para a família instalar o app no celular |
+| [OPERACAO.md](OPERACAO.md) | Backup, restauração e checagens de produção |
+| [EMAIL.md](EMAIL.md) | Envio do código de cadastro: API do Gmail ou Resend |
+| [SUPORTE.md](SUPORTE.md) | Perfil Suporte, chamados virando issues e chamados de segurança |
+| [REGRAS.md](REGRAS.md) | Cada regra de negócio, onde está no código e o teste que garante |
+| [CONTEXTO.md](CONTEXTO.md) | Origem do projeto e decisões técnicas |
+
+Na raiz: [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md) (como contribuir, padrões e governança), [CHANGELOG](../CHANGELOG.md) (histórico de mudanças), [SECURITY](../SECURITY.md) e [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md).

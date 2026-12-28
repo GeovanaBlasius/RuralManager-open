@@ -110,7 +110,7 @@ docker stop pg-teste
 ```
 
 Confira que as tabelas e contagens fazem sentido e que `select version from flyway_schema_history
-order by installed_rank desc limit 1;` mostra a última migration (V12 ou maior).
+order by installed_rank desc limit 1;` mostra a última migration (V14 ou maior).
 
 ### 2.2 Restaurar de verdade (desastre)
 

@@ -10,7 +10,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20(Supabase)-336791?logo=postgresql)
 ![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?logo=pwa)
 ![CI](https://github.com/GeovanaBlasius/RuralManager-open/actions/workflows/ci.yml/badge.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Licença](https://img.shields.io/badge/Licen%C3%A7a-AGPL--3.0-blue)
 
 </p>
 
@@ -72,7 +72,9 @@ O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13
 - ☀️ **Tema claro** para ler no sol, tema escuro (padrão) ou automático pelo aparelho;
 - 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo" e a última safra usada já vem preenchida;
 - 📲 **Instalável** no Android, iPhone, Windows, Mac e Linux, com atalhos no ícone (lançar gasto, colheita, venda);
-- 🔐 Login com confirmação de e-mail, recuperação de senha e canal de suporte com painel de administrador;
+- 🔐 Login com confirmação de e-mail (enviado pela API do Gmail ou pelo Resend) e recuperação de senha;
+- 🆘 **Suporte**: o usuário abre chamados; a conta de suporte e o administrador atendem num painel. Chamados comuns viram issue no GitHub **sem dados pessoais**; os de segurança ficam só no painel;
+- 🛡️ **LGPD**: política de privacidade e termos públicos (`/privacidade` e `/termos`), e o produtor baixa uma cópia de todos os dados ou exclui a conta em **Mais > Seus dados**;
 - 💾 **Backup automático diário** do banco, criptografado.
 
 ---
@@ -158,9 +160,12 @@ docker compose up --build      # API + front (nginx) em http://localhost:8081
 ```text
 RuralManager
 │
-├── .github/workflows/
-│   ├── ci.yml                 # testes do front e do back em todo push e PR
-│   └── backup-banco.yml       # backup diário criptografado do banco
+├── .github/
+│   ├── workflows/ci.yml       # testes do front e do back em todo push e PR
+│   ├── workflows/codeql.yml   # análise de segurança do código
+│   ├── workflows/backup-banco.yml  # backup diário criptografado do banco
+│   ├── ISSUE_TEMPLATE/        # modelos de problema e de ideia
+│   └── dependabot.yml         # avisos de dependência nova ou com falha
 │
 ├── src/main/java/br/com/ruralmanager/
 │   ├── auth/                  # cadastro, login, verificação de e-mail, recuperação de senha
@@ -170,24 +175,25 @@ RuralManager
 │   ├── comercial/             # cliente, venda (fatura) e itens
 │   ├── catalogo/              # produtos, unidades, categorias de gasto, destinos
 │   ├── relatorio/             # painel e relatório da safra (SQL agregado)
-│   ├── suporte/               # chamados de suporte
-│   ├── email/                 # envio de e-mail (Resend)
+│   ├── suporte/               # chamados, perfil Suporte, issues sem dados pessoais
+│   ├── conta/                 # LGPD: baixar os dados, excluir a conta, limpar cadastros pendentes
+│   ├── email/                 # envio de e-mail (API do Gmail ou Resend)
 │   ├── demo/                  # carga dos dados de exemplo
 │   ├── comum/                 # paginação, erros padronizados, CPF/CNPJ, datas
-│   └── config/                # auditoria JPA, relógio
+│   └── config/                # auditoria JPA, relógio, tarefas agendadas
 │
-├── src/main/resources/db/migration/   # V1__produtor.sql … V12__verificacao_email.sql
+├── src/main/resources/db/migration/   # V1__produtor.sql … V14__perfil_suporte_e_issues.sql
 ├── src/test/                  # testes unitários (*Test) e de integração (*IT)
 │
 ├── frontend/                  # React + Vite + PWA
-│   ├── src/pages/             # Painel, Vendas, Estoque, Relatório, Equipe, Mais…
+│   ├── src/pages/             # Painel, Vendas, Estoque, Relatório, Equipe, Mais, Privacidade e Termos…
 │   ├── src/resources/         # CRUD genérico guiado por definicoes.ts
 │   ├── src/ui/                # layout, componentes, gráficos, avisos
 │   ├── src/lib/               # tema, fila offline, exportação, formatação
 │   ├── nginx.conf             # servidor do front em produção
 │   └── seguranca.inc          # cabeçalhos de segurança (CSP, HSTS…)
 │
-├── docs/                      # contexto, regras, operação, instalação, material acadêmico
+├── docs/                      # contexto, regras, operação, instalação, e-mail, suporte (índice em docs/README.md)
 ├── scripts/                   # backup e restauração do banco
 ├── Dockerfile                 # imagem da API
 ├── docker-compose.yml         # API + front locais
@@ -317,7 +323,7 @@ Regra a regra, do enunciado até a classe Java e o teste que garante cada uma: [
 | `cd frontend && npm test` | Lógica do front com Vitest (cliente HTTP, formatação, exportação, fila offline, tema, última escolha) |
 | `cd frontend && npm run build` | Checagem de tipos e build de produção |
 
-Os testes de integração cobrem isolamento entre produtores, estoque e concorrência, regras de data, login, recuperação e verificação de e-mail, perfis (Operador/Produtor/Admin), contrato do relatório, busca, superfície exposta da API e carga de demonstração. O perfil `test` usa um segredo JWT fixo que existe só para os testes. O **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo isso em cada push e pull request.
+Os testes de integração cobrem isolamento entre produtores, estoque e concorrência, regras de data, login, recuperação e verificação de e-mail, perfis (Operador/Produtor/Admin/Suporte), contrato do relatório, busca, superfície exposta da API, carga de demonstração, exportação e exclusão da conta, e chamados virando issue sem dados pessoais (com um GitHub falso local). O perfil `test` usa um segredo JWT fixo que existe só para os testes. O **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo isso em cada push e pull request.
 
 ---
 
@@ -329,8 +335,9 @@ Os testes de integração cobrem isolamento entre produtores, estoque e concorr�
 - Limitador de tentativas de login e de código de recuperação;
 - Confirmação de e-mail no cadastro (código de 6 dígitos guardado só como hash);
 - Front servido com **CSP restritiva, HSTS e Permissions-Policy**, sem scripts de terceiros; API com `default-src 'none'`;
-- RLS ligado no Supabase sem policies (fecha a API REST pública do Supabase);
-- Dependências de produção do front sem vulnerabilidades conhecidas (`npm audit` no CI);
+- RLS ligado no Supabase sem policies, e os papéis `anon` e `authenticated` sem nenhum privilégio nas tabelas (a API REST pública do Supabase não lê nem escreve nada);
+- **LGPD**: política de privacidade e termos públicos, exportação e exclusão da conta pelo titular, cadastros não confirmados apagados depois de 7 dias, chamados públicos só sem dados pessoais;
+- Dependências de produção do front sem vulnerabilidades conhecidas (`npm audit` no CI), Dependabot e CodeQL no GitHub;
 - **Backup diário criptografado (AES-256)** do banco pelo GitHub Actions, com 14 dias de histórico e script de restauração testado. Configuração em [`docs/OPERACAO.md`](docs/OPERACAO.md).
 
 O token fica em `localStorage` para o PWA continuar logado; o risco de XSS é mitigado pela CSP, pela validade curta e por não haver HTML injetado no código. Se um dia API e front ficarem no mesmo domínio, o caminho é migrar para cookie `HttpOnly`.
@@ -372,9 +379,9 @@ Secrets do GitHub, só para o backup: `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`.
 **Render.com + Supabase (gratuito):** o repositório tem um [`render.yaml`](render.yaml) pronto.
 
 1. **Supabase**: crie o projeto e copie a URL **JDBC** do *Session pooler* (porta 5432) e a senha. O Flyway cria as tabelas;
-2. **Resend**: crie a API Key (e verifique um domínio para enviar e-mail a qualquer pessoa);
+2. **E-mail**: configure a API do Gmail (sem domínio) ou o Resend (com domínio), como em [`docs/EMAIL.md`](docs/EMAIL.md);
 3. **Render**: **New > Blueprint** com este repositório. Ele propõe `ruralmanager-api` e `ruralmanager-web`;
-4. Preencha os segredos: `RM_DB_URL`, `RM_DB_PASSWORD`, `RM_JWT_SECRET`, o e-mail (`RM_GMAIL_CLIENT_ID`, `RM_GMAIL_CLIENT_SECRET` e `RM_GMAIL_REFRESH_TOKEN`, ou `RM_RESEND_API_KEY`, mais `RM_EMAIL_REMETENTE`; veja [docs/EMAIL.md](docs/EMAIL.md)), `RM_ADMIN_EMAIL`, `RM_ADMIN_SENHA`. Deixe `RM_OPENAPI=false` e não defina `RM_DEMO_HABILITADO`;
+4. Preencha os segredos: `RM_DB_URL`, `RM_DB_PASSWORD`, `RM_JWT_SECRET`, o e-mail (`RM_GMAIL_CLIENT_ID`, `RM_GMAIL_CLIENT_SECRET` e `RM_GMAIL_REFRESH_TOKEN`, ou `RM_RESEND_API_KEY`, mais `RM_EMAIL_REMETENTE`; veja [docs/EMAIL.md](docs/EMAIL.md)), `RM_ADMIN_EMAIL`, `RM_ADMIN_SENHA` e, se quiser, a conta de suporte e as issues ([`docs/SUPORTE.md`](docs/SUPORTE.md)). Deixe `RM_OPENAPI=false` e não defina `RM_DEMO_HABILITADO`;
 5. Se o Render acrescentar sufixo aos nomes (ex. `ruralmanager-web-abcd`), ajuste `RM_CORS_ORIGENS` na API e `VITE_API_URL` no front;
 6. Teste `https://SUA-API.onrender.com/actuator/health/readiness` (deve mostrar `UP`) e crie uma conta;
 7. **Configure o backup** ([`docs/OPERACAO.md`](docs/OPERACAO.md)) no mesmo dia.
@@ -391,7 +398,14 @@ O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na su
 - **Limitador de tentativas por instância**: para várias instâncias, use rate limit no gateway;
 - **Exportação**: CSV e PDF do navegador; ainda sem XLSX;
 - **Janela do plantio**: usa o ano da safra, não datas exatas;
-- **Testes de tela**: ainda não há testes automáticos de interface (só de lógica).
+- **Testes de tela**: ainda não há testes automáticos de interface (só de lógica);
+- **Anonimização dos chamados**: tira e-mail, telefone, documentos, links e o nome de quem abriu, mas não reconhece qualquer nome próprio escrito no texto. Por isso o formulário pede para não escrever dados de outras pessoas, e assuntos sensíveis nunca saem do sistema.
+
+---
+
+# Como contribuir
+
+Contribuições são bem-vindas. O [CONTRIBUTING.md](CONTRIBUTING.md) explica o passo a passo (fork, branch, commits, testes e pull request), os padrões de código, como relatar problemas e falhas de segurança, o cuidado com dados pessoais (LGPD) e quem revisa e aprova. Toda mudança de código vem com a documentação atualizada e uma linha no [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -399,13 +413,17 @@ O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na su
 
 Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)), Ciência da Computação, IFC Campus Rio do Sul.
 
-Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues) e [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ---
 
 # Licença
 
-Este projeto está licenciado sob a [Licença MIT](LICENSE).
+Este projeto é software livre, sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+Em palavras simples: qualquer pessoa pode usar, estudar, mudar e distribuir o RuralManager, inclusive para fins comerciais. Em troca, quem distribuir uma versão modificada, ou colocar uma versão modificada no ar para outras pessoas usarem pela internet, precisa liberar o código-fonte dessa versão sob a mesma licença. Assim ninguém pega o projeto, fecha o código e lucra escondido com ele. O texto que vale juridicamente é o do arquivo [LICENSE](LICENSE).
+
+Copyright (C) 2026 Geovana Blasius.
 
 ---
 
