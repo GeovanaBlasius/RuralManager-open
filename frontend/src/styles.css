@@ -510,3 +510,4 @@ img, svg, video { max-width: 100%; }
 .pagina-legal-texto a { color: var(--destaque-texto); }
 .pagina-legal-data { color: var(--texto-suave) !important; font-size: 0.9rem; }
 .pagina-legal-voltar { margin-top: 36px; }
+.aceite-termos { font-size: 0.85rem; color: var(--texto-suave); margin: 4px 0 12px; }

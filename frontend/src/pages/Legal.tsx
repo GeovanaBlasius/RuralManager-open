@@ -106,8 +106,8 @@ export function Privacidade() {
       <h2>Por quanto tempo guardamos</h2>
       <p>
         Os dados ficam guardados enquanto a sua conta existir. Cadastros que nunca confirmaram o e-mail são
-        apagados quando alguém tenta se cadastrar de novo com o mesmo e-mail ou CPF. Ao excluir a conta, os
-        dados saem do banco, e as cópias de segurança antigas deixam de existir em até 14 dias.
+        apagados sozinhos depois de 7 dias. Ao excluir a conta, os dados saem do banco na hora, e as cópias
+        de segurança antigas deixam de existir em até 14 dias.
       </p>
 
       <h2>Segurança</h2>
@@ -122,7 +122,8 @@ export function Privacidade() {
       <p>
         Você pode, a qualquer momento: confirmar se tratamos os seus dados, acessar, corrigir, pedir uma cópia
         ou a exclusão deles, saber com quem compartilhamos e revogar o consentimento quando ele for a base do
-        tratamento (art. 18 da LGPD). A maior parte dos dados você mesmo corrige dentro do sistema. Para os
+        tratamento (art. 18 da LGPD). A maior parte dos dados você mesmo corrige dentro do sistema. Em
+        <strong>Mais &gt; Seus dados</strong>, o produtor baixa uma cópia de tudo e exclui a conta. Para os
         outros pedidos, escreva para <Contato /> ou abra um chamado em Suporte. Respondemos em até 15 dias.
         Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
@@ -186,8 +187,8 @@ export function Termos() {
 
       <h2>Encerrar a conta</h2>
       <p>
-        Você pode pedir a exclusão da sua conta a qualquer momento, por <Contato /> ou por um chamado em
-        Suporte. Contas usadas contra estes termos podem ser suspensas.
+        Você pode excluir a sua conta a qualquer momento em <strong>Mais &gt; Seus dados</strong>, ou pedir
+        por <Contato /> ou por um chamado em Suporte. Contas usadas contra estes termos podem ser suspensas.
       </p>
 
       <h2>Mudanças e contato</h2>

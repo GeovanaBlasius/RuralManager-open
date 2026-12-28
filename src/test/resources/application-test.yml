@@ -11,3 +11,5 @@ rm:
     resend-api-key: ""
     brevo-api-key: ""
     remetente: "RuralManager <onboarding@resend.dev>"
+  agendamento:
+    habilitado: false
