@@ -138,6 +138,12 @@ export function Entrar() {
           )}
           {mensagem && <p style={{ color: 'var(--verde)', marginBottom: 10 }}>{mensagem}</p>}
           <MensagemErro erro={erro} />
+          {modo === 'cadastro' && (
+            <p className="aceite-termos">
+              Ao criar a conta, você concorda com os <a href="/termos">Termos de uso</a> e a{' '}
+              <a href="/privacidade">Política de privacidade</a>.
+            </p>
+          )}
           <button className="btn cheio" type="submit" disabled={enviando}>
             {enviando ? 'Aguarde…' : modo === 'entrar' ? 'Entrar' : modo === 'cadastro' ? 'Criar conta'
               : modo === 'verificar' ? 'Confirmar e-mail'

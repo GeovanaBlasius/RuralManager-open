@@ -22,6 +22,7 @@ import java.util.Locale;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.util.HtmlUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
@@ -122,7 +123,7 @@ public class AuthService {
 
     private boolean enviarCodigoDeVerificacao(Usuario usuario, String codigo) {
         return email.enviar(usuario.getEmail(), "Confirme seu e-mail no RuralManager",
-                "<p>Ola, " + usuario.getNome() + ".</p>"
+                "<p>Ola, " + HtmlUtils.htmlEscape(usuario.getNome()) + ".</p>"
                         + "<p>Use o codigo abaixo para confirmar seu e-mail e ativar sua conta no RuralManager. "
                         + "Ele vale por 15 minutos.</p>"
                         + "<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px;\">" + codigo + "</p>"
@@ -215,7 +216,7 @@ public class AuthService {
             String codigo = gerarCodigo();
             usuario.definirCodigoRecuperacao(encoder.encode(codigo), LocalDateTime.now().plusMinutes(15));
             this.email.enviar(usuario.getEmail(), "Codigo para redefinir sua senha",
-                    "<p>Ola, " + usuario.getNome() + ".</p>"
+                    "<p>Ola, " + HtmlUtils.htmlEscape(usuario.getNome()) + ".</p>"
                             + "<p>Use o codigo abaixo para redefinir sua senha no RuralManager. "
                             + "Ele vale por 15 minutos.</p>"
                             + "<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px;\">" + codigo + "</p>"

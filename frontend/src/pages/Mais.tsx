@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../auth';
 import { LINKS_SECUNDARIOS } from '../ui/Layout';
-import { Icones, MensagemErro } from '../ui/componentes';
+import { CampoForm, CampoSenha, Icones, MensagemErro } from '../ui/componentes';
 import { lerTema, salvarTema, type Tema } from '../lib/tema';
 
 interface EventoInstalacao extends Event {
@@ -60,6 +60,72 @@ function Aparencia() {
   );
 }
 
+/** Direitos do titular (LGPD): baixar tudo o que a conta guarda e excluir a conta. So o produtor. */
+function SeusDados() {
+  const { sessao, sair } = useAuth();
+  const [confirmando, setConfirmando] = useState(false);
+  const [senha, setSenha] = useState('');
+  const baixar = useMutation({
+    mutationFn: () => api.get<unknown>('/api/conta/dados'),
+    onSuccess: (dados) => {
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ruralmanager-meus-dados.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+  });
+  const excluir = useMutation({
+    mutationFn: () => api.post<void>('/api/conta/excluir', { senha }),
+    onSuccess: () => sair(),
+  });
+
+  if (sessao?.usuario.perfil !== 'PRODUTOR') return null;
+
+  return (
+    <div className="cartao" style={{ marginTop: 18 }}>
+      <h2>Seus dados</h2>
+      <p style={{ marginTop: 6 }}>
+        Baixe uma cópia de tudo o que a sua conta guarda ou exclua a conta. Veja a{' '}
+        <Link to="/privacidade">Política de privacidade</Link>.
+      </p>
+      <MensagemErro erro={baixar.error} />
+      <button type="button" className="btn secundario cheio" style={{ marginTop: 10 }}
+        disabled={baixar.isPending} onClick={() => baixar.mutate()}>
+        {baixar.isPending ? 'Preparando…' : 'Baixar meus dados'}
+      </button>
+      {!confirmando ? (
+        <button type="button" className="btn perigo cheio" style={{ marginTop: 10 }} onClick={() => setConfirmando(true)}>
+          Excluir minha conta
+        </button>
+      ) : (
+        <form style={{ marginTop: 12 }} onSubmit={(e) => { e.preventDefault(); excluir.mutate(); }}>
+          <p>
+            Isso apaga a conta, a equipe e todos os lançamentos (safras, colheitas, gastos, vendas e clientes).
+            Não dá para desfazer. Digite a sua senha para confirmar.
+          </p>
+          <div style={{ marginTop: 10 }}>
+            <CampoForm id="senha-excluir" rotulo="Senha">
+              <CampoSenha id="senha-excluir" value={senha} onChange={(e) => setSenha(e.target.value)}
+                autoComplete="current-password" />
+            </CampoForm>
+          </div>
+          <MensagemErro erro={excluir.error} />
+          <button type="submit" className="btn perigo cheio" style={{ marginTop: 10 }} disabled={excluir.isPending || !senha}>
+            {excluir.isPending ? 'Excluindo…' : 'Excluir tudo de vez'}
+          </button>
+          <button type="button" className="btn secundario cheio" style={{ marginTop: 8 }}
+            onClick={() => { setConfirmando(false); setSenha(''); }}>
+            Cancelar
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}
+
 export function Mais() {
   const { sessao, sair } = useAuth();
   const [instalar, setInstalar] = useState<EventoInstalacao | null>(null);
@@ -102,6 +168,7 @@ export function Mais() {
         </div>
       ))}
 
+      <SeusDados />
       <DadosDeDemonstracao />
 
       <Aparencia />
