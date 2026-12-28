@@ -19,7 +19,7 @@ export interface Usuario {
   id: number;
   nome: string;
   email: string;
-  perfil: 'ADMIN' | 'PRODUTOR' | 'OPERADOR';
+  perfil: 'ADMIN' | 'PRODUTOR' | 'OPERADOR' | 'SUPORTE';
   produtorId: number | null;
   produtorNome: string | null;
 }

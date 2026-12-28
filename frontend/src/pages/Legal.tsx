@@ -84,7 +84,10 @@ export function Privacidade() {
         <li><strong>Google (Gmail)</strong>, para enviar os e-mails com os códigos de confirmação e de
           redefinição de senha. O e-mail sai da conta do RuralManager e leva só o seu nome, o seu e-mail e o
           código.</li>
-        <li><strong>GitHub</strong>, onde fica a cópia de segurança diária do banco, sempre criptografada.</li>
+        <li><strong>GitHub</strong>, onde fica a cópia de segurança diária do banco, sempre criptografada. Os
+          chamados de suporte comuns também viram tarefas públicas no GitHub do projeto, mas só com o título e
+          o texto, depois de tirarmos nome, e-mail, telefone, documentos e links. Chamados sobre segurança ou
+          dados pessoais nunca vão para lá.</li>
       </ul>
       <p>
         Como esses serviços ficam fora do Brasil, há transferência internacional de dados, feita com

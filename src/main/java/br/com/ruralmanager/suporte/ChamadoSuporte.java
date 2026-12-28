@@ -46,6 +46,20 @@ public class ChamadoSuporte extends EntidadeAuditavel {
     @Column(nullable = false, length = 20)
     private StatusChamado status;
 
+    /** Parece assunto de seguranca ou de dados pessoais: nunca vira issue publica. */
+    @Column(nullable = false)
+    private boolean sensivel;
+
+    /** Falta criar a issue no GitHub. */
+    @Column(name = "github_pendente", nullable = false)
+    private boolean githubPendente;
+
+    @Column(name = "github_issue_numero")
+    private Integer githubIssueNumero;
+
+    @Column(name = "github_issue_url", length = 200)
+    private String githubIssueUrl;
+
     protected ChamadoSuporte() {
     }
 
@@ -82,6 +96,36 @@ public class ChamadoSuporte extends EntidadeAuditavel {
 
     public StatusChamado getStatus() {
         return status;
+    }
+
+    public boolean isSensivel() {
+        return sensivel;
+    }
+
+    public void setSensivel(boolean sensivel) {
+        this.sensivel = sensivel;
+    }
+
+    public boolean isGithubPendente() {
+        return githubPendente;
+    }
+
+    public void setGithubPendente(boolean githubPendente) {
+        this.githubPendente = githubPendente;
+    }
+
+    public Integer getGithubIssueNumero() {
+        return githubIssueNumero;
+    }
+
+    public String getGithubIssueUrl() {
+        return githubIssueUrl;
+    }
+
+    public void registrarIssue(int numero, String url) {
+        this.githubIssueNumero = numero;
+        this.githubIssueUrl = url;
+        this.githubPendente = false;
     }
 
     public void resolver() {

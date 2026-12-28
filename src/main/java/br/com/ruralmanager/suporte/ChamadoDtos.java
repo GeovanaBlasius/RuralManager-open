@@ -14,11 +14,17 @@ public final class ChamadoDtos {
             @NotBlank(message = "Descreva o problema") @Size(max = 2000) String descricao) {
     }
 
+    /**
+     * @param sensivel parece assunto de seguranca ou de dados pessoais: fica so no sistema
+     * @param issueUrl endereco da issue publica no GitHub, quando ja criada
+     */
     public record ChamadoResponse(Long id, String titulo, String descricao, StatusChamado status,
-                                  String nomeUsuario, String emailUsuario, LocalDateTime criadoEm) {
+                                  String nomeUsuario, String emailUsuario, LocalDateTime criadoEm,
+                                  boolean sensivel, String issueUrl) {
         public static ChamadoResponse de(ChamadoSuporte c) {
             return new ChamadoResponse(c.getId(), c.getTitulo(), c.getDescricao(), c.getStatus(),
-                    c.getUsuario().getNome(), c.getUsuario().getEmail(), c.getCriadoEm());
+                    c.getUsuario().getNome(), c.getUsuario().getEmail(), c.getCriadoEm(),
+                    c.isSensivel(), c.getGithubIssueUrl());
         }
     }
 }

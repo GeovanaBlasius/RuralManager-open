@@ -357,6 +357,9 @@ Modelo completo em [`.env.example`](.env.example). **Nenhuma senha fica no códi
 | `RM_EXIGIR_VERIFICACAO_EMAIL` | `true` (padrão) exige o código de 6 dígitos no cadastro |
 | `RM_DEMO_HABILITADO` | `true` libera os dados de demonstração (nunca em produção) |
 | `RM_ADMIN_EMAIL` / `RM_ADMIN_SENHA` | Cria o administrador inicial na subida (senha 12+) |
+| `RM_SUPORTE_EMAIL` / `RM_SUPORTE_SENHA` | Cria a conta de suporte, que só atende chamados (senha 12+). Veja [docs/SUPORTE.md](docs/SUPORTE.md) |
+| `RM_GITHUB_TOKEN` / `RM_GITHUB_REPOSITORIO` | Chamados viram issues nesse repositório, sem dados pessoais. Em branco, nada vai ao GitHub |
+| `RM_SUPORTE_AVISO_EMAIL` | Recebe o aviso privado de chamado de segurança (padrão: `RM_ADMIN_EMAIL`) |
 | `RM_OPENAPI` | `true` liga o Swagger (só em desenvolvimento) |
 | `VITE_API_URL` | (front) endereço da API quando front e API estão em domínios diferentes |
 
@@ -396,7 +399,7 @@ O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na su
 
 Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)), Ciência da Computação, IFC Campus Rio do Sul.
 
-Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail) e [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues) e [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

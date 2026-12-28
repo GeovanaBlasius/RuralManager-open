@@ -56,6 +56,10 @@ export interface UsuarioConta { id: number; nome: string; email: string; perfil:
 export interface Chamado {
   id: number; titulo: string; descricao: string; status: 'ABERTO' | 'RESOLVIDO';
   nomeUsuario: string; emailUsuario: string; criadoEm: string;
+  /** Assunto de seguranca ou de dados pessoais: fica so no sistema, nunca vira issue. */
+  sensivel: boolean;
+  /** Issue publica no GitHub, quando ja criada. */
+  issueUrl: string | null;
 }
 
 export interface ResumoSafra {

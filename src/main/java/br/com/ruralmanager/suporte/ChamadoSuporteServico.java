@@ -9,6 +9,7 @@ import br.com.ruralmanager.suporte.ChamadoDtos.ChamadoResponse;
 import br.com.ruralmanager.usuario.PerfilUsuario;
 import br.com.ruralmanager.usuario.UsuarioRepository;
 import java.util.List;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,18 +20,37 @@ public class ChamadoSuporteServico {
     private final ChamadoSuporteRepository chamados;
     private final UsuarioRepository usuarios;
     private final ContextoUsuario contexto;
+    private final PublicadorDeIssues publicador;
+    private final ApplicationEventPublisher eventos;
 
     public ChamadoSuporteServico(ChamadoSuporteRepository chamados, UsuarioRepository usuarios,
-                                 ContextoUsuario contexto) {
+                                 ContextoUsuario contexto, PublicadorDeIssues publicador,
+                                 ApplicationEventPublisher eventos) {
         this.chamados = chamados;
         this.usuarios = usuarios;
         this.contexto = contexto;
+        this.publicador = publicador;
+        this.eventos = eventos;
     }
 
+    /**
+     * Abre o chamado. Se parecer de seguranca, fica so no sistema e avisa a equipe por e-mail;
+     * senao, e o GitHub estiver configurado, vira issue sem dados pessoais logo depois de salvo.
+     */
     @Transactional
     public ChamadoResponse criar(ChamadoRequest req) {
         var usuario = usuarios.getReferenceById(contexto.atual().id());
-        return ChamadoResponse.de(chamados.save(new ChamadoSuporte(usuario, req.titulo(), req.descricao())));
+        ChamadoSuporte c = new ChamadoSuporte(usuario, req.titulo(), req.descricao());
+        classificar(c);
+        chamados.save(c);
+        eventos.publishEvent(new ChamadoCriado(c.getId(), c.isSensivel()));
+        return ChamadoResponse.de(c);
+    }
+
+    /** Sensivel nunca vai para o GitHub; o resto vai se o GitHub estiver configurado. */
+    private void classificar(ChamadoSuporte c) {
+        c.setSensivel(ClassificadorDeChamado.pareceSensivel(c.getTitulo(), c.getDescricao()));
+        c.setGithubPendente(!c.isSensivel() && publicador.disponivel());
     }
 
     @Transactional(readOnly = true)
@@ -45,6 +65,9 @@ public class ChamadoSuporteServico {
         exigirAberto(c);
         c.setTitulo(req.titulo());
         c.setDescricao(req.descricao());
+        if (c.getGithubIssueNumero() == null) {
+            classificar(c); // ainda nao publicado: vale o texto novo
+        }
         return ChamadoResponse.de(c);
     }
 
@@ -70,13 +93,13 @@ public class ChamadoSuporteServico {
     /** Visao da equipe: todos os chamados de todos os produtores. */
     @Transactional(readOnly = true)
     public Pagina<ChamadoResponse> listarTodos(Pageable pageable) {
-        contexto.exigirPerfil(PerfilUsuario.ADMIN);
+        contexto.exigirPerfil(PerfilUsuario.ADMIN, PerfilUsuario.SUPORTE);
         return Pagina.de(chamados.findAllByOrderByCriadoEmDesc(pageable), ChamadoResponse::de);
     }
 
     @Transactional
     public ChamadoResponse resolver(Long id) {
-        contexto.exigirPerfil(PerfilUsuario.ADMIN);
+        contexto.exigirPerfil(PerfilUsuario.ADMIN, PerfilUsuario.SUPORTE);
         ChamadoSuporte c = buscarQualquer(id);
         c.resolver();
         return ChamadoResponse.de(c);
@@ -84,7 +107,7 @@ public class ChamadoSuporteServico {
 
     @Transactional
     public ChamadoResponse reabrir(Long id) {
-        contexto.exigirPerfil(PerfilUsuario.ADMIN);
+        contexto.exigirPerfil(PerfilUsuario.ADMIN, PerfilUsuario.SUPORTE);
         ChamadoSuporte c = buscarQualquer(id);
         c.reabrir();
         return ChamadoResponse.de(c);

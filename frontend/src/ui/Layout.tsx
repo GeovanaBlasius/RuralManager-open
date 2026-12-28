@@ -42,7 +42,8 @@ export function Layout() {
   const { sessao, sair } = useAuth();
   const { pathname } = useLocation();
   const ehProdutor = sessao?.usuario.perfil === 'PRODUTOR';
-  const ehAdmin = sessao?.usuario.perfil === 'ADMIN';
+  // ADMIN e SUPORTE atendem os chamados e nao tem produtor: so o painel de suporte no menu.
+  const ehAdmin = sessao?.usuario.perfil === 'ADMIN' || sessao?.usuario.perfil === 'SUPORTE';
   const principais = ehAdmin ? ADMIN_LINKS : PRINCIPAIS;
   const secundarios = ehAdmin ? [] : SECUNDARIOS;
   const voltar = ehAdmin ? null : destinoVoltar(pathname);

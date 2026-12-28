@@ -51,6 +51,14 @@ rm:
     jwt-secret: ${RM_JWT_SECRET}        # >= 32 caracteres; gere com: openssl rand -base64 48
     jwt-expiracao-minutos: ${RM_JWT_MINUTOS:480}
     cors-origens: ${RM_CORS_ORIGENS:http://localhost:5173}
+  github:
+    # Chamados de suporte viram issues neste repositorio, sem dados pessoais. Token fine-grained com
+    # acesso so a esse repositorio e permissao Issues: leitura e escrita. Em branco, nada vai ao GitHub.
+    token: ${RM_GITHUB_TOKEN:}
+    repositorio: ${RM_GITHUB_REPOSITORIO:}
+    api-url: https://api.github.com
+    # Recebe o aviso privado de chamado de seguranca (que nunca vira issue).
+    aviso-email: ${RM_SUPORTE_AVISO_EMAIL:${RM_ADMIN_EMAIL:}}
   demo:
     habilitado: ${RM_DEMO_HABILITADO:false}   # true libera a carga dos dados de exemplo do trabalho (so dev/demonstracao)
   email:
