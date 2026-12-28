@@ -6,6 +6,8 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+- Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
+  precisa manter o código aberto.
 - Guia de contribuição completo, modelos de issue e de PR, código de conduta, CODEOWNERS,
   Dependabot e CodeQL.
 

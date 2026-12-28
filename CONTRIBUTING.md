@@ -209,5 +209,6 @@ O RuralManager guarda dados de produtores e dos clientes deles. Por isso:
 
 ## 13. Licença
 
-Ao contribuir, você concorda que o seu código seja distribuído sob a mesma licença do projeto, a
-[MIT](LICENSE).
+O RuralManager é distribuído sob a [AGPL-3.0](LICENSE). Ao contribuir, você concorda que o seu
+código seja distribuído sob essa mesma licença. Isso quer dizer que qualquer versão modificada, inclusive
+uma publicada só como site, precisa manter o código aberto sob a AGPL-3.0.

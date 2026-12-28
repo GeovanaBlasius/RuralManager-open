@@ -10,7 +10,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20(Supabase)-336791?logo=postgresql)
 ![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?logo=pwa)
 ![CI](https://github.com/GeovanaBlasius/RuralManager-open/actions/workflows/ci.yml/badge.svg)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+![Licença](https://img.shields.io/badge/Licen%C3%A7a-AGPL--3.0-blue)
 
 </p>
 
@@ -419,7 +419,11 @@ Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e de
 
 # Licença
 
-Este projeto está licenciado sob a [Licença MIT](LICENSE).
+Este projeto é software livre, sob a [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0).
+
+Em palavras simples: qualquer pessoa pode usar, estudar, mudar e distribuir o RuralManager, inclusive para fins comerciais. Em troca, quem distribuir uma versão modificada, ou colocar uma versão modificada no ar para outras pessoas usarem pela internet, precisa liberar o código-fonte dessa versão sob a mesma licença. Assim ninguém pega o projeto, fecha o código e lucra escondido com ele. O texto que vale juridicamente é o do arquivo [LICENSE](LICENSE).
+
+Copyright (C) 2026 Geovana Blasius.
 
 ---
 

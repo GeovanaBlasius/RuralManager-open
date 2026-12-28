@@ -155,7 +155,7 @@ export function Termos() {
       <p>
         O RuralManager ajuda a organizar safras, culturas, colheitas, gastos, vendas e estoque e a gerar
         relatórios da produção. É oferecido gratuitamente, como está, por Geovana Blasius. O código é aberto,
-        sob a licença MIT.
+        sob a licença GNU AGPL-3.0.
       </p>
 
       <h2>Sua conta</h2>
