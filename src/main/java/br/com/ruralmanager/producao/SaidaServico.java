@@ -38,7 +38,7 @@ public class SaidaServico {
 
     private Saida buscar(Long id) {
         return saidas.findByIdAndColheita_Cultura_Safra_Produtor_Id(id, contexto.produtorId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Saida"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Saída"));
     }
 
     @Transactional(readOnly = true)
@@ -67,7 +67,7 @@ public class SaidaServico {
     public SaidaResponse atualizar(Long id, SaidaRequest req) {
         Saida s = buscar(id);
         if (!s.getColheita().getId().equals(req.colheitaId())) {
-            throw new RegraDeNegocioException("Nao e possivel mover a saida para outra colheita.");
+            throw new RegraDeNegocioException("Não é possível mover a saída para outra colheita.");
         }
         Colheita colheita = colheitas.buscarTravando(req.colheitaId());
         validar(colheita, req);
@@ -96,9 +96,9 @@ public class SaidaServico {
     }
 
     private void validar(Colheita colheita, SaidaRequest req) {
-        datas.naoFutura(req.dataSaida(), "A data da saida");
+        datas.naoFutura(req.dataSaida(), "A data da saída");
         if (req.dataSaida().isBefore(colheita.getDataColheita())) {
-            throw new RegraDeNegocioException("A saida nao pode ser anterior a colheita ("
+            throw new RegraDeNegocioException("A saída não pode ser anterior à colheita ("
                     + colheita.getDataColheita() + ").");
         }
     }

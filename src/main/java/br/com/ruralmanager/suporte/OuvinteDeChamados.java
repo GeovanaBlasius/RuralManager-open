@@ -28,9 +28,9 @@ public class OuvinteDeChamados {
     public void aoCriar(ChamadoCriado evento) {
         if (evento.sensivel()) {
             if (!avisoEmail.isBlank() && email.disponivel()) {
-                email.enviar(avisoEmail, "Chamado de seguranca no RuralManager",
-                        "<p>Chegou o chamado #" + evento.chamadoId() + ", marcado como de seguranca ou de dados "
-                                + "pessoais. Ele nao foi para o GitHub.</p><p>Veja no painel de suporte.</p>");
+                email.enviar(avisoEmail, "Chamado de segurança no RuralManager",
+                        "<p>Chegou o chamado #" + evento.chamadoId() + ", marcado como de segurança ou de dados "
+                                + "pessoais. Ele não foi para o GitHub.</p><p>Veja no painel de suporte.</p>");
             }
             return;
         }

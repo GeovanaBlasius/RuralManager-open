@@ -27,12 +27,12 @@ public class TratadorDeErros {
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     ProblemDetail naoEncontrado(RecursoNaoEncontradoException e) {
-        return problema(HttpStatus.NOT_FOUND, "Nao encontrado", e.getMessage());
+        return problema(HttpStatus.NOT_FOUND, "Não encontrado", e.getMessage());
     }
 
     @ExceptionHandler(RegraDeNegocioException.class)
     ProblemDetail regra(RegraDeNegocioException e) {
-        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negocio", e.getMessage());
+        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio", e.getMessage());
     }
 
     @ExceptionHandler(AcessoProibidoException.class)
@@ -42,19 +42,19 @@ public class TratadorDeErros {
 
     @ExceptionHandler(ServicoIndisponivelException.class)
     ProblemDetail indisponivel(ServicoIndisponivelException e) {
-        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Servico indisponivel", e.getMessage());
+        return problema(HttpStatus.SERVICE_UNAVAILABLE, "Serviço indisponível", e.getMessage());
     }
 
     @ExceptionHandler(EmailNaoVerificadoException.class)
     ProblemDetail emailNaoVerificado(EmailNaoVerificadoException e) {
-        ProblemDetail p = problema(HttpStatus.FORBIDDEN, "E-mail nao confirmado", e.getMessage());
+        ProblemDetail p = problema(HttpStatus.FORBIDDEN, "E-mail não confirmado", e.getMessage());
         p.setProperty("codigo", "EMAIL_NAO_VERIFICADO");
         return p;
     }
 
     @ExceptionHandler(BadCredentialsException.class)
     ProblemDetail credenciais(BadCredentialsException e) {
-        return problema(HttpStatus.UNAUTHORIZED, "Nao autorizado", e.getMessage());
+        return problema(HttpStatus.UNAUTHORIZED, "Não autorizado", e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -62,19 +62,19 @@ public class TratadorDeErros {
         Map<String, String> campos = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors()
                 .forEach(f -> campos.putIfAbsent(f.getField(), f.getDefaultMessage()));
-        ProblemDetail p = problema(HttpStatus.BAD_REQUEST, "Dados invalidos", "Corrija os campos indicados.");
+        ProblemDetail p = problema(HttpStatus.BAD_REQUEST, "Dados inválidos", "Corrija os campos indicados.");
         p.setProperty("campos", campos);
         return p;
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     ProblemDetail restricao(ConstraintViolationException e) {
-        return problema(HttpStatus.BAD_REQUEST, "Dados invalidos", "Parametros invalidos.");
+        return problema(HttpStatus.BAD_REQUEST, "Dados inválidos", "Parâmetros inválidos.");
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ProblemDetail corpoIlegivel(Exception e) {
-        return problema(HttpStatus.BAD_REQUEST, "Requisicao invalida", "Nao foi possivel interpretar a requisicao.");
+        return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", "Não foi possível interpretar a requisição.");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -82,7 +82,7 @@ public class TratadorDeErros {
         // O detalhe (nome de constraint, SQL) fica no log; o cliente recebe so o essencial.
         log.warn("Violacao de integridade: {}", e.getMostSpecificCause().getMessage());
         return problema(HttpStatus.CONFLICT, "Conflito",
-                "A operacao conflita com dados existentes (registro duplicado ou ainda em uso).");
+                "A operação conflita com dados existentes (registro duplicado ou ainda em uso).");
     }
 
     @ExceptionHandler(Exception.class)

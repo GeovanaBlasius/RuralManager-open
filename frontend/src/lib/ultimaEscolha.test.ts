@@ -6,8 +6,8 @@ function memoria() {
   return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) };
 }
 
-describe('ultima escolha', () => {
-  it('lembra a safra por usuario e sugere no proximo formulario que tiver o campo', () => {
+describe('última escolha', () => {
+  it('lembra a safra por usuário e sugere no próximo formulário que tiver o campo', () => {
     const arm = memoria();
     lembrarEscolhas(arm, 7, { safraId: '3', descricao: 'Diesel' });
     expect(valoresSugeridos(arm, 7, ['safraId', 'valor'])).toEqual({ safraId: '3' });
@@ -15,14 +15,14 @@ describe('ultima escolha', () => {
     expect(valoresSugeridos(arm, 7, ['colheitaId'])).toEqual({}); // formulario sem safra
   });
 
-  it('o filtro da tela vence a lembranca', () => {
+  it('o filtro da tela vence a lembrança', () => {
     const arm = memoria();
     lembrarEscolhas(arm, 1, { safraId: '3' });
     expect(valoresSugeridos(arm, 1, ['safraId'], { parametro: 'safraId', valor: '5' })).toEqual({ safraId: '5' });
     expect(valoresSugeridos(arm, 1, ['culturaId'], { parametro: 'culturaId', valor: '9' })).toEqual({ culturaId: '9' });
   });
 
-  it('nao quebra com armazenamento bloqueado', () => {
+  it('não quebra com armazenamento bloqueado', () => {
     const quebrado = { getItem: () => { throw new Error('x'); }, setItem: () => { throw new Error('x'); } };
     expect(() => lembrarEscolhas(quebrado, 1, { safraId: '1' })).not.toThrow();
     expect(valoresSugeridos(quebrado, 1, ['safraId'])).toEqual({});

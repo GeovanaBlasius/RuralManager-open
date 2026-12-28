@@ -11,7 +11,7 @@ public final class AuthDtos {
     }
 
     public record LoginRequest(
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") String email,
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email,
             @NotBlank(message = "Informe a senha") String senha) {
     }
 
@@ -23,7 +23,7 @@ public final class AuthDtos {
             @NotBlank(message = "Informe seu nome") @Size(max = 120) String nome,
             @NotBlank(message = "Informe o CPF") String cpf,
             @Size(max = 20) String telefone,
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") @Size(max = 160) String email,
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") @Size(max = 160) String email,
             @NotBlank(message = "Informe a senha")
             @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres") String senha) {
     }
@@ -44,23 +44,23 @@ public final class AuthDtos {
     }
 
     public record VerificarEmailRequest(
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") String email,
-            @NotBlank(message = "Informe o codigo recebido por e-mail")
-            @Size(min = 6, max = 6, message = "O codigo tem 6 digitos") String codigo) {
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email,
+            @NotBlank(message = "Informe o código recebido por e-mail")
+            @Size(min = 6, max = 6, message = "O código tem 6 dígitos") String codigo) {
     }
 
     public record ReenviarCodigoRequest(
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") String email) {
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email) {
     }
 
     public record EsqueciSenhaRequest(
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") String email) {
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email) {
     }
 
     public record RedefinirSenhaRequest(
-            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail invalido") String email,
-            @NotBlank(message = "Informe o codigo recebido por e-mail")
-            @Size(min = 6, max = 6, message = "O codigo tem 6 digitos") String codigo,
+            @NotBlank(message = "Informe o e-mail") @Email(message = "E-mail inválido") String email,
+            @NotBlank(message = "Informe o código recebido por e-mail")
+            @Size(min = 6, max = 6, message = "O código tem 6 dígitos") String codigo,
             @NotBlank(message = "Informe a nova senha")
             @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres") String novaSenha) {
     }

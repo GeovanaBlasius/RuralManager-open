@@ -65,7 +65,7 @@ public class CulturaServico {
         Produto produto = produto(req.produtoId());
         validarCampos(safra, req);
         if (culturas.existsBySafraIdAndProdutoIdAndVariedadeIgnoreCase(safra.getId(), produto.getId(), req.variedade().trim())) {
-            throw new RegraDeNegocioException("Esta safra ja tem " + produto.getNome() + " da variedade "
+            throw new RegraDeNegocioException("Esta safra já tem " + produto.getNome() + " da variedade "
                     + req.variedade().trim() + ".");
         }
         return CulturaResponse.de(culturas.save(
@@ -76,18 +76,18 @@ public class CulturaServico {
     public CulturaResponse atualizar(Long id, CulturaRequest req) {
         Cultura c = buscar(id);
         if (!c.getSafra().getId().equals(req.safraId())) {
-            throw new RegraDeNegocioException("Nao e possivel mover a lavoura para outra safra.");
+            throw new RegraDeNegocioException("Não é possível mover a lavoura para outra safra.");
         }
         Produto produto = produto(req.produtoId());
         validarCampos(c.getSafra(), req);
         if (culturas.existsBySafraIdAndProdutoIdAndVariedadeIgnoreCaseAndIdNot(
                 c.getSafra().getId(), produto.getId(), req.variedade().trim(), id)) {
-            throw new RegraDeNegocioException("Esta safra ja tem " + produto.getNome() + " da variedade "
+            throw new RegraDeNegocioException("Esta safra já tem " + produto.getNome() + " da variedade "
                     + req.variedade().trim() + ".");
         }
         // O plantio nao pode passar a depois de uma colheita ja registrada.
         if (colheitas.existsByCulturaIdAndDataColheitaBefore(id, req.dataPlantio())) {
-            throw new RegraDeNegocioException("Ja existe colheita desta lavoura anterior a essa data de plantio.");
+            throw new RegraDeNegocioException("Já existe colheita desta lavoura anterior a essa data de plantio.");
         }
         c.setProduto(produto);
         c.setVariedade(req.variedade());
@@ -114,7 +114,7 @@ public class CulturaServico {
 
     private void validarCampos(Safra safra, CulturaRequest req) {
         if (req.areaHa().compareTo(AREA_MAXIMA) > 0) {
-            throw new RegraDeNegocioException("Area acima do limite de 100.000 hectares.");
+            throw new RegraDeNegocioException("Área acima do limite de 100.000 hectares.");
         }
         LocalDate plantio = req.dataPlantio();
         datas.naoFutura(plantio, "A data do plantio");

@@ -73,7 +73,7 @@ public class GastoServico {
     public GastoResponse atualizar(Long id, GastoRequest req) {
         Gasto g = buscar(id);
         if (!g.getSafra().getId().equals(req.safraId())) {
-            throw new RegraDeNegocioException("Nao e possivel mover o gasto para outra safra.");
+            throw new RegraDeNegocioException("Não é possível mover o gasto para outra safra.");
         }
         Vinculos v = vinculos(g.getSafra(), req);
         validarData(g.getSafra(), req);
@@ -107,7 +107,7 @@ public class GastoServico {
         if (req.culturaId() != null) {
             cultura = culturas.buscar(req.culturaId());
             if (!cultura.getSafra().getId().equals(safra.getId())) {
-                throw new RegraDeNegocioException("A lavoura informada nao pertence a safra do gasto.");
+                throw new RegraDeNegocioException("A lavoura informada não pertence à safra do gasto.");
             }
         }
         if (req.colheitaId() != null) {
@@ -116,10 +116,10 @@ public class GastoServico {
             if (cultura == null) {
                 cultura = daColheita;
                 if (!cultura.getSafra().getId().equals(safra.getId())) {
-                    throw new RegraDeNegocioException("A colheita informada nao pertence a safra do gasto.");
+                    throw new RegraDeNegocioException("A colheita informada não pertence à safra do gasto.");
                 }
             } else if (!daColheita.getId().equals(cultura.getId())) {
-                throw new RegraDeNegocioException("A colheita informada nao pertence a lavoura do gasto.");
+                throw new RegraDeNegocioException("A colheita informada não pertence à lavoura do gasto.");
             }
         }
         return new Vinculos(cultura, colheita);

@@ -105,7 +105,7 @@ final class TransporteGmailApi implements Transporte {
                 .retrieve()
                 .body(JsonNode.class);
         if (resp == null || resp.path("access_token").asText("").isEmpty()) {
-            throw new IllegalStateException("o Google nao devolveu access_token");
+            throw new IllegalStateException("o Google não devolveu access_token");
         }
         accessToken = resp.path("access_token").asText();
         long segundos = resp.path("expires_in").asLong(3600);

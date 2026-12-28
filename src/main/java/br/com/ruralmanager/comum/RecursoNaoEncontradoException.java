@@ -7,6 +7,6 @@ package br.com.ruralmanager.comum;
  */
 public class RecursoNaoEncontradoException extends RuntimeException {
     public RecursoNaoEncontradoException(String recurso) {
-        super(recurso + " nao encontrado(a).");
+        super(recurso + " não encontrado(a).");
     }
 }

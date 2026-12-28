@@ -94,7 +94,7 @@ public class PublicadorDeIssues {
                     .retrieve()
                     .body(JsonNode.class);
             if (resp == null || !resp.hasNonNull("number")) {
-                throw new IllegalStateException("resposta sem numero da issue");
+                throw new IllegalStateException("resposta sem número da issue");
             }
             c.registrarIssue(resp.get("number").asInt(), resp.path("html_url").asText(null));
             log.info("Chamado {} virou a issue #{}.", c.getId(), c.getGithubIssueNumero());

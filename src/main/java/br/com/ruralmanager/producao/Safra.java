@@ -44,10 +44,10 @@ public class Safra extends EntidadeAuditavel {
     /** Espelha o CHECK do banco: ano_fim e o mesmo ano ou o seguinte ao de inicio. */
     public final void definirPeriodo(int anoInicio, int anoFim) {
         if (anoInicio < 1900) {
-            throw new IllegalArgumentException("O ano de inicio da safra deve ser 1900 ou posterior");
+            throw new IllegalArgumentException("O ano de início da safra deve ser 1900 ou posterior");
         }
         if (anoFim < anoInicio || anoFim > anoInicio + 1) {
-            throw new IllegalArgumentException("O ano de fim deve ser o mesmo ano de inicio ou o seguinte");
+            throw new IllegalArgumentException("O ano de fim deve ser o mesmo ano de início ou o seguinte");
         }
         this.anoInicio = (short) anoInicio;
         this.anoFim = (short) anoFim;

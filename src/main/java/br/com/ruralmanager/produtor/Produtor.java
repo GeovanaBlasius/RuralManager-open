@@ -26,7 +26,7 @@ public class Produtor extends EntidadeAuditavel {
     private Long id;
 
     @NotBlank
-    @Pattern(regexp = "\\d{11}", message = "o CPF deve conter exatamente 11 digitos, sem pontos ou tracos")
+    @Pattern(regexp = "\\d{11}", message = "o CPF deve conter exatamente 11 dígitos, sem pontos ou traços")
     @Column(nullable = false, length = 11, unique = true)
     private String cpf;
 

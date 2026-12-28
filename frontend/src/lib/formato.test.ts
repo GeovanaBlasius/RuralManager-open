@@ -7,7 +7,7 @@ describe('formato', () => {
     expect(moeda(null)).toBe('R$ 0,00');
   });
 
-  it('formata numero com casas fixas e traco para nulo', () => {
+  it('formata número com casas fixas e traço para nulo', () => {
     expect(numero(3583.7837, 2)).toBe('3.583,78');
     expect(numero(null)).toBe('—');
   });
@@ -23,7 +23,7 @@ describe('formato', () => {
     expect(formatarCpfCnpj('11222333000181')).toBe('11.222.333/0001-81');
   });
 
-  it('le decimais no formato brasileiro e no ponto', () => {
+  it('lê decimais no formato brasileiro e no ponto', () => {
     expect(lerDecimal('1.234,56')).toBe(1234.56);
     expect(lerDecimal('1234,5')).toBe(1234.5);
     expect(lerDecimal('18.5')).toBe(18.5);

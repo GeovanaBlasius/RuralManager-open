@@ -98,7 +98,7 @@ public class ContaServico {
         String chave = "excluir-conta:" + usuarioId;
         limitador.exigirLiberado(chave);
         Usuario usuario = usuarios.findByIdAndProdutor_Id(usuarioId, pid)
-                .orElseThrow(() -> new RegraDeNegocioException("Conta nao encontrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Conta não encontrada."));
         if (senha == null || !encoder.matches(senha, usuario.getSenhaHash())) {
             limitador.registrarFalha(chave);
             throw new RegraDeNegocioException("Senha incorreta.");

@@ -10,7 +10,7 @@ public final class ChamadoDtos {
     }
 
     public record ChamadoRequest(
-            @NotBlank(message = "Informe um titulo") @Size(max = 120) String titulo,
+            @NotBlank(message = "Informe um título") @Size(max = 120) String titulo,
             @NotBlank(message = "Descreva o problema") @Size(max = 2000) String descricao) {
     }
 

@@ -41,7 +41,7 @@ public class UsuarioServico {
     public UsuarioResponse criarOperador(NovoOperador req) {
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR);
         if (usuarios.existsByEmailIgnoreCase(req.email().trim())) {
-            throw new RegraDeNegocioException("Ja existe um cadastro com este e-mail.");
+            throw new RegraDeNegocioException("Já existe um cadastro com este e-mail.");
         }
         Usuario u = new Usuario(req.nome(), req.email(), encoder.encode(req.senha()), PerfilUsuario.OPERADOR,
                 produtores.getReferenceById(contexto.produtorId()));
@@ -53,9 +53,9 @@ public class UsuarioServico {
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR);
         // Filtra pelo produtor: nao se desativa usuario de outra conta.
         Usuario u = usuarios.findByIdAndProdutor_Id(id, contexto.produtorId())
-                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuario"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Usuário"));
         if (u.getId().equals(contexto.atual().id())) {
-            throw new RegraDeNegocioException("Voce nao pode desativar o proprio acesso.");
+            throw new RegraDeNegocioException("Você não pode desativar o próprio acesso.");
         }
         if (ativo) {
             u.ativar();

@@ -115,15 +115,15 @@ public class Usuario extends EntidadeAuditavel {
      */
     public void validarVinculo() {
         if (perfil == null) {
-            throw new IllegalStateException("Perfil do usuario nao informado.");
+            throw new IllegalStateException("Perfil do usuário não informado.");
         }
         if (perfil.exigeProdutor() && produtor == null) {
             throw new IllegalStateException(
-                    "Usuario de perfil " + perfil + " precisa estar vinculado a um produtor.");
+                    "Usuário de perfil " + perfil + " precisa estar vinculado a um produtor.");
         }
         if (!perfil.exigeProdutor() && produtor != null) {
             throw new IllegalStateException(
-                    "Usuario de perfil " + perfil + " nao pode estar vinculado a um produtor.");
+                    "Usuário de perfil " + perfil + " não pode estar vinculado a um produtor.");
         }
     }
 

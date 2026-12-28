@@ -29,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AuthService {
 
     private static final String MSG_CREDENCIAIS = "E-mail ou senha incorretos.";
-    private static final String MSG_CODIGO = "Codigo invalido ou expirado.";
+    private static final String MSG_CODIGO = "Código inválido ou expirado.";
 
     private final UsuarioRepository usuarios;
     private final ProdutorRepository produtores;
@@ -65,13 +65,13 @@ public class AuthService {
     public CadastroResponse cadastrar(CadastroRequest req) {
         String cpf = Documentos.somenteDigitos(req.cpf());
         if (!Documentos.cpfValido(cpf)) {
-            throw new RegraDeNegocioException("CPF invalido.");
+            throw new RegraDeNegocioException("CPF inválido.");
         }
         String endereco = req.email().trim().toLowerCase(Locale.ROOT);
         boolean verificar = propriedades.exigirVerificacao();
         if (verificar && !email.disponivel()) {
             throw new ServicoIndisponivelException(
-                    "Cadastro indisponivel no momento: o envio do e-mail de confirmacao nao esta configurado.");
+                    "Cadastro indisponível no momento: o envio do e-mail de confirmação não está configurado.");
         }
         if (verificar) {
             // Cada cadastro dispara um e-mail para um endereco qualquer: limita para nao virar spam.
@@ -80,10 +80,10 @@ public class AuthService {
         }
         liberarCadastrosPendentes(cpf, endereco);
         if (produtores.existsByCpf(cpf)) {
-            throw new RegraDeNegocioException("Ja existe um cadastro com este CPF.");
+            throw new RegraDeNegocioException("Já existe um cadastro com este CPF.");
         }
         if (usuarios.existsByEmailIgnoreCase(endereco)) {
-            throw new RegraDeNegocioException("Ja existe um cadastro com este e-mail.");
+            throw new RegraDeNegocioException("Já existe um cadastro com este e-mail.");
         }
         Produtor produtor = new Produtor(cpf, req.nome());
         produtor.setTelefone(req.telefone());
@@ -124,10 +124,10 @@ public class AuthService {
     private boolean enviarCodigoDeVerificacao(Usuario usuario, String codigo) {
         return email.enviar(usuario.getEmail(), "Confirme seu e-mail no RuralManager",
                 "<p>Ola, " + HtmlUtils.htmlEscape(usuario.getNome()) + ".</p>"
-                        + "<p>Use o codigo abaixo para confirmar seu e-mail e ativar sua conta no RuralManager. "
+                        + "<p>Use o código abaixo para confirmar seu e-mail e ativar sua conta no RuralManager. "
                         + "Ele vale por 15 minutos.</p>"
                         + "<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px;\">" + codigo + "</p>"
-                        + "<p>Se voce nao criou esta conta, pode ignorar este e-mail.</p>");
+                        + "<p>Se você não criou esta conta, pode ignorar este e-mail.</p>");
     }
 
     @Transactional
@@ -164,7 +164,7 @@ public class AuthService {
         limitador.exigirLiberado(chave);
         if (!email.disponivel()) {
             throw new ServicoIndisponivelException(
-                    "Nao foi possivel enviar o codigo: o envio de e-mail nao esta configurado.");
+                    "Não foi possível enviar o código: o envio de e-mail não está configurado.");
         }
         limitador.registrarFalha(chave); // conta cada pedido: no maximo 10 reenvios por 15 minutos
         Usuario usuario = usuarios.findByEmailIgnoreCase(endereco).orElse(null);
@@ -208,19 +208,19 @@ public class AuthService {
         if (!this.email.disponivel()) {
             // Nao depende de quem pede nem de a conta existir, entao nao revela nada; evita dizer "enviamos" sem enviar.
             throw new ServicoIndisponivelException(
-                    "Nao foi possivel enviar o codigo: o envio de e-mail nao esta configurado. Fale com o suporte.");
+                    "Não foi possível enviar o código: o envio de e-mail não está configurado. Fale com o suporte.");
         }
         limitador.registrarFalha("recuperar:" + email); // conta cada pedido: evita usar o sistema para encher caixa de e-mail
         Usuario usuario = usuarios.findByEmailIgnoreCase(email).orElse(null);
         if (usuario != null && usuario.isAtivo()) {
             String codigo = gerarCodigo();
             usuario.definirCodigoRecuperacao(encoder.encode(codigo), LocalDateTime.now().plusMinutes(15));
-            this.email.enviar(usuario.getEmail(), "Codigo para redefinir sua senha",
+            this.email.enviar(usuario.getEmail(), "Código para redefinir sua senha",
                     "<p>Ola, " + HtmlUtils.htmlEscape(usuario.getNome()) + ".</p>"
-                            + "<p>Use o codigo abaixo para redefinir sua senha no RuralManager. "
+                            + "<p>Use o código abaixo para redefinir sua senha no RuralManager. "
                             + "Ele vale por 15 minutos.</p>"
                             + "<p style=\"font-size:28px;font-weight:bold;letter-spacing:4px;\">" + codigo + "</p>"
-                            + "<p>Se voce nao pediu isso, pode ignorar este e-mail.</p>");
+                            + "<p>Se você não pediu isso, pode ignorar este e-mail.</p>");
         }
     }
 
@@ -250,7 +250,7 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UsuarioResumo eu(Long usuarioId) {
         return usuarios.findById(usuarioId).map(AuthService::resumo)
-                .orElseThrow(() -> new BadCredentialsException("Sessao invalida."));
+                .orElseThrow(() -> new BadCredentialsException("Sessão inválida."));
     }
 
     private AuthResponse resposta(Usuario u) {

@@ -89,7 +89,7 @@ public class ColheitaServico {
     public ColheitaResponse atualizar(Long id, ColheitaRequest req) {
         Colheita c = buscarTravando(id);
         if (!c.getCultura().getId().equals(req.culturaId())) {
-            throw new RegraDeNegocioException("Nao e possivel mover a colheita para outra lavoura.");
+            throw new RegraDeNegocioException("Não é possível mover a colheita para outra lavoura.");
         }
         BigDecimal vendido = itens.totalVendido(id);
         BigDecimal destinado = saidas.totalDestinado(id);
@@ -97,15 +97,15 @@ public class ColheitaServico {
         boolean temMovimento = comprometido.signum() > 0;
 
         if (req.quantidade().compareTo(comprometido) < 0) {
-            throw new RegraDeNegocioException("A quantidade nao pode ser menor que a ja vendida ou destinada ("
+            throw new RegraDeNegocioException("A quantidade não pode ser menor que a já vendida ou destinada ("
                     + comprometido.stripTrailingZeros().toPlainString() + ").");
         }
         // Trocar a unidade ou a data apos haver vendas/saidas deixaria os lancamentos incoerentes.
         if (temMovimento && !c.getUnidadeMedida().getId().equals(req.unidadeMedidaId())) {
-            throw new RegraDeNegocioException("Nao e possivel trocar a unidade de uma colheita que ja teve vendas ou saidas.");
+            throw new RegraDeNegocioException("Não é possível trocar a unidade de uma colheita que já teve vendas ou saídas.");
         }
         if (temMovimento && !c.getDataColheita().equals(req.dataColheita())) {
-            throw new RegraDeNegocioException("Nao e possivel mudar a data de uma colheita que ja teve vendas ou saidas.");
+            throw new RegraDeNegocioException("Não é possível mudar a data de uma colheita que já teve vendas ou saídas.");
         }
         validarData(c.getCultura(), req);
         c.setUnidadeMedida(unidade(req.unidadeMedidaId()));
@@ -121,7 +121,7 @@ public class ColheitaServico {
             throw new RegraDeNegocioException("Esta colheita tem vendas registradas. Exclua as vendas antes.");
         }
         if (saidas.existsByColheitaId(id)) {
-            throw new RegraDeNegocioException("Esta colheita tem saidas registradas. Exclua as saidas antes.");
+            throw new RegraDeNegocioException("Esta colheita tem saídas registradas. Exclua as saídas antes.");
         }
         if (gastos.existsByColheitaId(id)) {
             throw new RegraDeNegocioException("Esta colheita tem gastos vinculados. Exclua ou desvincule os gastos antes.");
@@ -138,7 +138,7 @@ public class ColheitaServico {
     private void validarData(Cultura cultura, ColheitaRequest req) {
         datas.naoFutura(req.dataColheita(), "A data da colheita");
         if (req.dataColheita().isBefore(cultura.getDataPlantio())) {
-            throw new RegraDeNegocioException("A colheita nao pode ser anterior ao plantio ("
+            throw new RegraDeNegocioException("A colheita não pode ser anterior ao plantio ("
                     + cultura.getDataPlantio() + ").");
         }
     }
