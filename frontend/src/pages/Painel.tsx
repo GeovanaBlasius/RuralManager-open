@@ -28,10 +28,17 @@ export function oQueFalta(d: PainelDados): { colheita: Falta | null; venda: Falt
   };
 }
 
+function iconeDoPasso(para: string) {
+  if (para.startsWith('/lavouras')) return Icones.cultura;
+  if (para.startsWith('/colheitas')) return Icones.colheita;
+  return Icones.safra;
+}
+
 function Lancar({ dados, primeiraVez }: { dados: PainelDados; primeiraVez: boolean }) {
   const falta = oQueFalta(dados);
-  // Sem safra ou sem cultura, o passo que falta ja aparece aberto: e a primeira coisa que a pessoa precisa fazer.
-  const [aviso, setAviso] = useState<Falta | null>(falta.colheita);
+  // Sem safra, o primeiro passo ja aparece aberto no cartao branco. Depois da safra o cartao some e os numeros
+  // sobem para o lugar dele; o aviso so volta quando a pessoa toca num botao cinza.
+  const [aviso, setAviso] = useState<Falta | null>(primeiraVez ? falta.colheita : null);
   const botoes = [
     { chave: 'gasto', para: '/gastos?novo=1', nome: 'Gasto', icone: Icones.gasto, falta: null },
     { chave: 'colheita', para: '/colheitas?novo=1', nome: 'Colheita', icone: Icones.colheita, falta: falta.colheita },
@@ -39,7 +46,8 @@ function Lancar({ dados, primeiraVez }: { dados: PainelDados; primeiraVez: boole
   ];
   return (
     <>
-      <nav className={primeiraVez ? 'atalhos grandes' : 'atalhos'} aria-label="Lançar">
+      {/* Botoes sempre grandes (escolha da Geovana): o Inicio e o lugar de lancar. */}
+      <nav className="atalhos grandes" aria-label="Lançar">
         {botoes.map((b) => b.falta ? (
           <button key={b.chave} type="button" className="atalho-cinza" aria-disabled="true"
             aria-describedby={aviso === b.falta ? 'aviso-inicio' : undefined}
@@ -51,8 +59,8 @@ function Lancar({ dados, primeiraVez }: { dados: PainelDados; primeiraVez: boole
         ))}
       </nav>
       {aviso && (
-        <div id="aviso-inicio" className={primeiraVez ? 'passo-antes grande' : 'passo-antes'} role="status">
-          {primeiraVez && <span className="icone-passo">{aviso.para.startsWith('/lavouras') ? Icones.cultura : Icones.safra}</span>}
+        <div id="aviso-inicio" className="passo-antes grande" role="status">
+          <span className="icone-passo">{iconeDoPasso(aviso.para)}</span>
           <p>{aviso.texto}</p>
           <Link className="btn pequeno" to={aviso.para}>{aviso.botao}</Link>
         </div>
@@ -65,7 +73,7 @@ export function Painel() {
   const { sessao } = useAuth();
   const q = useQuery({ queryKey: ['painel'], queryFn: () => api.get<PainelDados>('/api/relatorios/painel') });
   const nome = sessao?.usuario.nome.split(' ')[0] ?? '';
-  // Conta sem nenhuma safra: so os tres botoes, maiores, e o primeiro passo. Numeros zerados e lista vazia nao ajudam.
+  // Conta sem nenhuma safra: os tres botoes, o primeiro passo e os numeros zerados; sem a lista vazia.
   const primeiraVez = q.data?.safras.length === 0;
   // Sem sinal os numeros nao vem (nada da API fica guardado no aparelho), mas lancar continua possivel.
   const semInternet = !q.data && q.error instanceof ApiError && q.error.status === 0;
@@ -77,7 +85,7 @@ export function Painel() {
       {q.isLoading && <Carregando />}
       {semInternet ? (
         <>
-          <nav className="atalhos" aria-label="Lançar sem internet">
+          <nav className="atalhos grandes" aria-label="Lançar sem internet">
             <Link to="/gastos?novo=1">{Icones.gasto}Gasto</Link>
             <Link to="/colheitas?novo=1">{Icones.colheita}Colheita</Link>
           </nav>

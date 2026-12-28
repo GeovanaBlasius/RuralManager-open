@@ -124,7 +124,7 @@ function NestaSafra({ id }: { id: string }) {
   return (
     <>
       <h2 className="secao">Nesta safra</h2>
-      <div className="lista">
+      <div className="lista lista-nesta-safra">
         {linhas.map((l) => (
           <Link key={l.rotulo} to={l.para} className="item nesta-safra" style={{ textDecoration: 'none', color: 'inherit' }}>
             <span className="icone-linha">{l.icone}</span>

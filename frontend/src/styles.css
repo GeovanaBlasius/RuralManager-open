@@ -606,3 +606,20 @@ img, svg, video { max-width: 100%; }
 .tela-pin .icone-passo svg { width: 32px; height: 32px; }
 .confirmar-saida p { margin: 0 0 10px; }
 .confirmar-saida .acoes-confirmar { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Notebook e computador: o mesmo app do celular, com o espaco da tela aproveitado. */
+@media (min-width: 900px) {
+  /* "Nesta safra" em quatro blocos lado a lado, como os numeros do Inicio. */
+  .lista-nesta-safra { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  /* Botao do cartao branco e o de excluir com tamanho de botao, nao da largura da tela toda. */
+  .passo-antes.grande .btn { align-self: center; min-width: 320px; padding-left: 32px; padding-right: 32px; }
+  .zona-excluir > .btn { align-self: center; min-width: 320px; }
+}
+/* Tela baixa (notebook de 768 px): o menu lateral cabe inteiro, com Suporte, Equipe e Sair visiveis. */
+@media (min-width: 900px) and (max-height: 900px) {
+  .nav-lateral { gap: 0; padding: 10px 12px; }
+  .nav-lateral .marca { padding-bottom: 8px; }
+  .nav-lateral a { padding: 4px 12px; }
+  .nav-lateral .grupo { padding: 6px 12px 1px; }
+  .nav-lateral .rodape-nav { gap: 6px; padding-top: 8px; }
+}
