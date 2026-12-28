@@ -14,7 +14,7 @@ Contexto completo: `docs/CONTEXTO.md`.
 
 ## ESTADO REAL (leia primeiro)
 - O Java compila e roda. `mvn test` (precisa do Docker ligado) executa testes unitários e de integração com Testcontainers/Postgres real: isolamento entre produtores, estoque e concorrência, regras de data, login/recuperação/verificação de e-mail, perfis, contrato do relatório e carga de demonstração.
-- Migrations `V1..V12` existem; o Flyway aplica as novas na subida da API (V9 em diante já foram aplicadas no Supabase).
+- Migrations `V1..V14` existem; o Flyway aplica as novas na subida da API. V13 tira os privilégios de `anon`/`authenticated` (não mexe na `flyway_schema_history`, que o Flyway mantém travada durante a migration). V14 cria o perfil SUPORTE e as colunas de issue do chamado.
 - Frontend: `tsc`, `vite build` e vitest passam. Regras de negócio documentadas em `docs/REGRAS.md`.
 - Cadastro novo exige confirmar código de 6 dígitos por e-mail (`RM_EXIGIR_VERIFICACAO_EMAIL`, padrão true); o envio sai pela API do Gmail (OAuth, `RM_GMAIL_CLIENT_ID`/`RM_GMAIL_CLIENT_SECRET`/`RM_GMAIL_REFRESH_TOKEN`, remetente em `RM_EMAIL_REMETENTE`) ou pelo Resend (`RM_RESEND_API_KEY`), escolhido em `EmailServico.escolher` (docs/EMAIL.md); sem nenhum, o cadastro e a recuperação respondem 503. SMTP não serve no Render gratuito (portas bloqueadas). Nos testes, `EmailServico` é substituído por um falso que expõe o código enviado (`codigoEnviadoPara`).
 
@@ -28,7 +28,9 @@ Contexto completo: `docs/CONTEXTO.md`.
 - Estoque: `ColheitaRepository.bloquear` (PESSIMISTIC_WRITE); `FaturaServico.gravarItens` ordena por colheitaId antes de travar (evita deadlock).
 - Regras de data/negócio que o banco não cobre ficam na camada de serviço (plantio dentro da safra e não futuro; colheita ≥ plantio; saída/venda ≥ colheita; gasto coerente).
 - Relatórios são SQL agregado (JdbcClient) — não trocar por laços com N+1. Listagens paginadas (máx. 100); `sort` do cliente é ignorado de propósito.
-- Banco: RLS ligado sem policies (fecha a API REST pública do Supabase; o JDBC com role dono ignora). Não criar policies sem pensar.
+- Banco: RLS ligado sem policies e papéis `anon`/`authenticated` sem privilégio (V13): a API REST pública do Supabase fica fechada; o JDBC com role dono ignora. Não criar policies nem dar GRANT sem pensar.
+- Perfis: ADMIN e SUPORTE não têm produtor; SUPORTE só atende chamados (`PerfilUsuario.atendeChamados`). Contas iniciais por `RM_ADMIN_*` e `RM_SUPORTE_*` em `AdminInicial`.
+- Dado pessoal não sai do sistema: chamados viram issue só pelo `Anonimizador` e nunca quando o `ClassificadorDeChamado` marca como sensível. Exportar/excluir conta em `conta/ContaServico` (só PRODUTOR, pede a senha).
 
 ## Commits
 Nunca adicionar linha de atribuição ao Claude (`Co-Authored-By: Claude ...` ou similar) em commits ou PRs deste repositório. A Geovana pediu para tirar isso; o histórico já foi reescrito uma vez por causa disso.

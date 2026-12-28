@@ -1,0 +1,39 @@
+name: Problema
+description: Algo não funciona como deveria.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigada por relatar! **Não coloque** nome, CPF, e-mail, telefone, senha nem dados de outras pessoas.
+        Falha de segurança **não vai aqui**: siga o [SECURITY.md](../blob/main/SECURITY.md) e relate em privado.
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+      description: O que você esperava e o que aconteceu de verdade.
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como repetir
+      description: Passo a passo, a partir da tela de entrada.
+      placeholder: "1. Entrar em Vendas\n2. Tocar em + Nova venda\n3. ..."
+    validations:
+      required: true
+  - type: dropdown
+    id: aparelho
+    attributes:
+      label: Onde
+      options:
+        - Celular Android
+        - iPhone ou iPad
+        - Computador
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Mais alguma coisa
+      description: Captura de tela (sem dados pessoais), navegador, horário aproximado.

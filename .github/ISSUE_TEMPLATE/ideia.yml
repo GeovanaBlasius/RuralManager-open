@@ -1,0 +1,25 @@
+name: Ideia ou melhoria
+description: Algo que facilitaria o dia a dia na lavoura.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema resolve
+      description: Conte a situação do dia a dia. Ex.: "na colheita eu anoto no caderno porque…"
+    validations:
+      required: true
+  - type: textarea
+    id: ideia
+    attributes:
+      label: Como poderia ser
+      description: O que você imagina na tela. Não precisa ser técnico.
+    validations:
+      required: true
+  - type: checkboxes
+    id: sem-dados
+    attributes:
+      label: Antes de enviar
+      options:
+        - label: Não coloquei nome, CPF, e-mail, telefone nem dados de outras pessoas.
+          required: true
