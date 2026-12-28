@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import type { Pagina } from '../api/types';
 import { CampoForm, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
@@ -342,8 +342,10 @@ function Selecao({ id, campo, valor, valores, travado, aoMudar }: {
   // Um valor lembrado (ex.: a ultima safra) que nao existe mais nao pode ir escondido para o servidor.
   const invalido = !buscavel && !travado && !carregando && opcoes.length > 0 && !!valor && !visiveis.some((o) => o.valor === valor);
   useEffect(() => { if (invalido) aoMudar(campo.nome, ''); }, [invalido, aoMudar, campo.nome]);
-  const [criando, setCriando] = useState(false);
-  const criarRecurso = campo.criarRecurso;
+  // So existe uma opcao (ex.: uma safra so): ja vem escolhida, um toque a menos no celular.
+  const unica = !buscavel && !travado && !carregando && campo.obrigatorio && !valor && visiveis.length === 1 ? visiveis[0].valor : null;
+  useEffect(() => { if (unica) aoMudar(campo.nome, unica); }, [unica, aoMudar, campo.nome]);
+  const faltaPassoAnterior = !!campo.antes && !buscavel && !travado && !carregando && visiveis.length === 0;
 
   const select = buscavel ? (
     <SelecaoBusca
@@ -357,38 +359,20 @@ function Selecao({ id, campo, valor, valores, travado, aoMudar }: {
       aoMudar={(v) => aoMudar(campo.nome, v)}
     />
   ) : (
-    <select id={id} value={valor} disabled={travado || carregando} onChange={(e) => aoMudar(campo.nome, e.target.value)}>
-      <option value="">{carregando ? 'Carregando…' : campo.obrigatorio ? 'Selecione…' : '— nenhum —'}</option>
+    <select id={id} value={valor} disabled={travado || carregando || faltaPassoAnterior} onChange={(e) => aoMudar(campo.nome, e.target.value)}>
+      <option value="">{carregando ? 'Carregando…' : faltaPassoAnterior ? 'Nada cadastrado ainda' : campo.obrigatorio ? 'Selecione…' : '— nenhum —'}</option>
       {visiveis.map((o) => <option key={o.valor} value={o.valor}>{o.rotulo}</option>)}
     </select>
   );
 
-  if (!criarRecurso) return select;
-
-  // Pre-preenche, no formulario novo, os campos que ja existem (pelo nome) no formulario pai.
-  const preenchimento: Valores = {};
-  for (const c of criarRecurso.campos) {
-    if (valores[c.nome]) preenchimento[c.nome] = valores[c.nome];
-  }
-
+  if (!faltaPassoAnterior || !campo.antes) return select;
   return (
     <>
-      <div className="selecao-com-criar">
-        {select}
-        <button type="button" className="btn secundario pequeno" onClick={() => setCriando(true)}
-          aria-label={`Cadastrar ${criarRecurso.feminino ? 'nova' : 'novo'} ${criarRecurso.singular}`}>
-          + {criarRecurso.feminino ? 'Nova' : 'Novo'}
-        </button>
+      {select}
+      <div className="passo-antes" role="note">
+        <p>{campo.antes.texto}</p>
+        <Link className="btn pequeno" to={campo.antes.para}>{campo.antes.botao}</Link>
       </div>
-      {criando && (
-        <FormularioRecurso
-          recurso={criarRecurso}
-          valoresIniciais={preenchimento}
-          aninhado
-          aoFechar={() => setCriando(false)}
-          aoCriar={(novoId) => { aoMudar(campo.nome, String(novoId)); setCriando(false); }}
-        />
-      )}
     </>
   );
 }

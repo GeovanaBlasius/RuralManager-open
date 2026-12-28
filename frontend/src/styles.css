@@ -512,3 +512,20 @@ img, svg, video { max-width: 100%; }
 .pagina-legal-voltar { margin-top: 36px; }
 .aceite-termos { font-size: 0.85rem; color: var(--texto-suave); margin: 4px 0 12px; }
 .selo-privado { font-size: 0.85rem; color: var(--texto); background: var(--aviso-fundo); border-radius: 10px; padding: 6px 10px; margin: 0; }
+
+/* Botao do Inicio que ainda depende de outro cadastro: cinza, e ao tocar explica o que falta. */
+.atalhos .atalho-cinza {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; text-align: center;
+  font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+  background: var(--superficie); color: var(--texto-suave); border: 1px dashed var(--borda); border-radius: var(--raio);
+}
+.atalhos .atalho-cinza svg { width: 26px; height: 26px; }
+@media (min-width: 900px) { .atalhos .atalho-cinza { flex-direction: row; justify-content: center; padding: 16px 10px; font-size: 0.95rem; } }
+
+/* Quando falta o passo anterior (ex.: lancar gasto sem safra), em vez de uma lista vazia. */
+.passo-antes {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--aviso-fundo); font-size: 0.92rem;
+}
+.passo-antes p { margin: 0; }
+.passo-antes .btn { flex: none; }

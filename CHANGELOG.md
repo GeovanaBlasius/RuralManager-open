@@ -6,6 +6,18 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+- Início com a ordem do dia a dia: **Gasto** sempre ativo; **Colheita** e **Venda** ficam em cinza até
+  existir o que elas precisam e, ao tocar, dizem o que cadastrar antes e levam direto para lá.
+- Lançar gasto não cadastra mais safra ou cultura no meio do caminho: se falta a safra, o formulário
+  avisa e leva para o cadastro dela. Os campos de cultura e colheita vêm por último e são opcionais.
+- Colheita sem cultura cadastrada avisa o que falta. Com uma safra só, ela já vem escolhida.
+- Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
+
+## 2026-12-28 (tarde)
+
+- Acentuação dos catálogos (V15) e das mensagens.
+- Safra com nome livre, de um ano só (2026) ou de dois (2026/2027), e ano oficial pela data da
+  colheita: painel "Por ano da colheita" (V16).
 - Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
   precisa manter o código aberto.
 - Guia de contribuição completo, modelos de issue e de PR, código de conduta, CODEOWNERS,

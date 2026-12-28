@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Painel as PainelDados, ProdutividadeSafra } from '../api/types';
@@ -33,6 +34,58 @@ function Produtividade() {
   );
 }
 
+type Falta = { texto: string; botao: string; para: string };
+
+/**
+ * Os tres botoes do Inicio ficam sempre na tela, na ordem do dia a dia. O gasto esta sempre ativo, porque
+ * sempre tem gasto. Colheita e venda ficam em cinza enquanto falta o que elas precisam; ao tocar, um aviso
+ * curto diz o que cadastrar antes e leva direto para la.
+ */
+export function oQueFalta(d: PainelDados): { colheita: Falta | null; venda: Falta | null } {
+  const temSafra = d.safras.length > 0;
+  const temCultura = d.safras.some((s) => s.culturas > 0);
+  const temColheita = (d.porAnoDaColheita ?? []).length > 0;
+  const safra: Falta = { texto: 'Cadastre a safra primeiro.', botao: 'Cadastrar safra', para: '/safras?novo=1' };
+  const cultura: Falta = { texto: 'Cadastre a cultura plantada primeiro.', botao: 'Cadastrar cultura', para: '/lavouras?novo=1' };
+  const colheita: Falta = { texto: 'Registre uma colheita primeiro.', botao: 'Registrar colheita', para: '/colheitas?novo=1' };
+  const antesDaColheita = !temSafra ? safra : !temCultura ? cultura : null;
+  return {
+    colheita: antesDaColheita,
+    venda: antesDaColheita ?? (temColheita ? null : colheita),
+  };
+}
+
+function Lancar({ dados }: { dados: PainelDados }) {
+  const falta = oQueFalta(dados);
+  const [aviso, setAviso] = useState<Falta | null>(null);
+  const botoes = [
+    { chave: 'gasto', para: '/gastos?novo=1', nome: 'Gasto', icone: Icones.gasto, falta: null },
+    { chave: 'colheita', para: '/colheitas?novo=1', nome: 'Colheita', icone: Icones.colheita, falta: falta.colheita },
+    { chave: 'venda', para: '/vendas?novo=1', nome: 'Venda', icone: Icones.venda, falta: falta.venda },
+  ];
+  return (
+    <>
+      <nav className="atalhos" aria-label="Lançar">
+        {botoes.map((b) => b.falta ? (
+          <button key={b.chave} type="button" className="atalho-cinza" aria-disabled="true"
+            aria-describedby={aviso === b.falta ? 'aviso-inicio' : undefined}
+            onClick={() => setAviso(b.falta)}>
+            {b.icone}{b.nome}
+          </button>
+        ) : (
+          <Link key={b.chave} to={b.para}>{b.icone}{b.nome}</Link>
+        ))}
+      </nav>
+      {aviso && (
+        <div id="aviso-inicio" className="passo-antes" role="status">
+          <p>{aviso.texto}</p>
+          <Link className="btn pequeno" to={aviso.para}>{aviso.botao}</Link>
+        </div>
+      )}
+    </>
+  );
+}
+
 export function Painel() {
   const { sessao } = useAuth();
   const q = useQuery({ queryKey: ['painel'], queryFn: () => api.get<PainelDados>('/api/relatorios/painel') });
@@ -42,19 +95,10 @@ export function Painel() {
     <>
       <div className="cabecalho-pagina"><h1>Olá, {nome}</h1></div>
 
-      <nav className="atalhos" aria-label="Lançamentos rápidos">
-        <Link to="/gastos?novo=1">{Icones.gasto}Lançar gasto</Link>
-        <Link to="/colheitas?novo=1">{Icones.colheita}Registrar colheita</Link>
-        <Link to="/vendas?novo=1">{Icones.venda}Registrar venda</Link>
-      </nav>
-      <div className="atalhos-secundarios">
-        <Link className="btn secundario pequeno" to="/safras?novo=1">+ Nova safra</Link>
-        <Link className="btn secundario pequeno" to="/lavouras?novo=1">+ Nova cultura</Link>
-        <Link className="btn secundario pequeno" to="/estoque">Ver estoque</Link>
-      </div>
-
       {q.isLoading && <Carregando />}
       <MensagemErro erro={q.error} />
+
+      {q.data && <Lancar dados={q.data} />}
 
       {q.data && (
         <>
@@ -87,10 +131,7 @@ export function Painel() {
 
           <h2 className="secao">Suas safras</h2>
           {q.data.safras.length === 0 && (
-            <Vazio>
-              <p>Ainda não tem nenhuma safra. Comece por ela: depois você cadastra o que plantou, os gastos e as colheitas.</p>
-              <Link className="btn" to="/safras?novo=1">Cadastrar a primeira safra</Link>
-            </Vazio>
+            <Vazio><p>Comece pela safra.</p></Vazio>
           )}
           <div className="lista">
             {q.data.safras.map((s) => (
