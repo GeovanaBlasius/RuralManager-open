@@ -7,8 +7,8 @@ import { dataBr, hojeIso, lerDecimal, moeda, numero } from '../lib/formato';
 import { useAvisar } from '../ui/Toast';
 import { SelecaoBusca } from '../ui/SelecaoBusca';
 import { FormularioRecurso } from '../resources/CrudPagina';
-import { clientes as recursoClientes, colheitas as recursoColheitas } from '../resources/definicoes';
-import { CampoForm, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
+import { clientes as recursoClientes } from '../resources/definicoes';
+import { CampoForm, CartaoVazio, Carregando, Folha, Icones, MensagemErro } from '../ui/componentes';
 
 interface ItemForm { colheitaId: string; quantidade: string; precoUnitario: string }
 const itemVazio = (): ItemForm => ({ colheitaId: '', quantidade: '', precoUnitario: '' });
@@ -41,14 +41,13 @@ export function Vendas() {
       <MensagemErro erro={q.error} />
       {q.data && q.data.total > 0 && <p className="resumo-lista">{q.data.total} {q.data.total === 1 ? 'venda' : 'vendas'}</p>}
       {q.data && q.data.itens.length === 0 && (
-        <Vazio>
-          <p>Nenhuma venda registrada ainda. Registre o que você vendeu, para quem e por quanto: o estoque baixa sozinho.</p>
-          <button className="btn" type="button" onClick={() => setAberto({})}>+ Registrar a primeira venda</button>
-        </Vazio>
+        <CartaoVazio icone={Icones.venda} texto="Nenhuma venda ainda. Ao vender, o estoque baixa sozinho."
+          botao="Registrar venda" aoTocar={() => setAberto({})} />
       )}
       <div className="lista">
         {q.data?.itens.map((v) => (
           <button key={v.id} type="button" className="item" onClick={() => setAberto({ venda: v })}>
+            <span className="icone-linha">{Icones.venda}</span>
             <div className="corpo">
               <div className="titulo">{v.clienteNome}</div>
               <div className="sub">{dataBr(v.dataCompra)}</div>
@@ -84,7 +83,6 @@ function FormularioVenda({ venda, aoFechar }: { venda?: Venda; aoFechar: () => v
   const [confirmando, setConfirmando] = useState(false);
   const [erroLocal, setErroLocal] = useState('');
   const [criandoCliente, setCriandoCliente] = useState(false);
-  const [criandoColheitaEm, setCriandoColheitaEm] = useState<number | null>(null);
   const [tocado, setTocado] = useState(false);
   const [infos, setInfos] = useState<Record<number, InfoColheita | undefined>>({});
   const avisar = useAvisar();
@@ -162,24 +160,14 @@ function FormularioVenda({ venda, aoFechar }: { venda?: Venda; aoFechar: () => v
           return (
           <div className="linha-item-venda" key={k}>
             <CampoForm id={`col-${k}`} rotulo="Colheita">
-              <div className="selecao-com-criar">
-                <SelecaoBusca id={`col-${k}`} fonte="colheitas" valor={it.colheitaId} obrigatorio
-                  aoMudar={(v) => mudaItem(k, 'colheitaId', v)}
-                  aoEscolher={(o) => setInfos((m) => ({
-                    ...m,
-                    [k]: o?.dados ? { sigla: o.dados.unidadeSigla ?? '', estoque: Number(o.dados.estoque ?? 0) } : undefined,
-                  }))} />
-                <button type="button" className="btn secundario pequeno" onClick={() => setCriandoColheitaEm(k)} aria-label="Cadastrar nova colheita">+ Nova</button>
-              </div>
+              {/* A venda vem depois da colheita: aqui so se escolhe uma colheita que ja existe. */}
+              <SelecaoBusca id={`col-${k}`} fonte="colheitas" valor={it.colheitaId} obrigatorio
+                aoMudar={(v) => mudaItem(k, 'colheitaId', v)}
+                aoEscolher={(o) => setInfos((m) => ({
+                  ...m,
+                  [k]: o?.dados ? { sigla: o.dados.unidadeSigla ?? '', estoque: Number(o.dados.estoque ?? 0) } : undefined,
+                }))} />
             </CampoForm>
-            {criandoColheitaEm === k && (
-              <FormularioRecurso
-                recurso={recursoColheitas}
-                aninhado
-                aoFechar={() => setCriandoColheitaEm(null)}
-                aoCriar={(novoId) => { mudaItem(k, 'colheitaId', String(novoId)); setCriandoColheitaEm(null); }}
-              />
-            )}
             <div className="campos-lado">
               <CampoForm id={`qtd-${k}`} rotulo={info?.sigla ? `Quantidade (${info.sigla})` : 'Quantidade'}
                 dica={disponivel !== undefined && !passou ? `Disponível: ${numero(disponivel)} ${info?.sigla ?? ''}` : undefined}
@@ -195,7 +183,6 @@ function FormularioVenda({ venda, aoFechar }: { venda?: Venda; aoFechar: () => v
               <button type="button" className="btn perigo pequeno" onClick={() => {
                 setItens((l) => l.filter((_, n) => n !== k));
                 setInfos((m) => { const novo: Record<number, InfoColheita | undefined> = {}; for (const [i, v] of Object.entries(m)) { const n = Number(i); if (n < k) novo[n] = v; else if (n > k) novo[n - 1] = v; } return novo; });
-                setCriandoColheitaEm(null);
               }}>Remover item</button>
             )}
           </div>

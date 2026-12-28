@@ -48,6 +48,12 @@ public final class ProducaoControllers {
         public void excluir(@PathVariable Long id) {
             servico.excluir(id);
         }
+
+        /** O que vai junto se este registro for excluido, para o aviso antes de confirmar. */
+        @GetMapping("/{id}/exclusao")
+        public ExclusaoEmCascata.Contagem previaExclusao(@PathVariable Long id) {
+            return servico.previaExclusao(id);
+        }
     }
 
     @RestController
@@ -84,6 +90,12 @@ public final class ProducaoControllers {
         @ResponseStatus(HttpStatus.NO_CONTENT)
         public void excluir(@PathVariable Long id) {
             servico.excluir(id);
+        }
+
+        /** O que vai junto se este registro for excluido, para o aviso antes de confirmar. */
+        @GetMapping("/{id}/exclusao")
+        public ExclusaoEmCascata.Contagem previaExclusao(@PathVariable Long id) {
+            return servico.previaExclusao(id);
         }
     }
 
@@ -124,6 +136,12 @@ public final class ProducaoControllers {
         @ResponseStatus(HttpStatus.NO_CONTENT)
         public void excluir(@PathVariable Long id) {
             servico.excluir(id);
+        }
+
+        /** O que vai junto se este registro for excluido, para o aviso antes de confirmar. */
+        @GetMapping("/{id}/exclusao")
+        public ExclusaoEmCascata.Contagem previaExclusao(@PathVariable Long id) {
+            return servico.previaExclusao(id);
         }
     }
 

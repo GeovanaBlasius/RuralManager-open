@@ -6,6 +6,26 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Início, cadastros e exclusão
+- Início com a ordem do dia a dia: **Gasto** sempre ativo; **Colheita** e **Venda** ficam em cinza até
+  existir o que elas precisam e, ao tocar, dizem o que cadastrar antes e levam direto para lá.
+- Lançar gasto não cadastra mais safra ou cultura no meio do caminho: se falta a safra, o formulário
+  avisa e leva para o cadastro dela. Os campos de cultura e colheita vêm por último e são opcionais.
+- Colheita sem cultura cadastrada avisa o que falta. Com uma safra só, ela já vem escolhida.
+- Cultura: primeiro escolhe a cultura na lista (Cebola, Milho…), depois escreve a variedade.
+- Gasto com o mínimo: categoria e valor bastam; a descrição é opcional (em branco, fica o nome da categoria).
+- A última unidade usada na colheita já vem preenchida.
+- **Guia de uso** em Mais, com o que pôr em cada campo.
+- Corrigido: a página podia ficar sem rolar (por exemplo, no Mais) depois de abrir um cadastro dentro de outro, como o cliente dentro da venda.
+- Início do primeiro acesso (sem safra): sem a lista vazia, botões de gasto, colheita e venda maiores e o primeiro passo num cartão branco em destaque.
+- Números do Início reorganizados: o resultado em destaque, receita e custo lado a lado, e o total de safras numa faixa.
+- Início sem os blocos de produtividade e de ano da colheita: só os números e as safras, uma embaixo da outra. Tocando na safra, aparece tudo o que é dela (culturas, gastos, colheitas e vendas).
+- Excluir uma safra, cultura ou colheita leva junto tudo o que depende dela, numa transação só, sem pedir para apagar cada coisa antes. Antes de confirmar, o app mostra o que vai junto. Uma venda com itens de outra safra continua, sem o item apagado. Os clientes ficam.
+- Mesmo visual do Início nas outras telas: ícone em quadradinho verde em cada linha das listas, valores maiores, e lista vazia com o cartão branco e o botão verde.
+- Gasto sem descrição não repete a categoria na lista; colheita mostra o estoque primeiro.
+- Venda não cadastra colheita no meio: escolhe uma que já existe (a venda vem depois da colheita).
+- Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
+
 ### React 19
 - React e React DOM 18 → 19 (com os tipos), TanStack Query 5.59 → 5.109. Uma linha de código mudou (`useRef` com valor inicial, como o React 19 pede).
 
@@ -27,6 +47,12 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - Dependabot abre só as atualizações pequenas, agrupadas num PR por tipo; as grandes são feitas à mão, uma por vez e testadas.
 - GitHub Actions nas versões novas (checkout, setup-node, setup-java, upload-artifact e CodeQL v4).
 - Spring Boot 3.3.5 → 3.5.16 e springdoc 2.6 → 2.10.3 (correções de segurança; a 3.3 já não recebia mais).
+
+## 2026-12-28 (tarde)
+
+- Acentuação dos catálogos (V15) e das mensagens.
+- Safra com nome livre, de um ano só (2026) ou de dois (2026/2027), e ano oficial pela data da
+  colheita: painel "Por ano da colheita" (V16).
 - Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
   precisa manter o código aberto.
 - Guia de contribuição completo, modelos de issue e de PR, código de conduta, CODEOWNERS,

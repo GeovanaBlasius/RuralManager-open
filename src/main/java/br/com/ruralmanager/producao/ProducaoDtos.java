@@ -82,7 +82,7 @@ public final class ProducaoDtos {
             Long culturaId,
             Long colheitaId,
             @NotNull(message = "Informe a categoria") Long categoriaGastoId,
-            @NotBlank(message = "Informe a descrição") @Size(max = 160) String descricao,
+            @Size(max = 160) String descricao,
             @NotNull(message = "Informe o valor")
             @DecimalMin(value = "0.01", message = "O valor deve ser maior que zero")
             @Digits(integer = 10, fraction = 2) BigDecimal valor,

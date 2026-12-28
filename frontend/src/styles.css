@@ -54,7 +54,8 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--texto-suave); }
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
+#root { min-height: 100%; }
 body {
   margin: 0;
   background:
@@ -89,7 +90,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topo .marca { font-weight: 700; letter-spacing: 0.2px; }
 .topo button { background: transparent; border: 0; color: var(--verde-texto); padding: 8px; border-radius: 10px; transition: background 0.15s; }
 .topo button:hover { background: rgba(0, 0, 0, 0.12); }
-.conteudo { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 16px 16px 96px; }
+.conteudo { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
 
 .nav-inferior {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -150,7 +151,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .item {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer;
   background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio);
-  padding: 14px 16px; box-shadow: var(--sombra);
+  padding: 16px 18px; box-shadow: var(--sombra);
   backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
   transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
@@ -162,7 +163,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .item .corpo { flex: 1; min-width: 0; }
 .item .titulo { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .item .sub { color: var(--texto-suave); font-size: 0.88rem; }
-.item .destaque { font-weight: 700; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.item .destaque { font-weight: 700; font-size: 1.05rem; white-space: nowrap; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+/* Icone em quadradinho verde no comeco de cada linha, como no "Nesta safra" e no Inicio. */
+.item .icone-linha {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  background: var(--verde-claro); color: var(--verde-escuro);
+}
+.item .icone-linha svg { width: 22px; height: 22px; }
+.cartao-vazio { margin-top: 8px; }
 .item .detalhes { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--texto-suave); font-size: 0.82rem; margin-top: 2px; }
 
 .btn {
@@ -265,14 +273,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .folha-topo button:hover { background: var(--superficie-forte); color: var(--verde-escuro); }
 .acoes { display: grid; gap: 10px; margin-top: 8px; }
 
-.grade-metricas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-@media (min-width: 900px) { .grade-metricas { grid-template-columns: repeat(4, 1fr); } }
+.grade-metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+/* O resultado e o numero que importa: ocupa a linha toda e vem maior. Receita e custo lado a lado embaixo,
+   e o total de safras numa faixa fina (e so uma contagem). */
+.grade-metricas .metrica.destaque { grid-column: 1 / -1; padding: 16px 18px; }
+.metrica.destaque .valor { font-size: 1.9rem; }
+.grade-metricas .metrica:last-child:not(.destaque) {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+}
+.grade-metricas .metrica:last-child:not(.destaque) .valor { margin-top: 0; }
+@media (min-width: 900px) {
+  .grade-metricas { grid-template-columns: 2fr repeat(3, 1fr); }
+  .grade-metricas .metrica.destaque, .grade-metricas .metrica:last-child:not(.destaque) { grid-column: auto; display: block; padding: 12px 14px; }
+}
 .metrica {
   background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 14px;
   box-shadow: var(--sombra); backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
 }
-.metrica .rotulo { color: var(--texto-suave); font-size: 0.8rem; }
-.metrica .valor { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+.metrica .rotulo { color: var(--texto-suave); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+.metrica .valor { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .positivo { color: var(--positivo); }
 .negativo { color: var(--perigo); }
 
@@ -290,6 +309,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .atalhos a:active { transform: scale(0.98); }
 .atalhos a svg { width: 26px; height: 26px; }
+/* Primeiro acesso (nenhuma safra ainda): botoes maiores, no centro da tela, e o passo que falta logo abaixo. */
+.atalhos.grandes { gap: 12px; margin-top: 18px; margin-bottom: 16px; }
+.atalhos.grandes > a, .atalhos.grandes > button { min-height: 150px; justify-content: center; gap: 12px; font-size: 1.05rem; }
+.atalhos.grandes svg { width: 42px !important; height: 42px !important; }
+/* Cores do aviso do primeiro passo num lugar so, para trocar facil. Fundo branco (escolha da Geovana) com o
+   botao verde do app; borda verde e sombra para o cartao nao sumir no tema claro. Texto escuro: contraste AAA. */
+:root { --aviso-forte-fundo: #fff; --aviso-forte-texto: #14261a; --aviso-forte-borda: #22c55e; }
+.passo-antes.grande {
+  margin-bottom: 16px; flex-direction: column; align-items: stretch; text-align: center; gap: 12px; padding: 20px 18px;
+  background: var(--aviso-forte-fundo); color: var(--aviso-forte-texto); border: 2px solid var(--aviso-forte-borda);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+.passo-antes.grande .icone-passo {
+  align-self: center; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(34, 197, 94, 0.16); color: #15803d;
+}
+.passo-antes.grande .icone-passo svg { width: 30px; height: 30px; }
+.passo-antes.grande p { font-size: 1.1rem; font-weight: 700; color: var(--aviso-forte-texto); }
+.passo-antes.grande .btn {
+  min-height: 52px; font-size: 1rem; justify-content: center; border: 0;
+  background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); color: var(--verde-texto);
+}
 
 .barra { height: 8px; border-radius: 99px; background: var(--borda); overflow: hidden; margin-top: 6px; }
 .barra > span { display: block; height: 100%; background: var(--verde); }
@@ -330,6 +371,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
 }
+.espaco-aviso-privacidade { height: 180px; }
 .aviso-privacidade p { font-size: 0.86rem; color: var(--texto-suave); max-width: 640px; margin: 0 auto 10px; }
 .aviso-privacidade-acoes { display: flex; gap: 10px; justify-content: center; }
 @media (min-width: 640px) {
@@ -482,7 +524,6 @@ img, svg, video { max-width: 100%; }
 @media (max-width: 359px) {
   .conteudo { padding-left: 12px; padding-right: 12px; }
   .atalhos a { font-size: 0.8rem; padding: 12px 4px; }
-  .grade-metricas { grid-template-columns: minmax(0, 1fr); }
   .nav-inferior a { font-size: 0.68rem; }
 }
 /* No celular o topo ja tem o botao de voltar. */
@@ -512,3 +553,40 @@ img, svg, video { max-width: 100%; }
 .pagina-legal-voltar { margin-top: 36px; }
 .aceite-termos { font-size: 0.85rem; color: var(--texto-suave); margin: 4px 0 12px; }
 .selo-privado { font-size: 0.85rem; color: var(--texto); background: var(--aviso-fundo); border-radius: 10px; padding: 6px 10px; margin: 0; }
+
+/* Botao do Inicio que ainda depende de outro cadastro: cinza, e ao tocar explica o que falta. */
+.atalhos .atalho-cinza {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; text-align: center;
+  font: inherit; font-weight: 600; font-size: 0.88rem; cursor: pointer;
+  background: var(--superficie); color: var(--texto-suave); border: 1px dashed var(--borda); border-radius: var(--raio);
+}
+.atalhos .atalho-cinza svg { width: 26px; height: 26px; }
+@media (min-width: 900px) { .atalhos .atalho-cinza { flex-direction: row; justify-content: center; padding: 16px 10px; font-size: 0.95rem; } }
+
+/* Quando falta o passo anterior (ex.: lancar gasto sem safra), em vez de uma lista vazia. */
+.passo-antes {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--aviso-fundo); font-size: 0.92rem;
+}
+.passo-antes p { margin: 0; }
+.passo-antes .btn { flex: none; }
+
+/* Guia de uso (Mais > Guia de uso). */
+.guia-indice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.guia-indice a {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; text-align: center;
+  border: 1px solid var(--borda); border-radius: 14px; background: var(--superficie); color: inherit;
+  text-decoration: none; font-weight: 600; font-size: 0.85rem;
+}
+.guia-indice svg, .guia-secao h2 svg { width: 22px; height: 22px; color: var(--verde); }
+.guia-secao { margin-bottom: 12px; scroll-margin-top: 70px; }
+.guia-secao h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.guia-secao dl { margin: 0 0 10px; display: grid; gap: 8px; }
+.guia-secao dt { font-weight: 700; font-size: 0.9rem; }
+.guia-secao dd { margin: 2px 0 0; color: var(--texto-suave); font-size: 0.92rem; }
+.aviso-exclusao ul { margin: 6px 0 8px 20px; padding: 0; }
+.aviso-exclusao p { margin: 4px 0; }
+.nesta-safra { align-items: center; }
+.nesta-safra .icone-linha { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--verde-claro); color: var(--verde-escuro); flex-shrink: 0; }
+.nesta-safra .icone-linha svg { width: 20px; height: 20px; }
+.zona-excluir { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }

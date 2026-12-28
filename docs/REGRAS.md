@@ -44,7 +44,7 @@ só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 | RN19 | Cultura: não repete produto + variedade na mesma safra | `uk_cultura_natural` (V4) | `CulturaServico.criar/atualizar` (mensagem amigável antes do banco reclamar) | ❌ |
 | RN20 | UnidadeMedida: fator de conversão para quilos é opcional | coluna `fator_kg` nula permitida (V3) | — | ❌ |
 | RN21 | Categoria: nome único; em uso não pode ser removida | `UNIQUE(nome)`; sem cascade + `flush()` → 409 | `CatalogoNomeadoServico` | ❌ |
-| RN22 | Gasto: valor > 0; data não futura | `ck_gasto_valor` (V5) | `GastoServico.validarData` | ❌ |
+| RN22 | Gasto: valor > 0; data não futura; descrição opcional (em branco, fica o nome da categoria) | `ck_gasto_valor` (V5) | `GastoServico.validarData`, `GastoServico.descricaoOuCategoria` | ❌ |
 | RN23 | Colheita: quantidade > 0; data não futura e não anterior ao plantio | `ck_colheita_qtd` (V4) | `ColheitaServico.validarData` | ✅ `RegrasDeDataIT` (colheita antes do plantio) |
 | RN24 | Destino: nome único; em uso não pode ser removido | `UNIQUE(nome)`; sem cascade + `flush()` → 409 | `CatalogoNomeadoServico` | ❌ |
 | RN25 | Saída: quantidade > 0; data não futura e não anterior à colheita | `ck_saida_qtd` (V5) | `SaidaServico` | ✅ `RegrasDeDataIT` (saída antes da colheita) |
@@ -80,8 +80,12 @@ RN12/RN21/RN24 (catálogo em uso não é removido: 409), RN17, RN19, RN20, RN22,
 O nome e os anos da safra servem para o produtor se organizar. Para os números, valem as datas reais:
 a data de plantio de cada cultura e a data de cada colheita. O **ano oficial** de uma colheita é o ano
 da data em que ela foi colhida. Uma safra "2026/2027" colhida em dezembro de 2026 conta em 2026, e a
-parte colhida em janeiro de 2027 conta em 2027. O painel mostra colheitas e receita por ano da
-colheita (`RelatorioServico.painel`, campo `porAnoDaColheita`), o relatório da safra e o CSV mostram os
+parte colhida em janeiro de 2027 conta em 2027. O painel calcula colheitas e receita por ano da
+colheita (`RelatorioServico.painel`, campo `porAnoDaColheita`; o Início usa só para saber se já há colheita), o relatório da safra e o CSV mostram os
 anos das colheitas (`anosDaColheita`), e o estoque traz o ano de cada colheita (`anoDaColheita`).
 Coberto por `SafraFormatosIT`.
+
+## Exclusão em cascata
+
+Excluir uma **safra** apaga, numa transação só, as culturas, colheitas, gastos (gerais e ligados), outras saídas e os itens de venda das colheitas dela. Excluir uma **cultura** apaga as colheitas, os gastos ligados a ela ou às colheitas, as saídas e os itens de venda. Excluir uma **colheita** apaga os gastos ligados, as saídas e os itens de venda. A venda que fica sem item é apagada; a que ainda tem item de outra colheita continua. Clientes nunca são apagados. Antes de confirmar, o app mostra a contagem (`GET /api/{safras|culturas|colheitas}/{id}/exclusao`). Código: `ExclusaoEmCascata`; teste: `ExclusaoEmCascataIT`.
 

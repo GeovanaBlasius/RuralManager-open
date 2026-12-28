@@ -19,6 +19,7 @@ const SECUNDARIOS: { para: string; rotulo: string; icone: ReactNode; grupo: stri
   { para: '/cadastros', rotulo: 'Catálogos', icone: Icones.lista, grupo: 'Cadastros' },
   { para: '/saidas', rotulo: 'Outras saídas', icone: Icones.saida, grupo: 'Operação' },
   { para: '/estoque', rotulo: 'Estoque', icone: Icones.estoque, grupo: 'Operação' },
+  { para: '/guia', rotulo: 'Guia de uso', icone: Icones.guia, grupo: 'Conta' },
   { para: '/suporte', rotulo: 'Suporte', icone: Icones.suporte, grupo: 'Conta' },
 ];
 

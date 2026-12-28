@@ -26,10 +26,12 @@ public class CulturaServico {
     private final GastoRepository gastos;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final ExclusaoEmCascata cascata;
 
     public CulturaServico(CulturaRepository culturas, SafraServico safras, ProdutoRepository produtos,
                           ColheitaRepository colheitas, GastoRepository gastos, ContextoUsuario contexto,
-                          Datas datas) {
+                          Datas datas, ExclusaoEmCascata cascata) {
+        this.cascata = cascata;
         this.culturas = culturas;
         this.safras = safras;
         this.produtos = produtos;
@@ -98,14 +100,14 @@ public class CulturaServico {
 
     @Transactional
     public void excluir(Long id) {
-        Cultura c = buscar(id);
-        if (colheitas.existsByCulturaId(id)) {
-            throw new RegraDeNegocioException("Esta lavoura tem colheitas. Exclua as colheitas antes.");
-        }
-        if (gastos.existsByCulturaId(id)) {
-            throw new RegraDeNegocioException("Esta lavoura tem gastos vinculados. Exclua ou desvincule os gastos antes.");
-        }
-        culturas.delete(c);
+        buscar(id);
+        cascata.excluirCultura(id);
+    }
+
+    @Transactional(readOnly = true)
+    public ExclusaoEmCascata.Contagem previaExclusao(Long id) {
+        buscar(id);
+        return cascata.contarCultura(id);
     }
 
     private Produto produto(Long id) {

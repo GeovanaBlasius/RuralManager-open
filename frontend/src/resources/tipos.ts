@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Fonte, Opcao } from '../lib/fontes';
 
 export type TipoCampo = 'texto' | 'textarea' | 'numero' | 'dinheiro' | 'data' | 'selecao' | 'documento' | 'telefone';
@@ -23,9 +24,11 @@ export interface Campo {
   travadoAoEditar?: boolean;
   /** Campos que devem ser esvaziados quando este muda (ex.: trocar a safra invalida a lavoura escolhida). */
   limpa?: string[];
-  /** Para tipo 'selecao': permite criar um item novo sem sair do formulario (ex.: "+ Nova cultura"). */
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- recursos de tipos diferentes (Safra, Cultura, Colheita...) precisam caber aqui
-  criarRecurso?: Recurso<any>;
+  /**
+   * Para tipo 'selecao' obrigatorio: o que aparece quando ainda nao existe nenhuma opcao (ex.: lancar gasto sem
+   * ter safra). Explica o passo que vem antes e leva para ele, em vez de cadastrar a safra no meio do gasto.
+   */
+  antes?: { texto: string; botao: string; para: string };
 }
 
 export interface Linha {
@@ -46,6 +49,10 @@ export interface Recurso<T extends { id: number }> {
   linha: (r: T) => Linha;
   paraFormulario: (r: T | undefined) => Valores;
   paraPayload: (v: Valores) => unknown;
+  /** Icone da tela, repetido em cada linha da lista e no cartao de lista vazia. */
+  icone?: ReactNode;
+  /** Excluir leva junto o que depende do registro: antes de confirmar, o app mostra o que vai junto. */
+  exclusaoEmCascata?: boolean;
   /** Filtro de listagem por um select no topo (ex.: so gastos de uma safra). */
   filtro?: { fonte: Fonte; parametro: string; rotulo: string };
   /** A API aceita ?busca= nesta listagem: mostra um campo de busca no topo. */

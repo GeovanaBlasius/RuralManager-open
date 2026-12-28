@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { ApiError } from '../api/client';
 
 export function Carregando({ texto = 'Carregando…' }: { texto?: string }) {
@@ -7,6 +7,22 @@ export function Carregando({ texto = 'Carregando…' }: { texto?: string }) {
 
 export function Vazio({ children }: { children: ReactNode }) {
   return <div className="vazio">{children}</div>;
+}
+
+/**
+ * Lista vazia que pede uma acao: o mesmo cartao branco do primeiro passo no Inicio (icone, uma frase e o
+ * botao verde), para todas as telas terem a mesma cara.
+ */
+export function CartaoVazio({ icone, texto, botao, aoTocar }: {
+  icone?: ReactNode; texto: string; botao?: string; aoTocar?: () => void;
+}) {
+  return (
+    <div className="passo-antes grande cartao-vazio" role="status">
+      {icone && <span className="icone-passo">{icone}</span>}
+      <p>{texto}</p>
+      {botao && aoTocar && <button type="button" className="btn" onClick={aoTocar}>{botao}</button>}
+    </div>
+  );
 }
 
 export function MensagemErro({ erro }: { erro: unknown }) {
@@ -62,22 +78,37 @@ export function CampoSenha({ id, value, onChange, autoComplete }: {
   );
 }
 
+// Quantas folhas estao abertas (uma pode abrir dentro de outra). A pagina so volta a rolar quando a
+// ultima fecha. Antes, cada folha guardava o valor que achou ao abrir; com uma dentro da outra, a de
+// fora podia guardar o "travado" da de dentro e deixar a pagina sem rolar depois de fechar tudo.
+let folhasAbertas = 0;
+export function travarRolagem() {
+  folhasAbertas += 1;
+  document.body.style.overflow = 'hidden';
+}
+export function liberarRolagem() {
+  folhasAbertas = Math.max(0, folhasAbertas - 1);
+  if (folhasAbertas === 0) document.body.style.overflow = '';
+}
+
 /**
  * Folha que sobe do rodape no celular e vira janela no desktop. Fecha com Esc.
  * Com `sujo`, tocar fora so fecha o botao "x" explicito: evita descartar um formulario
  * ja preenchido com um toque sem querer no fundo.
  */
 export function Folha({ titulo, aoFechar, children, sujo }: { titulo: string; aoFechar: () => void; children: ReactNode; sujo?: boolean }) {
+  const fechar = useRef(aoFechar);
+  fechar.current = aoFechar;
+
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && aoFechar();
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && fechar.current();
     window.addEventListener('keydown', tecla);
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    travarRolagem();
     return () => {
       window.removeEventListener('keydown', tecla);
-      document.body.style.overflow = antes;
+      liberarRolagem();
     };
-  }, [aoFechar]);
+  }, []);
 
   return (
     <div className="folha-fundo" onMouseDown={(e) => e.target === e.currentTarget && !sujo && aoFechar()}>
@@ -118,6 +149,8 @@ export function AvisoPrivacidade() {
 
   return (
     <>
+      {/* O aviso fica fixo no rodape: este espaco deixa o fim da pagina rolar para cima dele. */}
+      <div className="espaco-aviso-privacidade" aria-hidden="true" />
       <div className="aviso-privacidade" role="region" aria-label="Aviso de privacidade">
         <p>
           Guardamos sua sessão de login no armazenamento do navegador e tratamos os dados que você
@@ -153,9 +186,11 @@ export function AvisoPrivacidade() {
   );
 }
 
-export function Metrica({ rotulo, valor, tom }: { rotulo: string; valor: string; tom?: 'positivo' | 'negativo' }) {
+export function Metrica({ rotulo, valor, tom, destaque }: {
+  rotulo: string; valor: string; tom?: 'positivo' | 'negativo'; destaque?: boolean;
+}) {
   return (
-    <div className="metrica">
+    <div className={destaque ? 'metrica destaque' : 'metrica'}>
       <div className="rotulo">{rotulo}</div>
       <div className={`valor${tom ? ` ${tom}` : ''}`}>{valor}</div>
     </div>
@@ -167,6 +202,7 @@ export function tomDoValor(n: number): 'positivo' | 'negativo' | undefined {
 }
 
 export const Icones = {
+  guia: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5z" /><path d="M4 19a2 2 0 0 1 2-2h13" /><path d="M9 7h6M9 11h4" /></svg>,
   voltar: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>,
   saida: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5V8z" /><path d="M12 9v7M9 13l3 3 3-3" /></svg>,
   engrenagem: <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" /></svg>,

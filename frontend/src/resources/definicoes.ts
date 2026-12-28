@@ -1,5 +1,6 @@
 import type { Chamado, Cliente, Colheita, Cultura, Gasto, Item, Safra, Saida, Unidade } from '../api/types';
 import { dataBr, formatarCpfCnpj, hojeIso, lerDecimal, moeda, numero } from '../lib/formato';
+import { Icones } from '../ui/componentes';
 import type { Recurso, Valores } from './tipos';
 
 /** Numero do servidor -> texto do campo, com virgula decimal. */
@@ -9,12 +10,12 @@ const id = (v: string): number | null => (v ? Number(v) : null);
 const vazioParaNulo = (v: string): string | null => (v.trim() ? v.trim() : null);
 
 export const safras: Recurso<Safra> = {
-  chave: 'safras', titulo: 'Safras', singular: 'safra', caminho: '/api/safras', paginado: false, feminino: true,
-  textoVazio: 'Nenhuma safra ainda. Cadastre a primeira: pode ser de um ano só (2026) ou atravessar o ano (2026/2027).',
+  chave: 'safras', icone: Icones.safra, exclusaoEmCascata: true, titulo: 'Safras', singular: 'safra', caminho: '/api/safras', paginado: false, feminino: true,
+  textoVazio: 'Nenhuma safra ainda.',
   campos: [
-    { nome: 'anoInicio', rotulo: 'Ano de início', tipo: 'numero', obrigatorio: true, dica: 'Ano em que o plantio começa. Ex.: 2026', maxLength: 4 },
-    { nome: 'anoFim', rotulo: 'Ano de fim', tipo: 'numero', obrigatorio: true, dica: 'Safra de um ano só: repita o ano de início (2026). Safra que atravessa o ano, como a cebola: o ano seguinte (2027).', maxLength: 4 },
-    { nome: 'nome', rotulo: 'Nome da safra (opcional)', tipo: 'texto', maxLength: 40, dica: 'Como vocês chamam. Ex.: Cebola 26/27. Em branco, aparece pelos anos.' },
+    { nome: 'anoInicio', rotulo: 'Ano de início', tipo: 'numero', obrigatorio: true, maxLength: 4 },
+    { nome: 'anoFim', rotulo: 'Ano de fim', tipo: 'numero', obrigatorio: true, dica: 'Igual ao início, se a safra for de um ano só.', maxLength: 4 },
+    { nome: 'nome', rotulo: 'Nome', tipo: 'texto', maxLength: 40, dica: 'Ex.: Cebola 26/27' },
     { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', maxLength: 255 },
   ],
   linha: (s) => ({
@@ -35,17 +36,17 @@ export const safras: Recurso<Safra> = {
 };
 
 export const culturas: Recurso<Cultura> = {
-  chave: 'culturas', titulo: 'Culturas', singular: 'cultura', caminho: '/api/culturas', paginado: false, feminino: true,
-  textoVazio: 'Nenhuma cultura. Cadastre o que você plantou em cada safra.',
+  chave: 'culturas', icone: Icones.cultura, exclusaoEmCascata: true, titulo: 'Culturas', singular: 'cultura', caminho: '/api/culturas', paginado: false, feminino: true,
+  textoVazio: 'Nenhuma cultura ainda.',
   filtro: { fonte: 'safras', parametro: 'safraId', rotulo: 'Safra' },
   campos: [
     { nome: 'safraId', rotulo: 'Safra', tipo: 'selecao', fonte: 'safras', obrigatorio: true, travadoAoEditar: true,
-      criarRecurso: safras },
-    { nome: 'produtoId', rotulo: 'Produto', tipo: 'selecao', fonte: 'produtos', obrigatorio: true,
-      dica: 'O que você plantou, por exemplo Soja ou Milho. Não achou? Cadastre em Mais > Catálogos.' },
+      antes: { texto: 'Cadastre a safra antes.', botao: 'Cadastrar safra', para: '/safras?novo=1' } },
+    // Primeiro escolhe a cultura na lista (Cebola, Milho...) e depois escreve a variedade.
+    { nome: 'produtoId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'produtos', obrigatorio: true },
     { nome: 'variedade', rotulo: 'Variedade', tipo: 'texto', obrigatorio: true, maxLength: 60,
-      dica: 'O cultivar específico, por exemplo Intacta RR2 (soja) ou Pioneer 30F53 (milho).' },
-    { nome: 'areaHa', rotulo: 'Área plantada (hectares)', tipo: 'numero', obrigatorio: true },
+      dica: 'Ex.: Crioula, Bola Precoce' },
+    { nome: 'areaHa', rotulo: 'Área (hectares)', tipo: 'numero', obrigatorio: true },
     { nome: 'dataPlantio', rotulo: 'Data do plantio', tipo: 'data', obrigatorio: true },
   ],
   linha: (c) => ({
@@ -62,13 +63,13 @@ export const culturas: Recurso<Cultura> = {
 };
 
 export const colheitas: Recurso<Colheita> = {
-  chave: 'colheitas', titulo: 'Colheitas', singular: 'colheita', caminho: '/api/colheitas', paginado: true, feminino: true,
+  chave: 'colheitas', icone: Icones.colheita, exclusaoEmCascata: true, titulo: 'Colheitas', singular: 'colheita', caminho: '/api/colheitas', paginado: true, feminino: true,
   busca: { rotulo: 'Buscar', dica: 'Produto ou variedade' },
-  textoVazio: 'Nenhuma colheita registrada ainda.',
+  textoVazio: 'Nenhuma colheita ainda.',
   filtro: { fonte: 'culturas', parametro: 'culturaId', rotulo: 'Cultura' },
   campos: [
     { nome: 'culturaId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'culturas', obrigatorio: true, travadoAoEditar: true,
-      criarRecurso: culturas },
+      antes: { texto: 'Cadastre a cultura antes.', botao: 'Cadastrar cultura', para: '/lavouras?novo=1' } },
     { nome: 'unidadeMedidaId', rotulo: 'Unidade de medida', tipo: 'selecao', fonte: 'unidades', obrigatorio: true },
     { nome: 'quantidade', rotulo: 'Quantidade colhida', tipo: 'numero', obrigatorio: true },
     { nome: 'dataColheita', rotulo: 'Data da colheita', tipo: 'data', obrigatorio: true },
@@ -76,7 +77,12 @@ export const colheitas: Recurso<Colheita> = {
   linha: (c) => ({
     titulo: `${c.produtoNome} · ${c.variedade}`, subtitulo: `Safra ${c.safraRotulo} · ${dataBr(c.dataColheita)}`,
     destaque: `${numero(c.quantidade)} ${c.unidadeSigla}`,
-    detalhes: [`Vendido ${numero(c.vendido)}`, `Outras saídas ${numero(c.destinado)}`, `Em estoque ${numero(c.estoque)}`],
+    // So o que ja saiu aparece; o que importa no dia a dia e quanto ainda tem.
+    detalhes: [
+      `Em estoque ${numero(c.estoque)} ${c.unidadeSigla}`,
+      ...(c.vendido > 0 ? [`Vendido ${numero(c.vendido)}`] : []),
+      ...(c.destinado > 0 ? [`Outras saídas ${numero(c.destinado)}`] : []),
+    ],
   }),
   paraFormulario: (c): Valores => ({
     culturaId: c ? String(c.culturaId) : '', unidadeMedidaId: c ? String(c.unidadeMedidaId) : '',
@@ -88,25 +94,29 @@ export const colheitas: Recurso<Colheita> = {
 };
 
 export const gastos: Recurso<Gasto> = {
-  chave: 'gastos', titulo: 'Gastos', singular: 'gasto', caminho: '/api/gastos', paginado: true,
-  textoVazio: 'Nenhum gasto lançado. Registre sementes, adubo, diesel, mão de obra…',
+  chave: 'gastos', icone: Icones.gasto, titulo: 'Gastos', singular: 'gasto', caminho: '/api/gastos', paginado: true,
+  textoVazio: 'Nenhum gasto ainda.',
   filtro: { fonte: 'safras', parametro: 'safraId', rotulo: 'Safra' },
   campos: [
+    // Primeiro o que todo gasto tem; a cultura e a colheita vem por ultimo e so quando o gasto for delas.
     { nome: 'safraId', rotulo: 'Safra', tipo: 'selecao', fonte: 'safras', obrigatorio: true, travadoAoEditar: true,
-      limpa: ['culturaId', 'colheitaId'], criarRecurso: safras },
-    { nome: 'culturaId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'culturas', limpa: ['colheitaId'],
-      dica: 'Deixe vazio para custo geral da safra (diesel, salário, arrendamento).',
-      filtrar: (o, v) => !!v.safraId && o.dados?.safraId === v.safraId, criarRecurso: culturas },
-    { nome: 'colheitaId', rotulo: 'Colheita', tipo: 'selecao', fonte: 'colheitas',
-      dica: 'Opcional. Escolha a cultura primeiro.',
-      parametrosBusca: (v) => (v.culturaId ? { culturaId: v.culturaId } : null) },
+      limpa: ['culturaId', 'colheitaId'],
+      antes: { texto: 'Cadastre a safra antes.', botao: 'Cadastrar safra', para: '/safras?novo=1' } },
     { nome: 'categoriaGastoId', rotulo: 'Categoria', tipo: 'selecao', fonte: 'categorias', obrigatorio: true },
-    { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, maxLength: 160 },
+    { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', maxLength: 160, dica: 'Em branco: usa o nome da categoria.' },
     { nome: 'valor', rotulo: 'Valor (R$)', tipo: 'dinheiro', obrigatorio: true },
     { nome: 'dataGasto', rotulo: 'Data', tipo: 'data', obrigatorio: true },
+    { nome: 'culturaId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'culturas', limpa: ['colheitaId'],
+      dica: 'Em branco: gasto geral da safra.',
+      filtrar: (o, v) => !!v.safraId && o.dados?.safraId === v.safraId },
+    { nome: 'colheitaId', rotulo: 'Colheita', tipo: 'selecao', fonte: 'colheitas',
+      parametrosBusca: (v) => (v.culturaId ? { culturaId: v.culturaId } : null) },
   ],
   linha: (g) => ({
-    titulo: g.descricao, subtitulo: `${g.categoriaNome} · ${g.culturaNome ?? 'Custo geral'}`,
+    // Sem descricao, o gasto leva o nome da categoria: nao repete a mesma palavra duas vezes.
+    titulo: g.descricao,
+    subtitulo: [g.descricao === g.categoriaNome ? null : g.categoriaNome, g.culturaNome ?? 'Gasto geral da safra']
+      .filter(Boolean).join(' · '),
     destaque: moeda(g.valor), detalhes: [dataBr(g.dataGasto), `Safra ${g.safraRotulo}`],
   }),
   paraFormulario: (g): Valores => ({
@@ -121,11 +131,10 @@ export const gastos: Recurso<Gasto> = {
 };
 
 export const saidas: Recurso<Saida> = {
-  chave: 'saidas', titulo: 'Outras saídas', singular: 'saída', caminho: '/api/saidas', paginado: true, feminino: true,
-  textoVazio: 'Nenhuma saída. Registre aqui o que não foi vendido: consumo, semente guardada, ração, perda, doação.',
+  chave: 'saidas', icone: Icones.saida, titulo: 'Outras saídas', singular: 'saída', caminho: '/api/saidas', paginado: true, feminino: true,
+  textoVazio: 'Nenhuma saída ainda. Consumo, semente guardada, perda ou doação entram aqui.',
   campos: [
-    { nome: 'colheitaId', rotulo: 'Colheita', tipo: 'selecao', fonte: 'colheitas', obrigatorio: true, travadoAoEditar: true,
-      criarRecurso: colheitas },
+    { nome: 'colheitaId', rotulo: 'Colheita', tipo: 'selecao', fonte: 'colheitas', obrigatorio: true, travadoAoEditar: true },
     { nome: 'destinoId', rotulo: 'Destino', tipo: 'selecao', fonte: 'destinos', obrigatorio: true },
     { nome: 'quantidade', rotulo: 'Quantidade', tipo: 'numero', obrigatorio: true, dica: 'Na mesma unidade da colheita.' },
     { nome: 'dataSaida', rotulo: 'Data', tipo: 'data', obrigatorio: true },
@@ -146,9 +155,9 @@ export const saidas: Recurso<Saida> = {
 };
 
 export const clientes: Recurso<Cliente> = {
-  chave: 'clientes', titulo: 'Clientes', singular: 'cliente', caminho: '/api/clientes', paginado: true,
+  chave: 'clientes', icone: Icones.pessoas, titulo: 'Clientes', singular: 'cliente', caminho: '/api/clientes', paginado: true,
   busca: { rotulo: 'Buscar cliente', dica: 'Nome do cliente' },
-  textoVazio: 'Nenhum cliente. Cadastre quem compra a sua produção (pessoa ou empresa).',
+  textoVazio: 'Nenhum cliente ainda.',
   campos: [
     { nome: 'nome', rotulo: 'Nome ou razão social', tipo: 'texto', obrigatorio: true, maxLength: 120 },
     { nome: 'cpfCnpj', rotulo: 'CPF ou CNPJ', tipo: 'documento', obrigatorio: true, maxLength: 18, dica: 'Só os números ou com pontuação.' },

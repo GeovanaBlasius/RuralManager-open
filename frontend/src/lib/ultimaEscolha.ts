@@ -3,7 +3,8 @@
  * Quem lanca gasto no campo quase sempre esta na mesma safra: isso poupa um toque e um erro por lancamento.
  * Guarda so o id, por usuario, neste aparelho.
  */
-const CAMPOS_LEMBRADOS = ['safraId'] as const;
+// A unidade tambem: quem colhe cebola em caixa registra caixa todo dia.
+const CAMPOS_LEMBRADOS = ['safraId', 'unidadeMedidaId'] as const;
 type Armazenamento = Pick<Storage, 'getItem' | 'setItem'>;
 
 const chave = (usuarioId: number, campo: string) => `rm:ultima:${usuarioId}:${campo}`;
