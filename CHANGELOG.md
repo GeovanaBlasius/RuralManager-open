@@ -6,6 +6,10 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Início e notebook
+- Início com os botões grandes de gasto, colheita e venda sempre. Depois da primeira safra o cartão branco some, e os números e as safras sobem para o lugar dele. Um botão cinza mostra o aviso só quando tocado.
+- Notebook: o menu lateral cabe inteiro numa tela de 768 px (Suporte, Equipe e Sair aparecem sem rolar), "Nesta safra" em quatro blocos lado a lado e os botões do cartão branco e de excluir com tamanho de botão.
+
 ### Dados no aparelho e sem internet
 - Lançamentos feitos sem internet agora ficam **cifrados** no aparelho (antes, em texto aberto) e somem sozinhos após 7 dias sem envio. O app avisa quando faltam poucos dias.
 - Reenvio sem duplicar: cada lançamento offline leva uma chave única (`Idempotency-Key`, migração V17).
