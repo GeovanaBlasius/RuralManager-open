@@ -64,8 +64,9 @@ public class GastoServico {
         Safra safra = safras.buscar(req.safraId());
         Vinculos v = vinculos(safra, req);
         validarData(safra, req);
-        Gasto g = new Gasto(safra, v.cultura(), v.colheita(), categoria(req.categoriaGastoId()),
-                req.descricao(), req.valor(), req.dataGasto());
+        CategoriaGasto cat = categoria(req.categoriaGastoId());
+        Gasto g = new Gasto(safra, v.cultura(), v.colheita(), cat,
+                descricaoOuCategoria(req.descricao(), cat), req.valor(), req.dataGasto());
         return GastoResponse.de(gastos.save(g));
     }
 
@@ -79,8 +80,9 @@ public class GastoServico {
         validarData(g.getSafra(), req);
         g.setCultura(v.cultura());
         g.setColheita(v.colheita());
-        g.setCategoria(categoria(req.categoriaGastoId()));
-        g.setDescricao(req.descricao());
+        CategoriaGasto cat = categoria(req.categoriaGastoId());
+        g.setCategoria(cat);
+        g.setDescricao(descricaoOuCategoria(req.descricao(), cat));
         g.setValor(req.valor());
         g.setDataGasto(req.dataGasto());
         return GastoResponse.de(g);
@@ -123,6 +125,11 @@ public class GastoServico {
             }
         }
         return new Vinculos(cultura, colheita);
+    }
+
+    /** A descricao e opcional: em branco, o gasto fica com o nome da categoria (ex.: "Combustível"). */
+    static String descricaoOuCategoria(String descricao, CategoriaGasto categoria) {
+        return descricao == null || descricao.isBlank() ? categoria.getNome() : descricao.trim();
     }
 
     private CategoriaGasto categoria(Long id) {

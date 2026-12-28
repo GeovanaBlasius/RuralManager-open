@@ -54,7 +54,8 @@
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--texto-suave); }
-html, body, #root { height: 100%; }
+html, body { height: 100%; }
+#root { min-height: 100%; }
 body {
   margin: 0;
   background:
@@ -89,7 +90,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topo .marca { font-weight: 700; letter-spacing: 0.2px; }
 .topo button { background: transparent; border: 0; color: var(--verde-texto); padding: 8px; border-radius: 10px; transition: background 0.15s; }
 .topo button:hover { background: rgba(0, 0, 0, 0.12); }
-.conteudo { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 16px 16px 96px; }
+.conteudo { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); }
 
 .nav-inferior {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
@@ -330,6 +331,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
   backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
 }
+.espaco-aviso-privacidade { height: 180px; }
 .aviso-privacidade p { font-size: 0.86rem; color: var(--texto-suave); max-width: 640px; margin: 0 auto 10px; }
 .aviso-privacidade-acoes { display: flex; gap: 10px; justify-content: center; }
 @media (min-width: 640px) {
@@ -529,3 +531,17 @@ img, svg, video { max-width: 100%; }
 }
 .passo-antes p { margin: 0; }
 .passo-antes .btn { flex: none; }
+
+/* Guia de uso (Mais > Guia de uso). */
+.guia-indice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.guia-indice a {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; text-align: center;
+  border: 1px solid var(--borda); border-radius: 14px; background: var(--superficie); color: inherit;
+  text-decoration: none; font-weight: 600; font-size: 0.85rem;
+}
+.guia-indice svg, .guia-secao h2 svg { width: 22px; height: 22px; color: var(--verde); }
+.guia-secao { margin-bottom: 12px; scroll-margin-top: 70px; }
+.guia-secao h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.guia-secao dl { margin: 0 0 10px; display: grid; gap: 8px; }
+.guia-secao dt { font-weight: 700; font-size: 0.9rem; }
+.guia-secao dd { margin: 2px 0 0; color: var(--texto-suave); font-size: 0.92rem; }

@@ -57,7 +57,8 @@ export function oQueFalta(d: PainelDados): { colheita: Falta | null; venda: Falt
 
 function Lancar({ dados }: { dados: PainelDados }) {
   const falta = oQueFalta(dados);
-  const [aviso, setAviso] = useState<Falta | null>(null);
+  // Sem safra ou sem cultura, o passo que falta ja aparece aberto: e a primeira coisa que a pessoa precisa fazer.
+  const [aviso, setAviso] = useState<Falta | null>(falta.colheita);
   const botoes = [
     { chave: 'gasto', para: '/gastos?novo=1', nome: 'Gasto', icone: Icones.gasto, falta: null },
     { chave: 'colheita', para: '/colheitas?novo=1', nome: 'Colheita', icone: Icones.colheita, falta: falta.colheita },

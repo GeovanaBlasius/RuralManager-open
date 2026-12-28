@@ -97,7 +97,7 @@ export const gastos: Recurso<Gasto> = {
       limpa: ['culturaId', 'colheitaId'],
       antes: { texto: 'Cadastre a safra antes.', botao: 'Cadastrar safra', para: '/safras?novo=1' } },
     { nome: 'categoriaGastoId', rotulo: 'Categoria', tipo: 'selecao', fonte: 'categorias', obrigatorio: true },
-    { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', obrigatorio: true, maxLength: 160 },
+    { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', maxLength: 160, dica: 'Em branco: usa o nome da categoria.' },
     { nome: 'valor', rotulo: 'Valor (R$)', tipo: 'dinheiro', obrigatorio: true },
     { nome: 'dataGasto', rotulo: 'Data', tipo: 'data', obrigatorio: true },
     { nome: 'culturaId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'culturas', limpa: ['colheitaId'],

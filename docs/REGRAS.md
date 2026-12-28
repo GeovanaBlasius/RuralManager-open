@@ -44,7 +44,7 @@ só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 | RN19 | Cultura: não repete produto + variedade na mesma safra | `uk_cultura_natural` (V4) | `CulturaServico.criar/atualizar` (mensagem amigável antes do banco reclamar) | ❌ |
 | RN20 | UnidadeMedida: fator de conversão para quilos é opcional | coluna `fator_kg` nula permitida (V3) | — | ❌ |
 | RN21 | Categoria: nome único; em uso não pode ser removida | `UNIQUE(nome)`; sem cascade + `flush()` → 409 | `CatalogoNomeadoServico` | ❌ |
-| RN22 | Gasto: valor > 0; data não futura | `ck_gasto_valor` (V5) | `GastoServico.validarData` | ❌ |
+| RN22 | Gasto: valor > 0; data não futura; descrição opcional (em branco, fica o nome da categoria) | `ck_gasto_valor` (V5) | `GastoServico.validarData`, `GastoServico.descricaoOuCategoria` | ❌ |
 | RN23 | Colheita: quantidade > 0; data não futura e não anterior ao plantio | `ck_colheita_qtd` (V4) | `ColheitaServico.validarData` | ✅ `RegrasDeDataIT` (colheita antes do plantio) |
 | RN24 | Destino: nome único; em uso não pode ser removido | `UNIQUE(nome)`; sem cascade + `flush()` → 409 | `CatalogoNomeadoServico` | ❌ |
 | RN25 | Saída: quantidade > 0; data não futura e não anterior à colheita | `ck_saida_qtd` (V5) | `SaidaServico` | ✅ `RegrasDeDataIT` (saída antes da colheita) |

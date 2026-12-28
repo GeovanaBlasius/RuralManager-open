@@ -12,6 +12,10 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
   avisa e leva para o cadastro dela. Os campos de cultura e colheita vêm por último e são opcionais.
 - Colheita sem cultura cadastrada avisa o que falta. Com uma safra só, ela já vem escolhida.
 - Cultura: primeiro escolhe a cultura na lista (Cebola, Milho…), depois escreve a variedade.
+- Gasto com o mínimo: categoria e valor bastam; a descrição é opcional (em branco, fica o nome da categoria).
+- A última unidade usada na colheita já vem preenchida.
+- **Guia de uso** em Mais, com o que pôr em cada campo.
+- Corrigido: a página podia ficar sem rolar (por exemplo, no Mais) depois de abrir um cadastro dentro de outro, como o cliente dentro da venda.
 - Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
 
 ## 2026-12-28 (tarde)

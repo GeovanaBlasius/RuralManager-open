@@ -60,8 +60,9 @@ O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13
 
 # Funcionalidades
 
-- 🌱 **Safras e culturas**: o que foi plantado, variedade, área e data do plantio;
-- 💸 **Gastos** por safra, cultura ou colheita (sementes, adubo, diesel, mão de obra…);
+- 🧭 **Início guiado**: o gasto está sempre à mão; colheita e venda ficam em cinza até existir a cultura e a colheita, e ao tocar dizem o que cadastrar antes;
+- 🌱 **Safras e culturas**: safra de um ano (2026) ou de dois (2026/2027), com nome livre; a cultura é escolhida na lista e a variedade escrita;
+- 💸 **Gastos** com o mínimo de toques: categoria e valor bastam (safra e data já vêm preenchidas); cultura e colheita são opcionais;
 - 🌾 **Colheitas** em qualquer unidade (saca, kg, tonelada, caixa) e **outras saídas** (consumo, semente guardada, perda, doação);
 - 🛒 **Vendas** com vários itens, mostrando a unidade, o estoque disponível e o subtotal de cada item;
 - 📦 **Estoque por colheita**: colhido − vendido − outras saídas, nunca negativo (trava no banco contra venda duplicada);
@@ -70,7 +71,9 @@ O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13
 - 👨‍👩‍👧 **Equipe**: o titular adiciona operadores (pai, cônjuge, filho, contador) que lançam dados na mesma conta;
 - 📶 **Sem internet**: gasto, colheita e saída lançados offline ficam no aparelho e são enviados sozinhos quando a conexão volta;
 - ☀️ **Tema claro** para ler no sol, tema escuro (padrão) ou automático pelo aparelho;
-- 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo" e a última safra usada já vem preenchida;
+- 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo"; a última safra e a última unidade usadas já vêm preenchidas, e com uma opção só ela já vem escolhida;
+- 📖 **Guia de uso** em **Mais > Guia de uso**, com o que pôr em cada campo, que abre sem internet;
+- 📅 **Ano oficial pela colheita**: o painel mostra colheitas e receita pelo ano em que cada colheita foi feita;
 - 📲 **Instalável** no Android, iPhone, Windows, Mac e Linux, com atalhos no ícone (lançar gasto, colheita, venda);
 - 🔐 Login com confirmação de e-mail (enviado pela API do Gmail ou pelo Resend) e recuperação de senha;
 - 🆘 **Suporte**: o usuário abre chamados; a conta de suporte e o administrador atendem num painel. Chamados comuns viram issue no GitHub **sem dados pessoais**; os de segurança ficam só no painel;
@@ -222,10 +225,10 @@ RuralManager
 # Fluxo de Uso
 
 ```text
-Cadastrar a safra (ex.: 2025/2026)
+Cadastrar a safra (ex.: 2026 ou 2026/2027)
       │
       ▼
-Cadastrar as culturas (o que foi plantado, área, data)
+Cadastrar as culturas (cultura da lista + variedade, área, data)
       │
       ├── Lançar gastos ao longo da safra (no celular, na hora)
       │
