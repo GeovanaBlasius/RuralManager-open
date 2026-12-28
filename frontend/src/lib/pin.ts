@@ -27,7 +27,7 @@ export function pinValido(pin: string): boolean {
   return /^\d{4,6}$/.test(pin);
 }
 
-async function resumir(pin: string, sal: Uint8Array): Promise<string> {
+async function resumir(pin: string, sal: Uint8Array<ArrayBuffer>): Promise<string> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
   return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: VOLTAS }, base, 256));
 }

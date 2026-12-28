@@ -6,7 +6,7 @@ const Contexto = createContext<Avisar>(() => {});
 /** Aviso curto que some sozinho, para confirmar que algo foi salvo sem tirar a pessoa da tela. */
 export function ProvedorAvisos({ children }: { children: ReactNode }) {
   const [texto, setTexto] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const avisar = useCallback<Avisar>((t) => {
     setTexto(t);
     clearTimeout(timer.current);

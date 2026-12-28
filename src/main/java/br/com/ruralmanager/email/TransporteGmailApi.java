@@ -1,7 +1,7 @@
 package br.com.ruralmanager.email;
 
 import br.com.ruralmanager.comum.Mascara;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
@@ -105,10 +105,10 @@ final class TransporteGmailApi implements Transporte {
                 .body(form)
                 .retrieve()
                 .body(JsonNode.class);
-        if (resp == null || resp.path("access_token").asText("").isEmpty()) {
+        if (resp == null || resp.path("access_token").asString("").isEmpty()) {
             throw new IllegalStateException("o Google não devolveu access_token");
         }
-        accessToken = resp.path("access_token").asText();
+        accessToken = resp.path("access_token").asString();
         long segundos = resp.path("expires_in").asLong(3600);
         venceEm = agora.plusSeconds(Math.max(60, segundos - 120));
         return accessToken;

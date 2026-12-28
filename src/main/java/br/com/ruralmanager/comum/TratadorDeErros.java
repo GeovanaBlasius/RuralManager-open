@@ -32,7 +32,7 @@ public class TratadorDeErros {
 
     @ExceptionHandler(RegraDeNegocioException.class)
     ProblemDetail regra(RegraDeNegocioException e) {
-        return problema(HttpStatus.UNPROCESSABLE_ENTITY, "Regra de negócio", e.getMessage());
+        return problema(HttpStatus.UNPROCESSABLE_CONTENT, "Regra de negócio", e.getMessage());
     }
 
     @ExceptionHandler(AcessoProibidoException.class)

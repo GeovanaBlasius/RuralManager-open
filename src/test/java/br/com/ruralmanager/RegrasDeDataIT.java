@@ -49,7 +49,7 @@ class RegrasDeDataIT extends IntegrationTestBase {
         if (esperaSucesso) {
             assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         } else {
-            assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+            assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         }
         return resp.getBody();
     }
@@ -68,7 +68,7 @@ class RegrasDeDataIT extends IntegrationTestBase {
         var safraFutura = post("/api/safras", produtor.token(), new SafraRequest(anoAtual, anoAtual + 1, null), SafraResponse.class).getBody();
         var req = new CulturaRequest(safraFutura.id(), produtoId, "Futura", new BigDecimal("5"), LocalDate.now().plusDays(10));
         assertThat(post("/api/culturas", produtor.token(), req, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -78,7 +78,7 @@ class RegrasDeDataIT extends IntegrationTestBase {
         var c = cultura(plantio, true);
         var colheitaAntes = new ColheitaRequest(c.id(), unidadeId, new BigDecimal("1"), plantio.minusDays(1));
         assertThat(post("/api/colheitas", produtor.token(), colheitaAntes, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 
         var colheitaOk = new ColheitaRequest(c.id(), unidadeId, new BigDecimal("1"), plantio.plusDays(90));
         assertThat(post("/api/colheitas", produtor.token(), colheitaOk, Object.class).getStatusCode())
@@ -97,13 +97,13 @@ class RegrasDeDataIT extends IntegrationTestBase {
         Long destinoId = criarCatalogoSimples("/api/destinos", produtor.token(), "Consumo-" + System.nanoTime());
         var saidaAntes = new SaidaRequest(colheita.id(), destinoId, new BigDecimal("1"), dataColheita.minusDays(1), null);
         assertThat(post("/api/saidas", produtor.token(), saidaAntes, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 
         Long clienteId = post("/api/clientes", produtor.token(),
                 new ClienteRequest("Cliente Datas", "11144477735", null, null), ClienteResponse.class).getBody().id();
         var vendaAntes = new FaturaRequest(clienteId, dataColheita.minusDays(1),
                 List.of(new ItemFaturaRequest(colheita.id(), new BigDecimal("1"), new BigDecimal("10"))));
         assertThat(post("/api/vendas", produtor.token(), vendaAntes, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 }

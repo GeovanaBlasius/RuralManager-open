@@ -66,11 +66,11 @@ class AutenticacaoIT extends IntegrationTestBase {
         assertThat(ultimoStatus).isEqualTo(HttpStatus.UNAUTHORIZED); // ainda dentro do limite
 
         var decimaPrimeira = post("/api/auth/login", null, new LoginRequest(email, "senhaErrada"), Object.class);
-        assertThat(decimaPrimeira.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY); // bloqueado
+        assertThat(decimaPrimeira.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT); // bloqueado
 
         // Mesmo com a senha CERTA, continua bloqueado enquanto a janela nao passar.
         var comSenhaCerta = post("/api/auth/login", null, new LoginRequest(email, "senhaSegura123"), Object.class);
-        assertThat(comSenhaCerta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(comSenhaCerta.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -101,7 +101,7 @@ class AutenticacaoIT extends IntegrationTestBase {
 
         var codigoErrado = post("/api/auth/redefinir-senha", null,
                 new RedefinirSenhaRequest(email, "000000", "novaSenhaSegura1"), Object.class);
-        assertThat(codigoErrado.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(codigoErrado.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 
         var codigoCerto = post("/api/auth/redefinir-senha", null,
                 new RedefinirSenhaRequest(email, "123456", "novaSenhaSegura1"), Void.class);
@@ -135,7 +135,7 @@ class AutenticacaoIT extends IntegrationTestBase {
         String certo = codigoEnviadoPara(email);
         String errado = certo.equals("000000") ? "111111" : "000000";
         assertThat(post("/api/auth/verificar-email", null, new VerificarEmailRequest(email, errado), Object.class)
-                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
 
         var ok = post("/api/auth/verificar-email", null, new VerificarEmailRequest(email, certo), AuthResponse.class);
         assertThat(ok.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -145,7 +145,7 @@ class AutenticacaoIT extends IntegrationTestBase {
                 .getStatusCode()).isEqualTo(HttpStatus.OK);
         // O codigo e de uso unico.
         assertThat(post("/api/auth/verificar-email", null, new VerificarEmailRequest(email, certo), Object.class)
-                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -156,7 +156,7 @@ class AutenticacaoIT extends IntegrationTestBase {
         u.exigirVerificacao(encoder.encode("123456"), LocalDateTime.now().minusMinutes(1));
         usuarios.save(u);
         assertThat(post("/api/auth/verificar-email", null, new VerificarEmailRequest(email, "123456"), Object.class)
-                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -170,7 +170,7 @@ class AutenticacaoIT extends IntegrationTestBase {
         assertThat(post("/api/auth/reenviar-codigo", null, new ReenviarCodigoRequest(email), Void.class).getStatusCode())
                 .isEqualTo(HttpStatus.NO_CONTENT);
         assertThat(post("/api/auth/verificar-email", null, new VerificarEmailRequest(email, "111111"), Object.class)
-                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(post("/api/auth/verificar-email", null,
                 new VerificarEmailRequest(email, codigoEnviadoPara(email)), AuthResponse.class).getStatusCode())
                 .isEqualTo(HttpStatus.OK);
@@ -190,7 +190,7 @@ class AutenticacaoIT extends IntegrationTestBase {
                 .isEqualTo(HttpStatus.OK);
 
         // Ja confirmado, ninguem mais consegue tomar o lugar.
-        assertThat(cadastrarSemConfirmar(email, novoCpf()).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(cadastrarSemConfirmar(email, novoCpf()).getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -213,6 +213,6 @@ class AutenticacaoIT extends IntegrationTestBase {
 
         var resp = post("/api/auth/redefinir-senha", null,
                 new RedefinirSenhaRequest(email, "654321", "outraSenhaNova1"), Object.class);
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 }
