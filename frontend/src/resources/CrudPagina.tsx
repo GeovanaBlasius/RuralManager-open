@@ -5,6 +5,7 @@ import { api, ApiError } from '../api/client';
 import type { Pagina } from '../api/types';
 import { CampoForm, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
 import { useAuth } from '../auth';
+import { oQueVaiJunto, type PreviaExclusao } from '../lib/exclusao';
 import { ehBuscavel, useOpcoes, type FonteBuscavel } from '../lib/fontes';
 import { enfileirar, RECURSOS_NA_FILA } from '../lib/filaOffline';
 import { SelecaoBusca } from '../ui/SelecaoBusca';
@@ -24,7 +25,8 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
   const criar = podeCriar ?? podeEditar;
   const [params, setParams] = useSearchParams();
   const [pagina, setPagina] = useState(0);
-  const [filtro, setFiltro] = useState('');
+  // O filtro pode vir no endereco (ex.: /gastos?safraId=7, vindo da tela da safra).
+  const [filtro, setFiltro] = useState(() => (recurso.filtro ? params.get(recurso.filtro.parametro) ?? '' : ''));
   const [texto, setTexto] = useState('');
   const [busca, setBusca] = useState('');
   useEffect(() => {
@@ -278,10 +280,17 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
             Excluir
           </button>
         )}
+        {editando && confirmando && recurso.exclusaoEmCascata && (
+          <AvisoExclusao caminho={`${recurso.caminho}/${registro?.id}/exclusao`} singular={recurso.singular}
+            feminino={recurso.feminino} />
+        )}
         {editando && confirmando && (
           <button className="btn perigo cheio" type="button" disabled={excluir.isPending} onClick={() => excluir.mutate()}>
-            {excluir.isPending ? 'Excluindo…' : 'Toque de novo para confirmar a exclusão'}
+            {excluir.isPending ? 'Excluindo…' : recurso.exclusaoEmCascata ? 'Excluir tudo' : 'Toque de novo para confirmar a exclusão'}
           </button>
+        )}
+        {editando && confirmando && (
+          <button className="btn secundario cheio" type="button" onClick={() => setConfirmando(false)}>Cancelar</button>
         )}
       </div>
     </>
@@ -376,3 +385,25 @@ function Selecao({ id, campo, valor, valores, travado, aoMudar }: {
     </>
   );
 }
+
+/** Antes de excluir uma safra, cultura ou colheita: mostra o que vai junto (nada some sem aviso). */
+export function AvisoExclusao({ caminho, singular, feminino }: { caminho: string; singular: string; feminino?: boolean }) {
+  const q = useQuery({ queryKey: ['exclusao', caminho], queryFn: () => api.get<PreviaExclusao>(caminho), staleTime: 0 });
+  const junto = q.data ? oQueVaiJunto(q.data) : [];
+  const esta = `${feminino ? 'esta' : 'este'} ${singular}`;
+  return (
+    <div className="aviso erro aviso-exclusao" role="alert">
+      {q.isLoading && <p>Conferindo o que está ligado a {esta}…</p>}
+      {q.data && junto.length === 0 && <p>Excluir {esta}? Não há mais nada ligado a ela.</p>}
+      {q.data && junto.length > 0 && (
+        <>
+          <p><strong>Excluir {esta} apaga junto:</strong></p>
+          <ul>{junto.map((j) => <li key={j}>{j}</li>)}</ul>
+          <p>Os clientes continuam. Não dá para desfazer.</p>
+        </>
+      )}
+      {q.error && <p>Não deu para conferir o que vai junto. Tente de novo com internet.</p>}
+    </div>
+  );
+}
+

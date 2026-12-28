@@ -20,9 +20,11 @@ public class SafraServico {
     private final GastoRepository gastos;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final ExclusaoEmCascata cascata;
 
     public SafraServico(SafraRepository safras, ProdutorRepository produtores, CulturaRepository culturas,
-                        GastoRepository gastos, ContextoUsuario contexto, Datas datas) {
+                        GastoRepository gastos, ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata) {
+        this.cascata = cascata;
         this.safras = safras;
         this.produtores = produtores;
         this.culturas = culturas;
@@ -85,14 +87,15 @@ public class SafraServico {
 
     @Transactional
     public void excluir(Long id) {
-        Safra s = buscar(id);
-        if (culturas.existsBySafraId(id)) {
-            throw new RegraDeNegocioException("Esta safra tem lavouras. Exclua as lavouras antes.");
-        }
-        if (gastos.existsBySafraId(id)) {
-            throw new RegraDeNegocioException("Esta safra tem gastos lançados. Exclua os gastos antes.");
-        }
-        safras.delete(s);
+        buscar(id);
+        cascata.excluirSafra(id);
+    }
+
+    /** O que vai junto se a safra for excluida, para o aviso antes de confirmar. */
+    @Transactional(readOnly = true)
+    public ExclusaoEmCascata.Contagem previaExclusao(Long id) {
+        buscar(id);
+        return cascata.contarSafra(id);
     }
 
     private void validarPeriodo(Integer inicio, Integer fim) {

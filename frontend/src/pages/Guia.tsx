@@ -59,7 +59,8 @@ const SECOES: Secao[] = [
     itens: [
       ['Outras saídas', 'O que não foi vendido: consumo, semente guardada, perda, doação.'],
       ['Estoque', 'Quanto ainda tem de cada colheita.'],
-      ['Lucro da safra', 'No Início, toque na safra.'],
+      ['Lucro da safra', 'No Início, toque na safra: lá aparece tudo o que é dela.'],
+      ['Excluir', 'Excluir a safra apaga junto culturas, colheitas, gastos, saídas e vendas dela. Antes, o app mostra o que vai junto. Os clientes ficam.'],
       ['Sem internet', 'Gasto, colheita e saída ficam guardados e vão sozinhos quando a internet voltar.'],
       ['Dúvida ou erro', 'Mais > Suporte.'],
     ],

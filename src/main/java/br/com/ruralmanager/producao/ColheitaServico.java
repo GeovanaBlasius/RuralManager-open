@@ -31,10 +31,12 @@ public class ColheitaServico {
     private final GastoRepository gastos;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final ExclusaoEmCascata cascata;
 
     public ColheitaServico(ColheitaRepository colheitas, CulturaServico culturas, UnidadeMedidaRepository unidades,
                            ItemFaturaRepository itens, SaidaRepository saidas, GastoRepository gastos,
-                           ContextoUsuario contexto, Datas datas) {
+                           ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata) {
+        this.cascata = cascata;
         this.colheitas = colheitas;
         this.culturas = culturas;
         this.unidades = unidades;
@@ -116,17 +118,14 @@ public class ColheitaServico {
 
     @Transactional
     public void excluir(Long id) {
-        Colheita c = buscarTravando(id);
-        if (itens.existsByColheitaId(id)) {
-            throw new RegraDeNegocioException("Esta colheita tem vendas registradas. Exclua as vendas antes.");
-        }
-        if (saidas.existsByColheitaId(id)) {
-            throw new RegraDeNegocioException("Esta colheita tem saídas registradas. Exclua as saídas antes.");
-        }
-        if (gastos.existsByColheitaId(id)) {
-            throw new RegraDeNegocioException("Esta colheita tem gastos vinculados. Exclua ou desvincule os gastos antes.");
-        }
-        colheitas.delete(c);
+        buscarTravando(id);
+        cascata.excluirColheita(id);
+    }
+
+    @Transactional(readOnly = true)
+    public ExclusaoEmCascata.Contagem previaExclusao(Long id) {
+        buscar(id);
+        return cascata.contarColheita(id);
     }
 
     // ---------- apoio ----------

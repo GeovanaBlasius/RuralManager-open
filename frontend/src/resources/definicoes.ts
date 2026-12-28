@@ -9,7 +9,7 @@ const id = (v: string): number | null => (v ? Number(v) : null);
 const vazioParaNulo = (v: string): string | null => (v.trim() ? v.trim() : null);
 
 export const safras: Recurso<Safra> = {
-  chave: 'safras', titulo: 'Safras', singular: 'safra', caminho: '/api/safras', paginado: false, feminino: true,
+  chave: 'safras', exclusaoEmCascata: true, titulo: 'Safras', singular: 'safra', caminho: '/api/safras', paginado: false, feminino: true,
   textoVazio: 'Nenhuma safra ainda.',
   campos: [
     { nome: 'anoInicio', rotulo: 'Ano de início', tipo: 'numero', obrigatorio: true, maxLength: 4 },
@@ -35,7 +35,7 @@ export const safras: Recurso<Safra> = {
 };
 
 export const culturas: Recurso<Cultura> = {
-  chave: 'culturas', titulo: 'Culturas', singular: 'cultura', caminho: '/api/culturas', paginado: false, feminino: true,
+  chave: 'culturas', exclusaoEmCascata: true, titulo: 'Culturas', singular: 'cultura', caminho: '/api/culturas', paginado: false, feminino: true,
   textoVazio: 'Nenhuma cultura ainda.',
   filtro: { fonte: 'safras', parametro: 'safraId', rotulo: 'Safra' },
   campos: [
@@ -62,7 +62,7 @@ export const culturas: Recurso<Cultura> = {
 };
 
 export const colheitas: Recurso<Colheita> = {
-  chave: 'colheitas', titulo: 'Colheitas', singular: 'colheita', caminho: '/api/colheitas', paginado: true, feminino: true,
+  chave: 'colheitas', exclusaoEmCascata: true, titulo: 'Colheitas', singular: 'colheita', caminho: '/api/colheitas', paginado: true, feminino: true,
   busca: { rotulo: 'Buscar', dica: 'Produto ou variedade' },
   textoVazio: 'Nenhuma colheita ainda.',
   filtro: { fonte: 'culturas', parametro: 'culturaId', rotulo: 'Cultura' },

@@ -85,3 +85,7 @@ colheita (`RelatorioServico.painel`, campo `porAnoDaColheita`), o relatório da 
 anos das colheitas (`anosDaColheita`), e o estoque traz o ano de cada colheita (`anoDaColheita`).
 Coberto por `SafraFormatosIT`.
 
+## Exclusão em cascata
+
+Excluir uma **safra** apaga, numa transação só, as culturas, colheitas, gastos (gerais e ligados), outras saídas e os itens de venda das colheitas dela. Excluir uma **cultura** apaga as colheitas, os gastos ligados a ela ou às colheitas, as saídas e os itens de venda. Excluir uma **colheita** apaga os gastos ligados, as saídas e os itens de venda. A venda que fica sem item é apagada; a que ainda tem item de outra colheita continua. Clientes nunca são apagados. Antes de confirmar, o app mostra a contagem (`GET /api/{safras|culturas|colheitas}/{id}/exclusao`). Código: `ExclusaoEmCascata`; teste: `ExclusaoEmCascataIT`.
+

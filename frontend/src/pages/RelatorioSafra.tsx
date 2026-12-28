@@ -1,11 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
-import { Link, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { RelatorioSafra as Dados } from '../api/types';
 import { baixarCsv, linhasDoRelatorio } from '../lib/exportar';
 import { moeda, numero } from '../lib/formato';
 import { Barras } from '../ui/graficos';
-import { Carregando, MensagemErro, Metrica, tomDoValor } from '../ui/componentes';
+import { Carregando, Icones, MensagemErro, Metrica, tomDoValor } from '../ui/componentes';
+import { useAvisar } from '../ui/Toast';
+import { AvisoExclusao } from '../resources/CrudPagina';
+import type { PreviaExclusao } from '../lib/exclusao';
 
 export function RelatorioSafra() {
   const { id } = useParams();
@@ -41,15 +45,17 @@ export function RelatorioSafra() {
               : 'Ainda sem colheita. O ano oficial vai ser o ano em que a colheita for feita.'}
           </p>
           <div className="grade-metricas">
+            <Metrica destaque rotulo="Resultado" valor={moeda(r.lucro)} tom={tomDoValor(r.lucro)} />
             <Metrica rotulo="Receita" valor={moeda(r.receitaTotal)} />
             <Metrica rotulo="Custo total" valor={moeda(r.custoTotal)} />
-            <Metrica rotulo="Resultado" valor={moeda(r.lucro)} tom={tomDoValor(r.lucro)} />
             <Metrica rotulo="Margem" valor={`${numero(r.margemPercentual, 1)}%`} tom={tomDoValor(r.margemPercentual)} />
           </div>
           <div className="aviso">
             Custos gerais da safra (sem cultura): <strong>{moeda(r.custoGeral)}</strong>. Eles entram no custo total e no resultado,
             mas não são divididos entre as culturas abaixo.
           </div>
+
+          <NestaSafra id={id!} />
 
           <h2 className="secao">Gráficos</h2>
           <div className="cartao">
@@ -95,8 +101,69 @@ export function RelatorioSafra() {
               </div>
             ))}
           </div>
+
+          <ExcluirSafra id={id!} />
         </>
       )}
     </>
+  );
+}
+
+/** Tudo o que esta ligado a safra, com atalho para cada lista ja filtrada. */
+function NestaSafra({ id }: { id: string }) {
+  const q = useQuery({ queryKey: ['exclusao', `/api/safras/${id}/exclusao`], queryFn: () => api.get<PreviaExclusao>(`/api/safras/${id}/exclusao`) });
+  if (!q.data) return null;
+  const d = q.data;
+  const vendas = d.vendasApagadas + d.vendasAlteradas;
+  const linhas = [
+    { rotulo: 'Culturas plantadas', n: d.culturas, para: `/lavouras?safraId=${id}`, icone: Icones.cultura },
+    { rotulo: 'Gastos', n: d.gastos, para: `/gastos?safraId=${id}`, icone: Icones.gasto },
+    { rotulo: 'Colheitas', n: d.colheitas, para: '/colheitas', icone: Icones.colheita },
+    { rotulo: 'Vendas', n: vendas, para: '/vendas', icone: Icones.venda },
+  ];
+  return (
+    <>
+      <h2 className="secao">Nesta safra</h2>
+      <div className="lista">
+        {linhas.map((l) => (
+          <Link key={l.rotulo} to={l.para} className="item nesta-safra" style={{ textDecoration: 'none', color: 'inherit' }}>
+            <span className="icone-linha">{l.icone}</span>
+            <div className="corpo"><div className="titulo">{l.rotulo}</div></div>
+            <div className="destaque">{l.n}</div>
+          </Link>
+        ))}
+      </div>
+    </>
+  );
+}
+
+function ExcluirSafra({ id }: { id: string }) {
+  const [confirmando, setConfirmando] = useState(false);
+  const qc = useQueryClient();
+  const navegar = useNavigate();
+  const avisar = useAvisar();
+  const excluir = useMutation({
+    mutationFn: () => api.del(`/api/safras/${id}`),
+    onSuccess: async () => {
+      avisar('Safra excluída, com tudo o que era dela.');
+      await qc.invalidateQueries();
+      navegar('/');
+    },
+  });
+  return (
+    <div className="zona-excluir">
+      {!confirmando ? (
+        <button type="button" className="btn perigo cheio" onClick={() => setConfirmando(true)}>Excluir safra</button>
+      ) : (
+        <>
+          <AvisoExclusao caminho={`/api/safras/${id}/exclusao`} singular="safra" feminino />
+          <MensagemErro erro={excluir.error} />
+          <button type="button" className="btn perigo cheio" disabled={excluir.isPending} onClick={() => excluir.mutate()}>
+            {excluir.isPending ? 'Excluindo…' : 'Excluir tudo'}
+          </button>
+          <button type="button" className="btn secundario cheio" onClick={() => setConfirmando(false)}>Cancelar</button>
+        </>
+      )}
+    </div>
   );
 }
