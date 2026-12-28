@@ -9,4 +9,4 @@
 | [REGRAS.md](REGRAS.md) | Cada regra de negócio, onde está no código e o teste que garante |
 | [CONTEXTO.md](CONTEXTO.md) | Origem do projeto e decisões técnicas |
 
-Na raiz: [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md), [SECURITY](../SECURITY.md) e [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md).
+Na raiz: [README](../README.md), [CONTRIBUTING](../CONTRIBUTING.md) (como contribuir, padrões e governança), [CHANGELOG](../CHANGELOG.md) (histórico de mudanças), [SECURITY](../SECURITY.md) e [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md).

@@ -403,11 +403,17 @@ O deploy acontece sozinho a cada push na `main`; as migrations novas rodam na su
 
 ---
 
+# Como contribuir
+
+Contribuições são bem-vindas. O [CONTRIBUTING.md](CONTRIBUTING.md) explica o passo a passo (fork, branch, commits, testes e pull request), os padrões de código, como relatar problemas e falhas de segurança, o cuidado com dados pessoais (LGPD) e quem revisa e aprova. Toda mudança de código vem com a documentação atualizada e uma linha no [CHANGELOG.md](CHANGELOG.md).
+
+---
+
 # Autoria
 
 Desenvolvido por **Geovana Blasius** ([GitHub](https://github.com/GeovanaBlasius)), Ciência da Computação, IFC Campus Rio do Sul.
 
-Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
+Documentação complementar: [`docs/CONTEXTO.md`](docs/CONTEXTO.md) (origem e decisões), [`docs/REGRAS.md`](docs/REGRAS.md) (regras de negócio), [`docs/OPERACAO.md`](docs/OPERACAO.md) (backup e produção), [`docs/EMAIL.md`](docs/EMAIL.md) (envio de e-mail), [`docs/SUPORTE.md`](docs/SUPORTE.md) (suporte e issues), [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CHANGELOG.md`](CHANGELOG.md), [`SECURITY.md`](SECURITY.md) e [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ---
 
