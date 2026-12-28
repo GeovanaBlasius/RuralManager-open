@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import type { Pagina } from '../api/types';
-import { CampoForm, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
+import { CampoForm, CartaoVazio, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
 import { useAuth } from '../auth';
 import { oQueVaiJunto, type PreviaExclusao } from '../lib/exclusao';
 import { ehBuscavel, useOpcoes, type FonteBuscavel } from '../lib/fontes';
@@ -115,10 +115,8 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
         filtrando ? (
           <Vazio>Nada encontrado com esse filtro.</Vazio>
         ) : (
-          <Vazio>
-            <p>{recurso.textoVazio}</p>
-            {criar && <button className="btn" type="button" onClick={() => setAberto({})}>+ {novo} {recurso.singular}</button>}
-          </Vazio>
+          <CartaoVazio icone={recurso.icone} texto={recurso.textoVazio}
+            botao={criar ? `${novo} ${recurso.singular}` : undefined} aoTocar={() => setAberto({})} />
         )
       )}
 
@@ -127,6 +125,7 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
           const l = recurso.linha(r);
           return (
             <button key={r.id} type="button" className="item" onClick={() => podeEditar && setAberto({ registro: r })}>
+              {recurso.icone && <span className="icone-linha">{recurso.icone}</span>}
               <div className="corpo">
                 <div className="titulo">{l.titulo}</div>
                 {l.subtitulo && <div className="sub">{l.subtitulo}</div>}

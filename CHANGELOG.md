@@ -20,6 +20,9 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - Números do Início reorganizados: o resultado em destaque, receita e custo lado a lado, e o total de safras numa faixa.
 - Início sem os blocos de produtividade e de ano da colheita: só os números e as safras, uma embaixo da outra. Tocando na safra, aparece tudo o que é dela (culturas, gastos, colheitas e vendas).
 - Excluir uma safra, cultura ou colheita leva junto tudo o que depende dela, numa transação só, sem pedir para apagar cada coisa antes. Antes de confirmar, o app mostra o que vai junto. Uma venda com itens de outra safra continua, sem o item apagado. Os clientes ficam.
+- Mesmo visual do Início nas outras telas: ícone em quadradinho verde em cada linha das listas, valores maiores, e lista vazia com o cartão branco e o botão verde.
+- Gasto sem descrição não repete a categoria na lista; colheita mostra o estoque primeiro.
+- Venda não cadastra colheita no meio: escolhe uma que já existe (a venda vem depois da colheita).
 - Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
 
 ## 2026-12-28 (tarde)

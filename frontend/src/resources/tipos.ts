@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { Fonte, Opcao } from '../lib/fontes';
 
 export type TipoCampo = 'texto' | 'textarea' | 'numero' | 'dinheiro' | 'data' | 'selecao' | 'documento' | 'telefone';
@@ -48,6 +49,8 @@ export interface Recurso<T extends { id: number }> {
   linha: (r: T) => Linha;
   paraFormulario: (r: T | undefined) => Valores;
   paraPayload: (v: Valores) => unknown;
+  /** Icone da tela, repetido em cada linha da lista e no cartao de lista vazia. */
+  icone?: ReactNode;
   /** Excluir leva junto o que depende do registro: antes de confirmar, o app mostra o que vai junto. */
   exclusaoEmCascata?: boolean;
   /** Filtro de listagem por um select no topo (ex.: so gastos de uma safra). */

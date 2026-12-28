@@ -9,6 +9,22 @@ export function Vazio({ children }: { children: ReactNode }) {
   return <div className="vazio">{children}</div>;
 }
 
+/**
+ * Lista vazia que pede uma acao: o mesmo cartao branco do primeiro passo no Inicio (icone, uma frase e o
+ * botao verde), para todas as telas terem a mesma cara.
+ */
+export function CartaoVazio({ icone, texto, botao, aoTocar }: {
+  icone?: ReactNode; texto: string; botao?: string; aoTocar?: () => void;
+}) {
+  return (
+    <div className="passo-antes grande cartao-vazio" role="status">
+      {icone && <span className="icone-passo">{icone}</span>}
+      <p>{texto}</p>
+      {botao && aoTocar && <button type="button" className="btn" onClick={aoTocar}>{botao}</button>}
+    </div>
+  );
+}
+
 export function MensagemErro({ erro }: { erro: unknown }) {
   if (!erro) return null;
   const msg = erro instanceof ApiError ? erro.message : 'Algo deu errado. Tente novamente.';
