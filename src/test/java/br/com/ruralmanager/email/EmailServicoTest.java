@@ -2,8 +2,8 @@ package br.com.ruralmanager.email;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -119,7 +119,7 @@ class EmailServicoTest {
                 "client_id=id-cliente", "client_secret=segredo-cliente");
         assertThat(autorizacao.get()).isEqualTo("Bearer ya29.token1");
 
-        String mime = new String(Base64.getUrlDecoder().decode(enviado.get().path("raw").asText()),
+        String mime = new String(Base64.getUrlDecoder().decode(enviado.get().path("raw").asString()),
                 StandardCharsets.UTF_8);
         assertThat(mime).contains("To: pessoa@exemplo.com\r\n", "<ruralmanager123@gmail.com>",
                 "Content-Type: text/html; charset=UTF-8");

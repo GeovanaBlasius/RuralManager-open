@@ -5,7 +5,7 @@
 <p align="center">
 
 ![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6DB33F?logo=springboot)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20(Supabase)-336791?logo=postgresql)
 ![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?logo=pwa)
@@ -206,7 +206,7 @@ RuralManager
 
 | Tecnologia | Finalidade |
 | --- | --- |
-| Java 25 + Spring Boot 3.5 | API REST |
+| Java 25 + Spring Boot 4.2 | API REST |
 | Spring Security (JWT HS256, BCrypt 12) | Autenticação stateless |
 | Spring Data JPA + Flyway | Acesso ao banco e migrations versionadas |
 | PostgreSQL 17 (Supabase) | Banco de dados |

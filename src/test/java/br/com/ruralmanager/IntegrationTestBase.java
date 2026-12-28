@@ -14,10 +14,11 @@ import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
-import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -34,6 +35,7 @@ import org.testcontainers.containers.PostgreSQLContainer;
  */
 @ActiveProfiles("test")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 public abstract class IntegrationTestBase {
 
     /**
@@ -62,7 +64,7 @@ public abstract class IntegrationTestBase {
      * O e-mail nunca sai de verdade nos testes: o servico e trocado por um falso que guarda o ultimo
      * codigo de 6 digitos "enviado" para cada endereco, como se lessemos a caixa de entrada.
      */
-    @MockBean
+    @MockitoBean
     protected EmailServico emailFalso;
 
     private static final Map<String, String> CODIGOS_ENVIADOS = new ConcurrentHashMap<>();

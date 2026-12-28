@@ -5,7 +5,7 @@ Projeto da Geovana Blasius (única autora). Nasceu como trabalho de Banco de Dad
 Contexto completo: `docs/CONTEXTO.md`.
 
 ## Stack
-- Backend: Spring Boot 3.5, Java 25 (LTS), JPA (`ddl-auto: validate`), Flyway, Spring Security stateless JWT (HS256), BCrypt.
+- Backend: Spring Boot 4.2 (Spring Framework 7, Jackson 3 em `tools.jackson`), Java 25 (LTS), JPA (`ddl-auto: validate`), Flyway, Spring Security stateless JWT (HS256), BCrypt.
 - Banco: Postgres (Supabase ou qualquer Postgres 15+). Flyway com `baseline-version: 8` (o banco original recebeu V1..V8 direto); num banco vazio todas as migrations rodam.
 - Frontend: `frontend/` — React 18 + Vite + TypeScript + TanStack Query + React Router 7, PWA instalável. CRUD genérico guiado por `src/resources/definicoes.ts`. Tema escuro (padrão) / claro / auto em `src/lib/tema.ts` via `data-tema` no `<html>`; cores sempre por variável CSS (nada de cor fixa nova em `styles.css`).
 - CI: `.github/workflows/ci.yml` (front + `mvn test`). Backup diário criptografado: `.github/workflows/backup-banco.yml` (Secrets `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE`; ver `docs/OPERACAO.md`).
@@ -42,3 +42,4 @@ Nunca adicionar linha de atribuição ao Claude (`Co-Authored-By: Claude ...` ou
 
 ## Segurança
 Nunca commite `.env`, `config.properties` nem `.dump`. Segredos só por variável de ambiente ou Secrets do GitHub.
+- Testes no Spring Boot 4: mock de bean com `@MockitoBean`; `TestRestTemplate` vem de `spring-boot-resttestclient` e precisa de `@AutoConfigureTestRestTemplate`; Flyway entra pelo `spring-boot-starter-flyway`.
