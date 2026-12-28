@@ -86,7 +86,7 @@ public class FaturaServico {
     public FaturaResponse atualizar(Long id, FaturaRequest req) {
         Fatura f = buscar(id);
         if (!f.getCliente().getId().equals(req.clienteId())) {
-            throw new RegraDeNegocioException("Nao e possivel trocar o cliente de uma venda. Exclua e lance de novo.");
+            throw new RegraDeNegocioException("Não é possível trocar o cliente de uma venda. Exclua e lance de novo.");
         }
         datas.naoFutura(req.dataCompra(), "A data da venda");
         validarItensDistintos(req.itens());
@@ -110,7 +110,7 @@ public class FaturaServico {
         for (ItemFaturaRequest i : lista) {
             if (!vistos.add(i.colheitaId())) {
                 throw new RegraDeNegocioException(
-                        "A mesma colheita aparece duas vezes na venda. Some as quantidades em um unico item.");
+                        "A mesma colheita aparece duas vezes na venda. Some as quantidades em um único item.");
             }
         }
     }
@@ -142,7 +142,7 @@ public class FaturaServico {
 
     private void conferir(Colheita colheita, ItemFaturaRequest item, FaturaRequest req, Long faturaAtual) {
         if (req.dataCompra().isBefore(colheita.getDataColheita())) {
-            throw new RegraDeNegocioException("A venda nao pode ser anterior a colheita ("
+            throw new RegraDeNegocioException("A venda não pode ser anterior à colheita ("
                     + colheita.getDataColheita() + ").");
         }
         BigDecimal vendidoPorOutras = faturaAtual == null

@@ -30,10 +30,10 @@ public class UnidadeMedidaServico {
     public UnidadeResponse criar(UnidadeRequest req) {
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR, PerfilUsuario.ADMIN);
         if (repo.existsByNomeIgnoreCase(req.nome().trim())) {
-            throw new RegraDeNegocioException("Ja existe uma unidade com este nome.");
+            throw new RegraDeNegocioException("Já existe uma unidade com este nome.");
         }
         if (repo.existsBySiglaIgnoreCase(req.sigla().trim())) {
-            throw new RegraDeNegocioException("Ja existe uma unidade com esta sigla.");
+            throw new RegraDeNegocioException("Já existe uma unidade com esta sigla.");
         }
         return UnidadeResponse.de(repo.save(new UnidadeMedida(req.nome(), req.sigla(), req.fatorKg())));
     }
@@ -43,10 +43,10 @@ public class UnidadeMedidaServico {
         contexto.exigirPerfil(PerfilUsuario.ADMIN);
         UnidadeMedida u = repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Unidade"));
         if (repo.existsByNomeIgnoreCaseAndIdNot(req.nome().trim(), id)) {
-            throw new RegraDeNegocioException("Ja existe uma unidade com este nome.");
+            throw new RegraDeNegocioException("Já existe uma unidade com este nome.");
         }
         if (repo.existsBySiglaIgnoreCaseAndIdNot(req.sigla().trim(), id)) {
-            throw new RegraDeNegocioException("Ja existe uma unidade com esta sigla.");
+            throw new RegraDeNegocioException("Já existe uma unidade com esta sigla.");
         }
         u.setNome(req.nome());
         u.setSigla(req.sigla());

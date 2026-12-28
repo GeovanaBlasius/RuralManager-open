@@ -56,19 +56,19 @@ public class DemoServico {
     @Transactional
     public Resultado carregar(boolean confirmar) {
         if (!habilitado) {
-            throw new AcessoProibidoException("A carga de dados de demonstracao esta desativada neste ambiente.");
+            throw new AcessoProibidoException("A carga de dados de demonstração está desativada neste ambiente.");
         }
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR);
         Long pid = contexto.produtorId();
         if (!confirmar) {
-            throw new RegraDeNegocioException("Confirme que quer carregar os dados de demonstracao nesta conta.");
+            throw new RegraDeNegocioException("Confirme que quer carregar os dados de demonstração nesta conta.");
         }
         if (jaCarregado(pid)) {
-            return new Resultado(false, "Os dados de demonstracao ja estao nesta conta. Nada foi alterado.");
+            return new Resultado(false, "Os dados de demonstração já estão nesta conta. Nada foi alterado.");
         }
 
         Map<Integer, Long> clientes = new HashMap<>();
-        clientes.put(1, cliente(pid, "Cooperativa Agricola do Alto Vale", MARCA, "(47) 3333-1000", "Rio do Sul - SC"));
+        clientes.put(1, cliente(pid, "Cooperativa Agrícola do Alto Vale", MARCA, "(47) 3333-1000", "Rio do Sul - SC"));
         clientes.put(2, cliente(pid, "Cerealista Vale Verde Ltda", "11444777000161", "(47) 3333-2000", "Ituporanga - SC"));
         clientes.put(3, cliente(pid, "Antonio Pereira", "52998224725", "(47) 99933-4455", "Aurora - SC"));
         clientes.put(4, cliente(pid, "Agroindustria Vale do Itajai Ltda", "45997418000153", "(47) 3333-3000", "Rio do Sul - SC"));
@@ -86,7 +86,7 @@ public class DemoServico {
         cultura.put(5, cultura(s2627, "Milho", "AG 9025 PRO3", "8.40", "2026-09-22"));
         cultura.put(6, cultura(s2526, "Cebola", "Bola Precoce", "3.20", "2025-05-15"));
         cultura.put(7, cultura(s2526, "Alho", "Roxo Caxiense", "1.80", "2025-04-10"));
-        cultura.put(8, cultura(s2526, "Feijao", "Carioca Precoce", "2.50", "2025-09-10"));
+        cultura.put(8, cultura(s2526, "Feijão", "Carioca Precoce", "2.50", "2025-09-10"));
         cultura.put(9, cultura(s2526, "Arroz", "IRGA 424", "5.00", "2025-10-05"));
         cultura.put(10, cultura(s2425, "Fumo", "Virginia 1", "1.40", "2024-10-15"));
 
@@ -100,23 +100,23 @@ public class DemoServico {
 
         gasto(s2526, cultura.get(1), null, "Sementes", "Compra de sementes de soja", "4500.00", "2025-10-05");
         gasto(s2526, cultura.get(1), null, "Fertilizantes", "Compra de fertilizantes para soja", "6800.00", "2025-10-10");
-        gasto(s2526, cultura.get(2), null, "Defensivos", "Compra de defensivos agricolas", "2300.00", "2025-10-18");
+        gasto(s2526, cultura.get(2), null, "Defensivos", "Compra de defensivos agrícolas", "2300.00", "2025-10-18");
         gasto(s2526, cultura.get(3), null, "Sementes", "Compra de sementes de milho", "1800.00", "2025-09-20");
-        gasto(s2526, null, null, "Combustivel", "Combustivel para maquinas agricolas", "1200.00", "2025-11-10");
-        gasto(s2526, null, null, "Mao de obra", "Pagamento de mao de obra", "2500.00", "2025-12-05");
-        gasto(s2526, null, null, "Energia eletrica", "Energia eletrica da propriedade", "450.00", "2026-01-10");
-        gasto(s2526, null, null, "Transporte", "Transporte de insumos agricolas", "700.00", "2025-10-15");
-        gasto(s2526, cultura.get(1), colheita.get(1), "Mao de obra", "Mao de obra na primeira colheita de soja", "950.00", "2026-03-14");
-        gasto(s2526, cultura.get(3), colheita.get(4), "Combustivel", "Combustivel utilizado na colheita do milho", "680.00", "2026-02-18");
+        gasto(s2526, null, null, "Combustível", "Combustível para máquinas agrícolas", "1200.00", "2025-11-10");
+        gasto(s2526, null, null, "Mão de obra", "Pagamento de mão de obra", "2500.00", "2025-12-05");
+        gasto(s2526, null, null, "Energia elétrica", "Energia elétrica da propriedade", "450.00", "2026-01-10");
+        gasto(s2526, null, null, "Transporte", "Transporte de insumos agrícolas", "700.00", "2025-10-15");
+        gasto(s2526, cultura.get(1), colheita.get(1), "Mão de obra", "Mão de obra na primeira colheita de soja", "950.00", "2026-03-14");
+        gasto(s2526, cultura.get(3), colheita.get(4), "Combustível", "Combustível utilizado na colheita do milho", "680.00", "2026-02-18");
         gasto(s2627, cultura.get(4), null, "Fertilizantes", "Fertilizantes para a nova safra de soja", "7200.00", "2026-09-20");
-        gasto(s2627, null, null, "Arrendamento", "Arrendamento de area agricola", "3000.00", "2026-09-25");
+        gasto(s2627, null, null, "Arrendamento", "Arrendamento de área agrícola", "3000.00", "2026-09-25");
         gasto(s2526, cultura.get(6), null, "Defensivos", "Defensivos para a cultura de cebola", "850.00", "2025-06-10");
 
         saida(colheita.get(6), "Semente guardada", "40.00", "2025-08-26", "Alho reservado para o plantio seguinte");
-        saida(colheita.get(6), "Consumo proprio", "15.00", "2025-09-05", "Consumo da familia");
-        saida(colheita.get(4), "Alimentacao animal", "120.00", "2026-02-20", "Milho para o trato dos animais");
-        saida(colheita.get(4), "Perda apos a colheita", "35.00", "2026-04-10", "Grao perdido por umidade no paiol");
-        saida(colheita.get(5), "Consumo proprio", "200.00", "2025-09-15", "Cebola para consumo da familia");
+        saida(colheita.get(6), "Consumo próprio", "15.00", "2025-09-05", "Consumo da família");
+        saida(colheita.get(4), "Alimentação animal", "120.00", "2026-02-20", "Milho para o trato dos animais");
+        saida(colheita.get(4), "Perda após a colheita", "35.00", "2026-04-10", "Grão perdido por umidade no paiol");
+        saida(colheita.get(5), "Consumo próprio", "200.00", "2025-09-15", "Cebola para consumo da família");
 
         long f1 = fatura(clientes.get(1), "2026-03-20");
         long f2 = fatura(clientes.get(2), "2026-04-15");
@@ -131,8 +131,8 @@ public class DemoServico {
         item(f4, colheita.get(5), "8400.00", "2.35");
         item(f5, colheita.get(6), "100.00", "12.00");
 
-        return new Resultado(true, "Dados de demonstracao carregados: 3 safras, 10 culturas, 6 colheitas, "
-                + "13 gastos, 5 saidas, 5 clientes e 5 vendas.");
+        return new Resultado(true, "Dados de demonstração carregados: 3 safras, 10 culturas, 6 colheitas, "
+                + "13 gastos, 5 saídas, 5 clientes e 5 vendas.");
     }
 
     // ---------- apoio ----------
@@ -181,7 +181,7 @@ public class DemoServico {
     private long colheita(long culturaId, String siglaUnidade, String quantidade, String data) {
         long unidadeId = jdbc.sql("select id from unidade_medida where sigla = :s").param("s", siglaUnidade)
                 .query(Long.class).optional()
-                .orElseThrow(() -> new RegraDeNegocioException("Unidade de medida " + siglaUnidade + " nao cadastrada."));
+                .orElseThrow(() -> new RegraDeNegocioException("Unidade de medida " + siglaUnidade + " não cadastrada."));
         return jdbc.sql("insert into colheita (cultura_id, unidade_medida_id, quantidade, data_colheita, created_at, updated_at) "
                         + "values (:c, :u, :q, :d, now(), now()) returning id")
                 .param("c", culturaId).param("u", unidadeId).param("q", new BigDecimal(quantidade))

@@ -31,7 +31,7 @@ public class EmailServico {
         this.transporte = escolher(props).orElse(null);
         if (transporte == null) {
             log.warn("Nenhum envio de e-mail configurado (Gmail ou Resend): cadastro com verificacao e "
-                    + "recuperacao de senha ficam indisponiveis. Veja docs/EMAIL.md.");
+                    + "recuperação de senha ficam indisponíveis. Veja docs/EMAIL.md.");
         } else {
             log.info("E-mails transacionais saem por: {}", transporte.nome());
         }
@@ -65,7 +65,7 @@ public class EmailServico {
         String emailRemetente = emailDoRemetente(remetente);
         if (temGmail && (emailRemetente == null || emailRemetente.endsWith("@resend.dev"))) {
             log.error("RM_EMAIL_REMETENTE precisa ser o e-mail da conta Gmail que autorizou o envio "
-                    + "(ex.: RuralManager <conta@gmail.com>). O Gmail nao sera usado.");
+                    + "(ex.: RuralManager <conta@gmail.com>). O Gmail não será usado.");
             temGmail = false;
         }
         Optional<Transporte> gmail = temGmail
@@ -77,7 +77,7 @@ public class EmailServico {
                 : Optional.of(new TransporteResend(props.resendApiKey().trim(), remetente));
 
         return switch (provedor) {
-            case "gmail" -> avisarSeVazio(gmail, "RM_EMAIL_PROVEDOR=gmail, mas o Gmail nao esta configurado.");
+            case "gmail" -> avisarSeVazio(gmail, "RM_EMAIL_PROVEDOR=gmail, mas o Gmail não está configurado.");
             case "resend" -> avisarSeVazio(resend, "RM_EMAIL_PROVEDOR=resend, mas RM_RESEND_API_KEY esta vazia.");
             case "auto" -> gmail.isPresent() ? gmail : resend;
             default -> {

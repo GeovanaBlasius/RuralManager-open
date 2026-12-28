@@ -23,9 +23,9 @@ describe('fila offline', () => {
     expect(lerFila(s)).toHaveLength(0);
   });
 
-  it('nao envia lancamento de outra conta', async () => {
-    enfileirar(s, item(2, 'de outro usuario'));
-    const r = await enviarFila(s, 1, async () => { throw new Error('nao deveria enviar'); });
+  it('não envia lançamento de outra conta', async () => {
+    enfileirar(s, item(2, 'de outro usuário'));
+    const r = await enviarFila(s, 1, async () => { throw new Error('não deveria enviar'); });
     expect(r.enviados).toBe(0);
     expect(lerFila(s)).toHaveLength(1);
   });
@@ -36,14 +36,14 @@ describe('fila offline', () => {
     expect(r.recusados).toBe(1);
     expect(lerFila(s)[0].erro).toBe('Data futura');
     // Item com erro nao e reenviado sozinho.
-    const r2 = await enviarFila(s, 1, async () => { throw new Error('nao deveria reenviar'); });
+    const r2 = await enviarFila(s, 1, async () => { throw new Error('não deveria reenviar'); });
     expect(r2.enviados).toBe(0);
   });
 
-  it('para e mantem tudo quando a conexao cai, para tentar de novo depois', async () => {
+  it('para e mantém tudo quando a conexão cai, para tentar de novo depois', async () => {
     enfileirar(s, item(1, 'A'));
     enfileirar(s, item(1, 'B'));
-    const r = await enviarFila(s, 1, async () => { throw new ApiError(0, 'Sem conexao'); });
+    const r = await enviarFila(s, 1, async () => { throw new ApiError(0, 'Sem conexão'); });
     expect(r.interrompido).toBe(true);
     expect(lerFila(s)).toHaveLength(2);
   });

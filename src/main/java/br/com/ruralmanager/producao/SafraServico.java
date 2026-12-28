@@ -53,7 +53,7 @@ public class SafraServico {
         Long pid = contexto.produtorId();
         validarPeriodo(req.anoInicio(), req.anoFim());
         if (safras.existsByProdutor_IdAndAnoInicioAndAnoFim(pid, req.anoInicio().shortValue(), req.anoFim().shortValue())) {
-            throw new RegraDeNegocioException("Voce ja cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
+            throw new RegraDeNegocioException("Você já cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
         }
         Safra s = new Safra(produtores.getReferenceById(pid), req.anoInicio(), req.anoFim(), null);
         s.setDescricao(req.descricao());
@@ -69,11 +69,11 @@ public class SafraServico {
             // Mudar o periodo com lavouras lancadas poderia deixar plantios fora da safra.
             if (culturas.existsBySafraId(id)) {
                 throw new RegraDeNegocioException(
-                        "Nao e possivel mudar o periodo de uma safra que ja tem lavouras. Crie outra safra.");
+                        "Não é possível mudar o período de uma safra que já tem lavouras. Crie outra safra.");
             }
             if (safras.existsByProdutor_IdAndAnoInicioAndAnoFimAndIdNot(s.getProdutorId(),
                     req.anoInicio().shortValue(), req.anoFim().shortValue(), id)) {
-                throw new RegraDeNegocioException("Voce ja cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
+                throw new RegraDeNegocioException("Você já cadastrou a safra " + req.anoInicio() + "/" + req.anoFim() + ".");
             }
             s.definirPeriodo(req.anoInicio(), req.anoFim());
         }
@@ -88,20 +88,20 @@ public class SafraServico {
             throw new RegraDeNegocioException("Esta safra tem lavouras. Exclua as lavouras antes.");
         }
         if (gastos.existsBySafraId(id)) {
-            throw new RegraDeNegocioException("Esta safra tem gastos lancados. Exclua os gastos antes.");
+            throw new RegraDeNegocioException("Esta safra tem gastos lançados. Exclua os gastos antes.");
         }
         safras.delete(s);
     }
 
     private void validarPeriodo(Integer inicio, Integer fim) {
         if (inicio < 1900) {
-            throw new RegraDeNegocioException("O ano de inicio deve ser 1900 ou posterior.");
+            throw new RegraDeNegocioException("O ano de início deve ser 1900 ou posterior.");
         }
         if (fim < inicio || fim > inicio + 1) {
-            throw new RegraDeNegocioException("O ano de fim deve ser o mesmo ano de inicio ou o seguinte.");
+            throw new RegraDeNegocioException("O ano de fim deve ser o mesmo ano de início ou o seguinte.");
         }
         if (inicio > datas.hoje().getYear() + 1) {
-            throw new RegraDeNegocioException("A safra nao pode comecar mais de um ano a frente.");
+            throw new RegraDeNegocioException("A safra não pode começar mais de um ano à frente.");
         }
     }
 }

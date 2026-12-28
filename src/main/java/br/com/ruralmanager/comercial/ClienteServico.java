@@ -52,7 +52,7 @@ public class ClienteServico {
         Long pid = contexto.produtorId();
         String doc = documento(req);
         if (clientes.existsByProdutorIdAndCpfCnpj(pid, doc)) {
-            throw new RegraDeNegocioException("Voce ja cadastrou um cliente com este documento.");
+            throw new RegraDeNegocioException("Você já cadastrou um cliente com este documento.");
         }
         Cliente c = new Cliente(produtores.getReferenceById(pid), req.nome(), doc);
         c.setTelefone(req.telefone());
@@ -65,7 +65,7 @@ public class ClienteServico {
         Cliente c = buscar(id);
         String doc = documento(req);
         if (clientes.existsByProdutorIdAndCpfCnpjAndIdNot(c.getProdutor().getId(), doc, id)) {
-            throw new RegraDeNegocioException("Voce ja cadastrou um cliente com este documento.");
+            throw new RegraDeNegocioException("Você já cadastrou um cliente com este documento.");
         }
         c.setNome(req.nome());
         c.setCpfCnpj(doc);
@@ -78,7 +78,7 @@ public class ClienteServico {
     public void excluir(Long id) {
         Cliente c = buscar(id);
         if (faturas.existsByClienteId(id)) {
-            throw new RegraDeNegocioException("Este cliente tem vendas registradas e nao pode ser excluido.");
+            throw new RegraDeNegocioException("Este cliente tem vendas registradas e não pode ser excluído.");
         }
         clientes.delete(c);
     }
@@ -86,7 +86,7 @@ public class ClienteServico {
     private String documento(ClienteRequest req) {
         String doc = Documentos.somenteDigitos(req.cpfCnpj());
         if (!Documentos.cpfOuCnpjValido(doc)) {
-            throw new RegraDeNegocioException("CPF ou CNPJ invalido.");
+            throw new RegraDeNegocioException("CPF ou CNPJ inválido.");
         }
         return doc;
     }

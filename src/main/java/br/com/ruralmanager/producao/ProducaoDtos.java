@@ -15,7 +15,7 @@ public final class ProducaoDtos {
 
     // ---------------- Safra ----------------
     public record SafraRequest(
-            @NotNull(message = "Informe o ano de inicio") Integer anoInicio,
+            @NotNull(message = "Informe o ano de início") Integer anoInicio,
             @NotNull(message = "Informe o ano de fim") Integer anoFim,
             @Size(max = 255) String descricao) {
     }
@@ -31,8 +31,8 @@ public final class ProducaoDtos {
             @NotNull(message = "Informe a safra") Long safraId,
             @NotNull(message = "Informe o produto") Long produtoId,
             @NotBlank(message = "Informe a variedade") @Size(max = 60) String variedade,
-            @NotNull(message = "Informe a area")
-            @DecimalMin(value = "0.01", message = "A area deve ser maior que zero")
+            @NotNull(message = "Informe a área")
+            @DecimalMin(value = "0.01", message = "A área deve ser maior que zero")
             @Digits(integer = 8, fraction = 2) BigDecimal areaHa,
             @NotNull(message = "Informe a data do plantio") LocalDate dataPlantio) {
     }
@@ -75,7 +75,7 @@ public final class ProducaoDtos {
             Long culturaId,
             Long colheitaId,
             @NotNull(message = "Informe a categoria") Long categoriaGastoId,
-            @NotBlank(message = "Informe a descricao") @Size(max = 160) String descricao,
+            @NotBlank(message = "Informe a descrição") @Size(max = 160) String descricao,
             @NotNull(message = "Informe o valor")
             @DecimalMin(value = "0.01", message = "O valor deve ser maior que zero")
             @Digits(integer = 10, fraction = 2) BigDecimal valor,

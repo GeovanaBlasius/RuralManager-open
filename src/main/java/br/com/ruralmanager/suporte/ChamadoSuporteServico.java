@@ -86,7 +86,7 @@ public class ChamadoSuporteServico {
 
     private void exigirAberto(ChamadoSuporte c) {
         if (c.getStatus() != StatusChamado.ABERTO) {
-            throw new RegraDeNegocioException("Este chamado ja foi resolvido pela equipe e nao pode mais ser alterado.");
+            throw new RegraDeNegocioException("Este chamado já foi resolvido pela equipe e não pode mais ser alterado.");
         }
     }
 

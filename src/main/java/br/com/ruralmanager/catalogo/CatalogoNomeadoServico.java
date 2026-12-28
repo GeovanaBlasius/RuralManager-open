@@ -39,7 +39,7 @@ public abstract class CatalogoNomeadoServico<E extends ItemNomeado> {
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR, PerfilUsuario.ADMIN);
         String limpo = nome.trim();
         if (repo.existsByNomeIgnoreCase(limpo)) {
-            throw new RegraDeNegocioException("Ja existe " + rotulo + " com este nome.");
+            throw new RegraDeNegocioException("Já existe " + rotulo + " com este nome.");
         }
         return ItemResponse.de(repo.save(fabrica.apply(limpo)));
     }
@@ -50,7 +50,7 @@ public abstract class CatalogoNomeadoServico<E extends ItemNomeado> {
         E item = repo.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException(rotulo));
         String limpo = nome.trim();
         if (repo.existsByNomeIgnoreCaseAndIdNot(limpo, id)) {
-            throw new RegraDeNegocioException("Ja existe " + rotulo + " com este nome.");
+            throw new RegraDeNegocioException("Já existe " + rotulo + " com este nome.");
         }
         item.setNome(limpo);
         return ItemResponse.de(item);

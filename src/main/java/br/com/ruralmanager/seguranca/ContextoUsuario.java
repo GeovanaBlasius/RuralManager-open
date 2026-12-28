@@ -19,7 +19,7 @@ public class ContextoUsuario {
     public UsuarioLogado atual() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (!(auth instanceof JwtAuthenticationToken token)) {
-            throw new AcessoProibidoException("Autenticacao necessaria.");
+            throw new AcessoProibidoException("Autenticação necessária.");
         }
         Jwt jwt = token.getToken();
         Long pid = jwt.getClaim("pid") == null ? null : ((Number) jwt.getClaim("pid")).longValue();
@@ -33,7 +33,7 @@ public class ContextoUsuario {
     public Long produtorId() {
         Long pid = atual().produtorId();
         if (pid == null) {
-            throw new AcessoProibidoException("Esta operacao exige um usuario vinculado a um produtor.");
+            throw new AcessoProibidoException("Esta operação exige um usuário vinculado a um produtor.");
         }
         return pid;
     }
@@ -45,6 +45,6 @@ public class ContextoUsuario {
                 return;
             }
         }
-        throw new AcessoProibidoException("Seu perfil nao tem permissao para esta operacao.");
+        throw new AcessoProibidoException("Seu perfil não tem permissão para esta operação.");
     }
 }

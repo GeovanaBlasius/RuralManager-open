@@ -17,7 +17,7 @@ describe('exportar CSV', () => {
     expect(celulaCsv('@cmd')).toBe("'@cmd");
   });
 
-  it('mantem numero negativo como numero e vazio como vazio', () => {
+  it('mantém número negativo como número e vazio como vazio', () => {
     expect(celulaCsv(-12.5)).toBe('-12,5');
     expect(celulaCsv(null)).toBe('');
     expect(celulaCsv(undefined)).toBe('');

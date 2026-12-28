@@ -28,7 +28,7 @@ public class Cliente extends EntidadeAuditavel {
     private String nome;
 
     @NotBlank
-    @Pattern(regexp = "\\d{11}|\\d{14}", message = "informe um CPF (11 digitos) ou CNPJ (14 digitos)")
+    @Pattern(regexp = "\\d{11}|\\d{14}", message = "informe um CPF (11 dígitos) ou CNPJ (14 dígitos)")
     @Column(name = "cpf_cnpj", nullable = false, length = 14)
     private String cpfCnpj;
 

@@ -20,7 +20,7 @@ public class Datas {
 
     public void naoFutura(LocalDate data, String campo) {
         if (data.isAfter(hoje())) {
-            throw new RegraDeNegocioException(campo + " nao pode ser uma data futura.");
+            throw new RegraDeNegocioException(campo + " não pode ser uma data futura.");
         }
         if (data.getYear() < 1900) {
             throw new RegraDeNegocioException(campo + " e anterior a 1900.");

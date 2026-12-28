@@ -36,8 +36,8 @@ public final class ComercialDtos {
             @NotNull(message = "Informe a quantidade")
             @DecimalMin(value = "0.01", message = "A quantidade deve ser maior que zero")
             @Digits(integer = 10, fraction = 2) BigDecimal quantidade,
-            @NotNull(message = "Informe o preco")
-            @DecimalMin(value = "0.01", message = "O preco deve ser maior que zero")
+            @NotNull(message = "Informe o preço")
+            @DecimalMin(value = "0.01", message = "O preço deve ser maior que zero")
             @Digits(integer = 10, fraction = 2) BigDecimal precoUnitario) {
     }
 

@@ -4,14 +4,14 @@ import { lerTema, temaEfetivo } from './tema';
 const guarda = (valor: string | null) => ({ getItem: () => valor });
 
 describe('tema', () => {
-  it('le a escolha salva e cai no escuro (o visual de sempre) quando nao ha nada ou o valor e estranho', () => {
+  it('lê a escolha salva e cai no escuro (o visual de sempre) quando não há nada ou o valor é estranho', () => {
     expect(lerTema(guarda('claro'))).toBe('claro');
     expect(lerTema(guarda('auto'))).toBe('auto');
     expect(lerTema(guarda(null))).toBe('escuro');
     expect(lerTema(guarda('roxo'))).toBe('escuro');
   });
 
-  it('nao quebra se o armazenamento estiver bloqueado', () => {
+  it('não quebra se o armazenamento estiver bloqueado', () => {
     expect(lerTema({ getItem: () => { throw new Error('bloqueado'); } })).toBe('escuro');
   });
 
