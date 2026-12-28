@@ -35,6 +35,11 @@ export function RelatorioSafra() {
       <MensagemErro erro={q.error} />
       {r && (
         <>
+          <p className="dica-grafico">
+            {r.anosDaColheita.length
+              ? `Ano oficial, pela data da colheita: ${r.anosDaColheita.join(' e ')}.`
+              : 'Ainda sem colheita. O ano oficial vai ser o ano em que a colheita for feita.'}
+          </p>
           <div className="grade-metricas">
             <Metrica rotulo="Receita" valor={moeda(r.receitaTotal)} />
             <Metrica rotulo="Custo total" valor={moeda(r.custoTotal)} />

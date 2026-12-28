@@ -17,12 +17,19 @@ public final class ProducaoDtos {
     public record SafraRequest(
             @NotNull(message = "Informe o ano de início") Integer anoInicio,
             @NotNull(message = "Informe o ano de fim") Integer anoFim,
-            @Size(max = 255) String descricao) {
+            @Size(max = 255) String descricao,
+            @Size(max = 40, message = "O nome da safra pode ter até 40 caracteres") String nome) {
+
+        /** Sem nome: a safra aparece pelos anos. */
+        public SafraRequest(Integer anoInicio, Integer anoFim, String descricao) {
+            this(anoInicio, anoFim, descricao, null);
+        }
     }
 
-    public record SafraResponse(Long id, int anoInicio, int anoFim, String rotulo, String descricao) {
+    public record SafraResponse(Long id, int anoInicio, int anoFim, String nome, String rotulo, String descricao) {
         public static SafraResponse de(Safra s) {
-            return new SafraResponse(s.getId(), s.getAnoInicio(), s.getAnoFim(), s.getRotulo(), s.getDescricao());
+            return new SafraResponse(s.getId(), s.getAnoInicio(), s.getAnoFim(), s.getNome(), s.getRotulo(),
+                    s.getDescricao());
         }
     }
 

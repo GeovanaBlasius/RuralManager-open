@@ -10,19 +10,28 @@ const vazioParaNulo = (v: string): string | null => (v.trim() ? v.trim() : null)
 
 export const safras: Recurso<Safra> = {
   chave: 'safras', titulo: 'Safras', singular: 'safra', caminho: '/api/safras', paginado: false, feminino: true,
-  textoVazio: 'Nenhuma safra ainda. Comece cadastrando a primeira, por exemplo 2025/2026.',
+  textoVazio: 'Nenhuma safra ainda. Cadastre a primeira: pode ser de um ano só (2026) ou atravessar o ano (2026/2027).',
   campos: [
-    { nome: 'anoInicio', rotulo: 'Ano de início', tipo: 'numero', obrigatorio: true, dica: 'Ano em que o plantio começa. Ex.: 2025', maxLength: 4 },
-    { nome: 'anoFim', rotulo: 'Ano de fim', tipo: 'numero', obrigatorio: true, dica: 'O mesmo ano ou o seguinte. Ex.: 2026', maxLength: 4 },
+    { nome: 'anoInicio', rotulo: 'Ano de início', tipo: 'numero', obrigatorio: true, dica: 'Ano em que o plantio começa. Ex.: 2026', maxLength: 4 },
+    { nome: 'anoFim', rotulo: 'Ano de fim', tipo: 'numero', obrigatorio: true, dica: 'Safra de um ano só: repita o ano de início (2026). Safra que atravessa o ano, como a cebola: o ano seguinte (2027).', maxLength: 4 },
+    { nome: 'nome', rotulo: 'Nome da safra (opcional)', tipo: 'texto', maxLength: 40, dica: 'Como vocês chamam. Ex.: Cebola 26/27. Em branco, aparece pelos anos.' },
     { nome: 'descricao', rotulo: 'Descrição', tipo: 'texto', maxLength: 255 },
   ],
-  linha: (s) => ({ titulo: `Safra ${s.rotulo}`, subtitulo: s.descricao ?? undefined }),
+  linha: (s) => ({
+    titulo: `Safra ${s.rotulo}`,
+    // Com nome livre, mostra os anos de verdade logo abaixo.
+    subtitulo: s.nome ? `Anos: ${s.anoInicio === s.anoFim ? s.anoInicio : `${s.anoInicio} e ${s.anoFim}`}` : s.descricao ?? undefined,
+  }),
   paraFormulario: (s): Valores => ({
     anoInicio: s ? String(s.anoInicio) : String(new Date().getFullYear()),
     anoFim: s ? String(s.anoFim) : String(new Date().getFullYear() + 1),
+    nome: s?.nome ?? '',
     descricao: s?.descricao ?? '',
   }),
-  paraPayload: (v) => ({ anoInicio: num(v.anoInicio), anoFim: num(v.anoFim), descricao: vazioParaNulo(v.descricao ?? '') }),
+  paraPayload: (v) => ({
+    anoInicio: num(v.anoInicio), anoFim: num(v.anoFim),
+    nome: vazioParaNulo(v.nome ?? ''), descricao: vazioParaNulo(v.descricao ?? ''),
+  }),
 };
 
 export const culturas: Recurso<Cultura> = {

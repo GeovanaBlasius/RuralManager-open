@@ -16,7 +16,23 @@ class SafraTest {
 
     @Test
     void safraDeUmUnicoAnoCivil() {
-        assertThat(new Safra(null, 2025, 2025, null).getRotulo()).isEqualTo("2025/2025");
+        assertThat(new Safra(null, 2025, 2025, null).getRotulo()).isEqualTo("2025");
+    }
+
+    @Test
+    void rotuloMostraUmAnoOuOsDois() {
+        assertThat(Safra.rotulo(2026, 2026)).isEqualTo("2026");
+        assertThat(Safra.rotulo(2026, 2027)).isEqualTo("2026/2027");
+    }
+
+    @Test
+    void nomeLivreDoProdutorVemNoLugarDosAnos() {
+        Safra s = new Safra(null, 2026, 2027, null);
+        s.setNome("  Cebola 26/27 ");
+        assertThat(s.getRotulo()).isEqualTo("Cebola 26/27");
+        s.setNome(" ");
+        assertThat(s.getNome()).isNull();
+        assertThat(s.getRotulo()).isEqualTo("2026/2027");
     }
 
     @Test

@@ -27,7 +27,7 @@ export interface CadastroResponse {
 export interface Item { id: number; nome: string }
 export interface Unidade { id: number; nome: string; sigla: string; fatorKg: number | null }
 
-export interface Safra { id: number; anoInicio: number; anoFim: number; rotulo: string; descricao: string | null }
+export interface Safra { id: number; anoInicio: number; anoFim: number; nome: string | null; rotulo: string; descricao: string | null }
 export interface Cultura {
   id: number; safraId: number; safraRotulo: string; produtoId: number; produtoNome: string;
   variedade: string; areaHa: number; dataPlantio: string;
@@ -65,7 +65,12 @@ export interface Chamado {
 export interface ResumoSafra {
   safraId: number; rotulo: string; culturas: number; areaHa: number; custo: number; receita: number; lucro: number;
 }
-export interface Painel { totalSafras: number; custoTotal: number; receitaTotal: number; lucroTotal: number; safras: ResumoSafra[] }
+/** Ano oficial = ano da data da colheita. */
+export interface AnoDaColheita { ano: number; colheitas: number; receita: number }
+export interface Painel {
+  totalSafras: number; custoTotal: number; receitaTotal: number; lucroTotal: number; safras: ResumoSafra[];
+  porAnoDaColheita: AnoDaColheita[];
+}
 export interface DesempenhoCultura {
   culturaId: number; produto: string; variedade: string; areaHa: number; colhidoKg: number | null;
   possuiColheitaSemPeso: boolean; produtividadeKgHa: number | null; custo: number; custoPorHa: number;
@@ -76,8 +81,10 @@ export interface RelatorioSafra {
   safraId: number; rotulo: string; areaTotalHa: number; custoTotal: number; custoGeral: number;
   receitaTotal: number; lucro: number; margemPercentual: number;
   culturas: DesempenhoCultura[]; gastosPorCategoria: GastoPorCategoria[];
+  /** Anos das datas de colheita desta safra (o ano oficial de cada colheita). */
+  anosDaColheita: number[];
 }
 export interface EstoqueColheita {
-  colheitaId: number; produto: string; variedade: string; safra: string; dataColheita: string;
+  colheitaId: number; produto: string; variedade: string; safra: string; dataColheita: string; anoDaColheita: number;
   unidade: string; colhido: number; vendido: number; destinado: number; estoque: number;
 }
