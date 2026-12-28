@@ -160,6 +160,8 @@ cd frontend && npm run build && npm test    # front: build e testes
 - Regra de negócio nova vem com teste de integração (`src/test/java/.../*IT.java`).
 - Nos testes, use só dados inventados (`pessoa@exemplo.com`, CPFs de teste gerados).
 - O CI roda os mesmos testes e o CodeQL em cada PR. PR com o CI vermelho não é aprovado.
+- Atualização grande de dependência (versão major) vem num PR só dela, com o teste de ponta a ponta
+  descrito no PR. O Dependabot abre sozinho só as atualizações pequenas.
 
 ## 10. Documentar tudo o que mudou
 
