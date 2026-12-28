@@ -6,6 +6,12 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Java 25 e imagens do Docker
+- Java 21 → 25 (a versão LTS atual), no código, no Docker (`maven:3.9-eclipse-temurin-25` e `eclipse-temurin:25-jre`) e no CI.
+- Front: `node:22-alpine` → `node:26-alpine` (LTS atual) no build e `nginx:1.27-alpine` → `nginx:1.31-alpine` no site.
+
+### Atualizações pequenas e manutenção
+
 - Dependabot abre só as atualizações pequenas, agrupadas num PR por tipo; as grandes são feitas à mão, uma por vez e testadas.
 - GitHub Actions nas versões novas (checkout, setup-node, setup-java, upload-artifact e CodeQL v4).
 - Spring Boot 3.3.5 → 3.5.16 e springdoc 2.6 → 2.10.3 (correções de segurança; a 3.3 já não recebia mais).

@@ -63,7 +63,7 @@ nem no sistema publicado: use o seu ambiente local.
 
 ## 5. Preparar o ambiente
 
-Pré-requisitos: **Java 21**, **Maven 3.9+**, **Node 20+**, um **Postgres** (local ou um projeto
+Pré-requisitos: **Java 25**, **Maven 3.9+**, **Node 22.12+** (o Docker e o CI usam o Node 26), um **Postgres** (local ou um projeto
 gratuito seu no Supabase) e o **Docker** ligado para os testes de integração.
 
 ```bash
@@ -131,7 +131,7 @@ safra no mesmo ano. O formulário passa a aceitar os dois formatos.
 - Código simples primeiro. Comentário explica o **porquê**, não repete o que o código já diz.
 - Sem `System.out`, `console.log` ou código comentado esquecido no PR.
 
-**Back-end (Java 21, Spring Boot)**
+**Back-end (Java 25, Spring Boot)**
 
 - Pacotes por assunto em `src/main/java/br/com/ruralmanager/` (`producao`, `comercial`, `conta`…).
 - O produtor vem **só do token JWT**. Toda consulta filtra pelo dono, e recurso de outro produtor
