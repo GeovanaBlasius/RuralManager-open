@@ -6,7 +6,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
-- Dependabot agrupa as atualizações pequenas num PR por tipo; as grandes vêm uma por PR.
+- Dependabot abre só as atualizações pequenas, agrupadas num PR por tipo; as grandes são feitas à mão, uma por vez e testadas.
 - GitHub Actions nas versões novas (checkout, setup-node, setup-java, upload-artifact e CodeQL v4).
 - Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
   precisa manter o código aberto.

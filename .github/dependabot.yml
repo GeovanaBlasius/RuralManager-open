@@ -1,12 +1,16 @@
 # Avisa (com PR) quando sai versao nova das dependencias. As de seguranca chegam mesmo fora do agendamento.
-# Atualizacoes pequenas (minor e patch) chegam juntas num PR por tipo. As grandes (major) chegam uma
-# por PR, porque podem quebrar o sistema e precisam de teste proprio (veja CONTRIBUTING, secao 9).
+# So abre sozinho as atualizacoes pequenas (minor e patch), juntas num PR por tipo. As grandes (major)
+# podem quebrar o sistema: sao feitas a mao, uma por vez e com teste proprio (veja CONTRIBUTING, secao 9).
+# Os alertas de seguranca continuam aparecendo na aba Security, mesmo para versoes grandes.
 version: 2
 updates:
   - package-ecosystem: maven
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
     groups:
       maven-pequenas:
@@ -15,6 +19,9 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     open-pull-requests-limit: 5
     groups:
       npm-pequenas:
@@ -23,6 +30,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       actions:
         patterns: ["*"]
@@ -30,6 +40,9 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       imagens-api:
         patterns: ["*"]
@@ -37,6 +50,9 @@ updates:
     directory: /frontend
     schedule:
       interval: monthly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       imagens-front:
         patterns: ["*"]
