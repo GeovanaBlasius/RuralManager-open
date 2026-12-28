@@ -126,7 +126,7 @@ Guia curto para mandar para a família: [`docs/INSTALAR.md`](docs/INSTALAR.md).
 ## Pré-requisitos
 
 - JDK 21 e Maven 3.9+
-- Node 22+
+- Node 22.12+
 - Um Postgres (local ou Supabase); as tabelas são criadas pelo Flyway na subida
 - Docker, só para os testes de integração e para o `docker compose`
 
@@ -210,10 +210,10 @@ RuralManager
 | Spring Security (JWT HS256, BCrypt 12) | Autenticação stateless |
 | Spring Data JPA + Flyway | Acesso ao banco e migrations versionadas |
 | PostgreSQL 17 (Supabase) | Banco de dados |
-| React 18 + TypeScript + Vite | Interface |
+| React 18 + TypeScript 7 + Vite 8 | Interface |
 | TanStack Query + React Router 7 | Dados no front e navegação |
 | vite-plugin-pwa (Workbox) | Instalação e funcionamento offline |
-| JUnit 5 + Testcontainers + Vitest | Testes (com Postgres real) |
+| JUnit 5 + Testcontainers + Vitest 5 | Testes (com Postgres real) |
 | Docker + nginx + Render | Empacotamento e hospedagem |
 | GitHub Actions | CI e backup automático |
 

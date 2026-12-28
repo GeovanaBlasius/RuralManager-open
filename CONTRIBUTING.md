@@ -63,7 +63,7 @@ nem no sistema publicado: use o seu ambiente local.
 
 ## 5. Preparar o ambiente
 
-Pré-requisitos: **Java 21**, **Maven 3.9+**, **Node 20+**, um **Postgres** (local ou um projeto
+Pré-requisitos: **Java 21**, **Maven 3.9+**, **Node 22.12+**, um **Postgres** (local ou um projeto
 gratuito seu no Supabase) e o **Docker** ligado para os testes de integração.
 
 ```bash

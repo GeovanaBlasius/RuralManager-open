@@ -6,25 +6,6 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
-- Licença trocada de MIT para **GNU AGPL-3.0**: quem modificar e distribuir, ou publicar como site,
-  precisa manter o código aberto.
-- Guia de contribuição completo, modelos de issue e de PR, código de conduta, CODEOWNERS,
-  Dependabot e CodeQL.
-
-## 2026-12-28
-
-- E-mails de código de cadastro e de nova senha pela API do Gmail, sem precisar de domínio próprio.
-  O Resend continua como alternativa.
-- Páginas públicas de **Política de privacidade** e **Termos de uso**, abertas sem login.
-- LGPD: em **Mais > Seus dados**, o produtor baixa uma cópia de tudo e exclui a conta. Cadastros que
-  nunca confirmaram o e-mail são apagados sozinhos depois de 7 dias. Aceite dos termos no cadastro.
-- Banco: a V13 fecha o acesso público às tabelas pela API do provedor do banco.
-- Perfil **Suporte**, que só atende chamados. Chamados comuns viram issues no GitHub sem dados
-  pessoais (V14). Chamados sobre segurança ou dados pessoais ficam privados.
-
-## 2026-12-27
-
-- E-mail pelo Brevo (substituído pelo Gmail em 2026-12-28).
-- Backup automático do banco só liga quando a variável `BACKUP_ATIVO` está ativa.
-- Primeira versão aberta: safras, culturas, colheitas, gastos, saídas, clientes, vendas e
-  relatórios; app instalável no celular (PWA); lançamentos guardados sem internet.
+### Ferramentas do front atualizadas
+- Vite 5 → 8, @vitejs/plugin-react 4 → 6, Vitest 2 → 5, vite-plugin-pwa 0.20 → 2, TypeScript 5.6 → 7. Precisa de Node 22.12 ou mais novo.
+- `npm audit` das ferramentas caiu de 11 alertas (3 críticos) para 4 moderados, todos dentro do gerador do PWA usado só no build. O que vai para o navegador do usuário tem 0 alertas.
