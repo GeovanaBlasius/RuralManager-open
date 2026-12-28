@@ -143,6 +143,9 @@ export function AvisoPrivacidade() {
             Para pedir a exclusão da sua conta e dos seus dados, relate um chamado em <strong>Suporte</strong>,
             depois de entrar no sistema.
           </p>
+          <p style={{ marginTop: 12 }}>
+            Detalhes na <a href="/privacidade">Política de privacidade</a> e nos <a href="/termos">Termos de uso</a>.
+          </p>
           <button type="button" className="btn cheio" style={{ marginTop: 16 }} onClick={fechar}>Entendi</button>
         </Folha>
       )}

@@ -167,6 +167,9 @@ export function Entrar() {
           )}
         </div>
       </div>
+      <p className="links-legais">
+        <a href="/privacidade">Privacidade</a> · <a href="/termos">Termos de uso</a>
+      </p>
       <AvisoPrivacidade />
     </div>
   );
