@@ -69,7 +69,8 @@ O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13
 - 📊 **Painel e relatório da safra**: receita, custo, resultado, margem, custo/ha, receita/ha, produtividade kg/ha e retorno por cultura, com gráficos;
 - 📄 **Exportação**: planilha CSV (abre no Excel em português, protegida contra fórmulas injetadas) e PDF pelo botão "Salvar em PDF";
 - 👨‍👩‍👧 **Equipe**: o titular adiciona operadores (pai, cônjuge, filho, contador) que lançam dados na mesma conta;
-- 📶 **Sem internet**: gasto, colheita e saída lançados offline ficam no aparelho e são enviados sozinhos quando a conexão volta;
+- 📶 **Sem internet, com segurança**: gasto e colheita lançados sem sinal ficam no aparelho **cifrados** (AES-GCM, chave que não sai do aparelho), saem assim que o servidor confirma e não duplicam no reenvio. Funciona no navegador e instalado (instalado é mais garantido, principalmente no iPhone). Veja [docs/DADOS-NO-APARELHO.md](docs/DADOS-NO-APARELHO.md);
+- 🔒 **PIN do app** opcional, e sair da conta apaga deste aparelho tudo o que é da conta;
 - ☀️ **Tema claro** para ler no sol, tema escuro (padrão) ou automático pelo aparelho;
 - 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo"; a última safra e a última unidade usadas já vêm preenchidas, e com uma opção só ela já vem escolhida;
 - 📖 **Guia de uso** em **Mais > Guia de uso**, com o que pôr em cada campo, que abre sem internet;

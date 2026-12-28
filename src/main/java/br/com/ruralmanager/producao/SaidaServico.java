@@ -11,6 +11,7 @@ import br.com.ruralmanager.producao.ProducaoDtos.SaidaRequest;
 import br.com.ruralmanager.producao.ProducaoDtos.SaidaResponse;
 import br.com.ruralmanager.seguranca.ContextoUsuario;
 import java.math.BigDecimal;
+import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,13 +55,24 @@ public class SaidaServico {
 
     @Transactional
     public SaidaResponse criar(SaidaRequest req) {
+        return criar(req, null);
+    }
+
+    /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve a saida ja salva. */
+    @Transactional
+    public SaidaResponse criar(SaidaRequest req, UUID chaveEnvio) {
+        if (chaveEnvio != null) {
+            var ja = saidas.findByChaveEnvioAndColheita_Cultura_Safra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            if (ja.isPresent()) return SaidaResponse.de(ja.get());
+        }
         Colheita colheita = colheitas.buscarTravando(req.colheitaId());
         Destino destino = destino(req.destinoId());
         validar(colheita, req);
         BigDecimal outros = itens.totalVendido(colheita.getId()).add(saidas.totalDestinado(colheita.getId()));
         exigirEstoque(colheita, outros, req.quantidade());
-        return SaidaResponse.de(saidas.save(
-                new Saida(colheita, destino, req.quantidade(), req.dataSaida(), req.observacao())));
+        Saida nova = new Saida(colheita, destino, req.quantidade(), req.dataSaida(), req.observacao());
+        nova.setChaveEnvio(chaveEnvio);
+        return SaidaResponse.de(saidas.save(nova));
     }
 
     @Transactional

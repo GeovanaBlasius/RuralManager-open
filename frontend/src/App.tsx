@@ -6,6 +6,7 @@ import { Entrar } from './pages/Entrar';
 import { Equipe } from './pages/Equipe';
 import { Estoque } from './pages/Estoque';
 import { Guia } from './pages/Guia';
+import { ConfigurarPin } from './pages/ConfigurarPin';
 import { Mais } from './pages/Mais';
 import { Painel } from './pages/Painel';
 import { Privacidade, Termos } from './pages/Legal';
@@ -43,6 +44,7 @@ export function App() {
         <Route path="suporte" element={<CrudPagina recurso={suporte} />} />
         <Route path="mais" element={<Mais />} />
         <Route path="guia" element={<Guia />} />
+        <Route path="pin" element={<ConfigurarPin />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

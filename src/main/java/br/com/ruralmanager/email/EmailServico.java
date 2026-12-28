@@ -1,5 +1,6 @@
 package br.com.ruralmanager.email;
 
+import br.com.ruralmanager.comum.Mascara;
 import java.util.Locale;
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -50,7 +51,7 @@ public class EmailServico {
     /** @return true se o provedor aceitou o envio; false se nao ha provedor ou o envio falhou. */
     public boolean enviar(String destinatario, String assunto, String corpoHtml) {
         if (transporte == null) {
-            log.warn("Envio de e-mail nao configurado; e-mail '{}' para {} NAO foi enviado.", assunto, destinatario);
+            log.warn("Envio de e-mail nao configurado; e-mail '{}' para {} NAO foi enviado.", assunto, Mascara.email(destinatario));
             return false;
         }
         return transporte.enviar(destinatario, assunto, corpoHtml);

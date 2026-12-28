@@ -3,6 +3,9 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { AvisosDeConexao } from './AvisosDeConexao';
 import { Icones } from './componentes';
+import { useOpcoes } from '../lib/fontes';
+import { BloqueioPin } from './BloqueioPin';
+import { BotaoSair } from './BotaoSair';
 
 const PRINCIPAIS: { para: string; rotulo: string; icone: ReactNode; fim?: boolean }[] = [
   { para: '/', rotulo: 'Início', icone: Icones.inicio, fim: true },
@@ -20,6 +23,7 @@ const SECUNDARIOS: { para: string; rotulo: string; icone: ReactNode; grupo: stri
   { para: '/saidas', rotulo: 'Outras saídas', icone: Icones.saida, grupo: 'Operação' },
   { para: '/estoque', rotulo: 'Estoque', icone: Icones.estoque, grupo: 'Operação' },
   { para: '/guia', rotulo: 'Guia de uso', icone: Icones.guia, grupo: 'Conta' },
+  { para: '/pin', rotulo: 'PIN do app', icone: Icones.cadeado, grupo: 'Conta' },
   { para: '/suporte', rotulo: 'Suporte', icone: Icones.suporte, grupo: 'Conta' },
 ];
 
@@ -39,10 +43,20 @@ export function destinoVoltar(pathname: string): { para: string; rotulo: string 
   return null;
 }
 
+/**
+ * Busca as listas de escolha ao abrir o app com internet. Assim, se o sinal cair na roca, o formulario de
+ * gasto e de colheita ainda abre com as safras, culturas, categorias e unidades (guardadas cifradas).
+ */
+function PreCarregarListas() {
+  useOpcoes('safras'); useOpcoes('culturas'); useOpcoes('categorias'); useOpcoes('unidades'); useOpcoes('destinos');
+  return null;
+}
+
 export function Layout() {
-  const { sessao, sair } = useAuth();
+  const { sessao } = useAuth();
   const { pathname } = useLocation();
   const ehProdutor = sessao?.usuario.perfil === 'PRODUTOR';
+  const ehProdutorOuOperador = ehProdutor || sessao?.usuario.perfil === 'OPERADOR';
   // ADMIN e SUPORTE atendem os chamados e nao tem produtor: so o painel de suporte no menu.
   const ehAdmin = sessao?.usuario.perfil === 'ADMIN' || sessao?.usuario.perfil === 'SUPORTE';
   const principais = ehAdmin ? ADMIN_LINKS : PRINCIPAIS;
@@ -54,6 +68,7 @@ export function Layout() {
   const grupos = ['Cadastros', 'Operação', 'Conta'];
 
   return (
+    <BloqueioPin>
     <div className="app">
       <a href="#conteudo" className="pular-para-conteudo">Pular para o conteúdo</a>
       <nav className="nav-lateral" aria-label="Menu">
@@ -77,7 +92,7 @@ export function Layout() {
         })}
         <div className="rodape-nav">
           <div className="quem" title={sessao?.usuario.email}>{sessao?.usuario.nome}</div>
-          <button type="button" className="btn secundario" onClick={sair}>Sair</button>
+          <BotaoSair className="btn secundario" />
         </div>
       </nav>
 
@@ -92,6 +107,7 @@ export function Layout() {
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1}>
           <AvisosDeConexao />
+          {ehProdutorOuOperador && <PreCarregarListas />}
           <Outlet />
         </main>
       </div>
@@ -102,5 +118,6 @@ export function Layout() {
         ))}
       </nav>
     </div>
+    </BloqueioPin>
   );
 }

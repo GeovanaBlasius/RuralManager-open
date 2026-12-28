@@ -116,7 +116,7 @@ public class SegurancaConfig {
         CorsConfiguration c = new CorsConfiguration();
         c.setAllowedOrigins(props.corsOrigens() == null ? List.of() : props.corsOrigens());
         c.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        c.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        c.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
         c.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource origem = new UrlBasedCorsConfigurationSource();
         origem.registerCorsConfiguration("/api/**", c);

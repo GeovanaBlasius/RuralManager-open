@@ -81,6 +81,10 @@ public class PublicadorDeIssues {
                 conhecidos.add(c.getUsuario().getProdutor().getNome());
                 conhecidos.add(c.getUsuario().getProdutor().getCpf());
                 conhecidos.add(c.getUsuario().getProdutor().getTelefone());
+                // Clientes e pessoas da equipe tambem sao gente: o nome deles nao vai para o GitHub.
+                Long pid = c.getUsuario().getProdutor().getId();
+                conhecidos.addAll(jdbc.queryForList("SELECT nome FROM cliente WHERE produtor_id = ?", String.class, pid));
+                conhecidos.addAll(jdbc.queryForList("SELECT nome FROM usuario WHERE produtor_id = ?", String.class, pid));
             }
             String titulo = "[Suporte] " + Anonimizador.limpar(c.getTitulo(), conhecidos);
             String corpo = "Chamado #" + c.getId() + " aberto pelo app do RuralManager.\n\n"

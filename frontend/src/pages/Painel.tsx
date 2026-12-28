@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api } from '../api/client';
+import { api, ApiError } from '../api/client';
 import type { Painel as PainelDados } from '../api/types';
 import { useAuth } from '../auth';
 import { moeda, numero } from '../lib/formato';
@@ -67,13 +67,25 @@ export function Painel() {
   const nome = sessao?.usuario.nome.split(' ')[0] ?? '';
   // Conta sem nenhuma safra: so os tres botoes, maiores, e o primeiro passo. Numeros zerados e lista vazia nao ajudam.
   const primeiraVez = q.data?.safras.length === 0;
+  // Sem sinal os numeros nao vem (nada da API fica guardado no aparelho), mas lancar continua possivel.
+  const semInternet = !q.data && q.error instanceof ApiError && q.error.status === 0;
 
   return (
     <>
       <div className="cabecalho-pagina"><h1>Olá, {nome}</h1></div>
 
       {q.isLoading && <Carregando />}
-      <MensagemErro erro={q.error} />
+      {semInternet ? (
+        <>
+          <nav className="atalhos" aria-label="Lançar sem internet">
+            <Link to="/gastos?novo=1">{Icones.gasto}Gasto</Link>
+            <Link to="/colheitas?novo=1">{Icones.colheita}Colheita</Link>
+          </nav>
+          <div className="passo-antes" role="status">
+            <p>Sem internet. Gasto e colheita ficam guardados no aparelho e vão sozinhos quando o sinal voltar.</p>
+          </div>
+        </>
+      ) : <MensagemErro erro={q.error} />}
 
       {q.data && <Lancar dados={q.data} primeiraVez={primeiraVez} />}
 

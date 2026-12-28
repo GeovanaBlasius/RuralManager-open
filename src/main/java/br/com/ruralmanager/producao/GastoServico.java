@@ -9,6 +9,7 @@ import br.com.ruralmanager.comum.RegraDeNegocioException;
 import br.com.ruralmanager.producao.ProducaoDtos.GastoRequest;
 import br.com.ruralmanager.producao.ProducaoDtos.GastoResponse;
 import br.com.ruralmanager.seguranca.ContextoUsuario;
+import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -61,12 +62,23 @@ public class GastoServico {
 
     @Transactional
     public GastoResponse criar(GastoRequest req) {
+        return criar(req, null);
+    }
+
+    /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve o gasto ja salvo. */
+    @Transactional
+    public GastoResponse criar(GastoRequest req, UUID chaveEnvio) {
+        if (chaveEnvio != null) {
+            var ja = gastos.findByChaveEnvioAndSafra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            if (ja.isPresent()) return GastoResponse.de(ja.get());
+        }
         Safra safra = safras.buscar(req.safraId());
         Vinculos v = vinculos(safra, req);
         validarData(safra, req);
         CategoriaGasto cat = categoria(req.categoriaGastoId());
         Gasto g = new Gasto(safra, v.cultura(), v.colheita(), cat,
                 descricaoOuCategoria(req.descricao(), cat), req.valor(), req.dataGasto());
+        g.setChaveEnvio(chaveEnvio);
         return GastoResponse.de(gastos.save(g));
     }
 

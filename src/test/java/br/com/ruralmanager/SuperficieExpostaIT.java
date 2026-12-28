@@ -31,6 +31,12 @@ class SuperficieExpostaIT extends IntegrationTestBase {
     }
 
     @Test
+    void enderecoQueNaoExisteDa404ENao500() {
+        var s = cadastrar("Produtor 404", null, "p404." + System.nanoTime() + "@teste.com", "senhaSegura123");
+        assertThat(get("/api/nao-existe", s.token(), String.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
+    @Test
     void nemLogadoEnxergaActuatorOuSwagger() {
         var s = cadastrar("Produtor Superficie", null, "superficie." + System.nanoTime() + "@teste.com", "senhaSegura123");
         for (String caminho : NAO_DEVEM_EXISTIR) {

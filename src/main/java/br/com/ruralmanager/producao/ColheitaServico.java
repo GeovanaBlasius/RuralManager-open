@@ -11,6 +11,7 @@ import br.com.ruralmanager.producao.ProducaoDtos.ColheitaRequest;
 import br.com.ruralmanager.producao.ProducaoDtos.ColheitaResponse;
 import br.com.ruralmanager.seguranca.ContextoUsuario;
 import java.math.BigDecimal;
+import java.util.UUID;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -80,10 +81,25 @@ public class ColheitaServico {
 
     @Transactional
     public ColheitaResponse criar(ColheitaRequest req) {
+        return criar(req, null);
+    }
+
+    /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve a colheita ja salva. */
+    @Transactional
+    public ColheitaResponse criar(ColheitaRequest req, UUID chaveEnvio) {
+        if (chaveEnvio != null) {
+            var ja = colheitas.findByChaveEnvioAndCultura_Safra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            if (ja.isPresent()) {
+                Long id = ja.get().getId();
+                return ColheitaResponse.de(ja.get(), itens.totalVendido(id), saidas.totalDestinado(id));
+            }
+        }
         Cultura cultura = culturas.buscar(req.culturaId());
         UnidadeMedida unidade = unidade(req.unidadeMedidaId());
         validarData(cultura, req);
-        Colheita c = colheitas.save(new Colheita(cultura, unidade, req.quantidade(), req.dataColheita()));
+        Colheita nova = new Colheita(cultura, unidade, req.quantidade(), req.dataColheita());
+        nova.setChaveEnvio(chaveEnvio);
+        Colheita c = colheitas.save(nova);
         return ColheitaResponse.de(c, BigDecimal.ZERO, BigDecimal.ZERO);
     }
 

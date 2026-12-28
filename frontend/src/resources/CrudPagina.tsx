@@ -6,6 +6,7 @@ import type { Pagina } from '../api/types';
 import { CampoForm, CartaoVazio, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
 import { useAuth } from '../auth';
 import { oQueVaiJunto, type PreviaExclusao } from '../lib/exclusao';
+import { cofreDoAparelho } from '../lib/cofre';
 import { ehBuscavel, useOpcoes, type FonteBuscavel } from '../lib/fontes';
 import { enfileirar, RECURSOS_NA_FILA } from '../lib/filaOffline';
 import { SelecaoBusca } from '../ui/SelecaoBusca';
@@ -195,11 +196,11 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
         // So para criacoes que nao dependem de outro registro ainda nao enviado.
         const offline = e instanceof ApiError && e.status === 0 && !navigator.onLine;
         if (offline && sessao && RECURSOS_NA_FILA.has(recurso.chave) && !aninhado) {
-          enfileirar(window.localStorage, {
+          await enfileirar(window.localStorage, cofreDoAparelho, {
             usuarioId: sessao.usuario.id,
             caminho: recurso.caminho,
             corpo: recurso.paraPayload(valores),
-            rotulo: `${recurso.singular[0].toUpperCase()}${recurso.singular.slice(1)}: ${valores.descricao || valores.dataGasto || valores.dataColheita || valores.dataSaida || 'novo'}`,
+            rotulo: `${nomeSingular}: ${valores.descricao || (valores.valor ? `R$ ${valores.valor}` : '') || (valores.quantidade ? `${valores.quantidade}` : '') || 'novo'}`,
           });
           return undefined;
         }

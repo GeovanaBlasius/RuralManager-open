@@ -6,6 +6,19 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Dados no aparelho e sem internet
+- Lançamentos feitos sem internet agora ficam **cifrados** no aparelho (antes, em texto aberto) e somem sozinhos após 7 dias sem envio. O app avisa quando faltam poucos dias.
+- Reenvio sem duplicar: cada lançamento offline leva uma chave única (`Idempotency-Key`, migração V17).
+- O formulário de gasto e de colheita abre sem sinal, com as listas de escolha guardadas cifradas (só nomes e ids).
+- O Início abre sem internet com os botões de gasto e colheita.
+- Sessão vencida sem internet: o app continua lançando e pede login quando o sinal volta, sem perder a fila.
+- **Sair da conta apaga tudo deste aparelho**, e avisa antes se ainda houver lançamento não enviado.
+- **PIN do app** opcional (Mais > PIN do app): só um resumo do PIN fica guardado; 5 erros saem da conta.
+- Respostas da API nunca vão para o cache do navegador (`cache: no-store` além do `Cache-Control` do servidor).
+- Logs sem dado pessoal: e-mail mascarado e, em conflito de dado duplicado, só o nome da regra (antes saía o CPF).
+- Issues automáticas do suporte também tiram nomes de clientes e da equipe.
+- Endereço da API que não existe responde 404 (antes 500, com a pilha inteira no log).
+
 ### Início, cadastros e exclusão
 - Início com a ordem do dia a dia: **Gasto** sempre ativo; **Colheita** e **Venda** ficam em cinza até
   existir o que elas precisam e, ao tocar, dizem o que cadastrar antes e levam direto para lá.
