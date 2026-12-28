@@ -11,6 +11,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - Lançar gasto não cadastra mais safra ou cultura no meio do caminho: se falta a safra, o formulário
   avisa e leva para o cadastro dela. Os campos de cultura e colheita vêm por último e são opcionais.
 - Colheita sem cultura cadastrada avisa o que falta. Com uma safra só, ela já vem escolhida.
+- Cultura: primeiro escolhe a cultura na lista (Cebola, Milho…), depois escreve a variedade.
 - Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
 
 ## 2026-12-28 (tarde)

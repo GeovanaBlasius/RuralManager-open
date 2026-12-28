@@ -41,11 +41,11 @@ export const culturas: Recurso<Cultura> = {
   campos: [
     { nome: 'safraId', rotulo: 'Safra', tipo: 'selecao', fonte: 'safras', obrigatorio: true, travadoAoEditar: true,
       antes: { texto: 'Cadastre a safra antes.', botao: 'Cadastrar safra', para: '/safras?novo=1' } },
-    { nome: 'produtoId', rotulo: 'Produto', tipo: 'selecao', fonte: 'produtos', obrigatorio: true,
-       },
+    // Primeiro escolhe a cultura na lista (Cebola, Milho...) e depois escreve a variedade.
+    { nome: 'produtoId', rotulo: 'Cultura', tipo: 'selecao', fonte: 'produtos', obrigatorio: true },
     { nome: 'variedade', rotulo: 'Variedade', tipo: 'texto', obrigatorio: true, maxLength: 60,
-      dica: 'Ex.: Valessul' },
-    { nome: 'areaHa', rotulo: 'Área plantada (hectares)', tipo: 'numero', obrigatorio: true },
+      dica: 'Ex.: Crioula, Bola Precoce' },
+    { nome: 'areaHa', rotulo: 'Área (hectares)', tipo: 'numero', obrigatorio: true },
     { nome: 'dataPlantio', rotulo: 'Data do plantio', tipo: 'data', obrigatorio: true },
   ],
   linha: (c) => ({
