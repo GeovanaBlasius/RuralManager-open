@@ -34,7 +34,7 @@ class SafraFormatosIT extends IntegrationTestBase {
 
         // Repetir a de um ano so e recusado, com o rotulo certo na mensagem.
         var repetida = post("/api/safras", produtor.token(), new SafraRequest(ano, ano, null), Map.class);
-        assertThat(repetida.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(repetida.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(String.valueOf(repetida.getBody().get("detail"))).contains("safra " + ano + ".");
 
         // Plantio no ano seguinte cabe na safra de dois anos, mas nao na de um ano so.
@@ -43,7 +43,7 @@ class SafraFormatosIT extends IntegrationTestBase {
         var naUmAno = new CulturaRequest(umAno.getBody().id(), produtoId, "Verao", new BigDecimal("2"), plantioAnoSeguinte);
         var naDoisAnos = new CulturaRequest(doisAnos.getBody().id(), produtoId, "Verao", new BigDecimal("2"), plantioAnoSeguinte);
         assertThat(post("/api/culturas", produtor.token(), naUmAno, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         var cultura = post("/api/culturas", produtor.token(), naDoisAnos, CulturaResponse.class);
         assertThat(cultura.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 

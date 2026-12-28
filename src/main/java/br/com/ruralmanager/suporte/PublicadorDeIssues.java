@@ -1,6 +1,6 @@
 package br.com.ruralmanager.suporte;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -96,7 +96,7 @@ public class PublicadorDeIssues {
             if (resp == null || !resp.hasNonNull("number")) {
                 throw new IllegalStateException("resposta sem número da issue");
             }
-            c.registrarIssue(resp.get("number").asInt(), resp.path("html_url").asText(null));
+            c.registrarIssue(resp.get("number").asInt(), resp.path("html_url").asString(null));
             log.info("Chamado {} virou a issue #{}.", c.getId(), c.getGithubIssueNumero());
         } catch (Exception e) {
             // Volta a ficar pendente; a tarefa agendada tenta de novo. Sem corpo da resposta no log.
