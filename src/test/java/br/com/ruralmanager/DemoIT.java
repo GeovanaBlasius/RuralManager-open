@@ -24,7 +24,7 @@ class DemoIT extends IntegrationTestBase {
     void cargaExigeConfirmacao() {
         var s = cadastrar("Demo Sem Confirmar", null, "demo.sc." + System.nanoTime() + "@teste.com", "senhaSegura123");
         var resp = post("/api/demo/carregar", s.token(), new CarregarRequest(false), Object.class);
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(get("/api/demo", s.token(), Estado.class).getBody().jaCarregado()).isFalse();
     }
 
