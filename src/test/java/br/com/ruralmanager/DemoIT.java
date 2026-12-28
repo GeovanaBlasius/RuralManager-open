@@ -16,7 +16,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.TestPropertySource;
 
-/** Carga dos dados de exemplo do trabalho: liberada por configuracao, confirmada, idempotente. */
+/** Carga dos dados de exemplo: liberada por configuracao, confirmada, idempotente. */
 @TestPropertySource(properties = "rm.demo.habilitado=true")
 class DemoIT extends IntegrationTestBase {
 

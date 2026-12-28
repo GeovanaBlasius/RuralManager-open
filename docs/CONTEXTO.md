@@ -1,12 +1,12 @@
 # Contexto do projeto RuralManager
 
 ## Origem
-Projeto de **Geovana Blasius**, que começou como trabalho de **Banco de Dados I** (Instituto Federal Catarinense, Rio do Sul). Cenário: pequenos e médios produtores controlam safras, gastos e vendas em cadernos/planilhas; o RuralManager centraliza isso.
+Projeto de **Geovana Blasius**, que começou como uma modelagem de banco de dados. Cenário: pequenos e médios produtores controlam safras, gastos e vendas em cadernos/planilhas; o RuralManager centraliza isso.
 
 ## Fases
-1. **Modelagem** — enunciado, regras de negócio e DER da disciplina (material acadêmico, fora deste repositório).
-2. **Implementação em MySQL** — script e consultas SQL da disciplina (também fora deste repositório).
-3. **Protótipo** em Java + MySQL (POO I) — fora deste repositório.
+1. **Modelagem** — especificação, regras de negócio e DER (fora deste repositório).
+2. **Implementação em MySQL** — script e consultas SQL (também fora deste repositório).
+3. **Protótipo** em Java + MySQL — fora deste repositório.
 4. **Aplicação real** (este repositório) — Spring Boot + Postgres/Supabase + PWA.
 
 ## Entidades (13 + usuário)
@@ -24,7 +24,7 @@ Produtor (CPF único, validado), Usuario (login; ADMIN sem produtor, demais vinc
 - Produtor = identidade do usuário (multi-tenant); produtor sempre vem do token.
 - Banco migrado de MySQL para **Supabase/Postgres**; migrations versionadas pelo Flyway.
 
-## Diferenças entre o schema acadêmico (MySQL) e o da aplicação (Postgres)
+## Diferenças entre o schema original (MySQL) e o da aplicação (Postgres)
 - Tabela `usuario` e `produtor_id` em todas as tabelas de dono; IDENTITY/NUMERIC no lugar de AUTO_INCREMENT/DECIMAL; CHECKs com regex `~`; colunas de auditoria; RLS ligado.
 - Regras que triggers faziam no MySQL passaram para a camada de serviço Java onde o banco não consegue expressá-las.
 

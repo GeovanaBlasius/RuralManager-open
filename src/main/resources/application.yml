@@ -65,7 +65,7 @@ rm:
     # Recebe o aviso privado de chamado de seguranca (que nunca vira issue).
     aviso-email: ${RM_SUPORTE_AVISO_EMAIL:${RM_ADMIN_EMAIL:}}
   demo:
-    habilitado: ${RM_DEMO_HABILITADO:false}   # true libera a carga dos dados de exemplo do trabalho (so dev/demonstracao)
+    habilitado: ${RM_DEMO_HABILITADO:false}   # true libera a carga dos dados de exemplo (so dev/demonstracao)
   email:
     # gmail, resend ou vazio (auto: usa o Gmail se configurado, senao o Resend). Passo a passo em docs/EMAIL.md.
     provedor: ${RM_EMAIL_PROVEDOR:}

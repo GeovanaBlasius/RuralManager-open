@@ -1,14 +1,14 @@
-# Regras de negócio: do enunciado ao código
+# Regras de negócio: da especificação ao código
 
-Mapa das regras do enunciado da disciplina de Banco de Dados I (RN01 a RN14, numeradas no
-próprio enunciado) e das demais regras de validação descritas na mesma seção, numeradas
+Mapa das regras da especificação original (RN01 a RN14, numeradas na
+própria especificação) e das demais regras de validação descritas na mesma seção, numeradas
 aqui a partir de RN15 para ficarem rastreáveis. Para cada uma: onde o banco garante
 (migração/constraint), onde o serviço Java garante, e qual teste cobre.
 
 Legenda de teste: **✅** coberto hoje: `❌` sem teste ainda (ver item de testes de
 integração — Testcontainers).
 
-## Regras de relacionamento (RN01–RN14, numeração do enunciado)
+## Regras de relacionamento (RN01–RN14, numeração da especificação)
 
 | RN | Resumo | Garantido no banco | Garantido no serviço | Teste |
 |---|---|---|---|---|
@@ -27,13 +27,13 @@ integração — Testcontainers).
 | RN13 | Cliente 1:N Fatura | `fk_fatura_cliente` (V6) | `FaturaServico.criar` | ✅ indireto: `IsolamentoEntreProdutoresIT` (monta o cenário pela API) |
 | RN14 | Fatura 1:N ItemFatura | `fk_item_fatura` + `uk_item_fatura_unico` (V6) | `FaturaServico.gravarItens` | ✅ indireto: `IsolamentoEntreProdutoresIT` (monta o cenário pela API) |
 
-Além das 14 relações, o enunciado pede duas chaves estrangeiras **compostas** que o MySQL
-do trabalho tinha e que a V11 reproduziu no Postgres: `gasto(safra_id, cultura_id) →
+Além das 14 relações, a especificação pede duas chaves estrangeiras **compostas** que o MySQL
+original tinha e que a V11 reproduziu no Postgres: `gasto(safra_id, cultura_id) →
 cultura(safra_id, id)` e `gasto(cultura_id, colheita_id) → colheita(cultura_id, id)`, as
 duas com `MATCH SIMPLE` (permite `cultura_id`/`colheita_id` nulos). Antes eram garantidas
 só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 
-## Demais regras de validação (descritas no enunciado, não numeradas lá)
+## Demais regras de validação (descritas na especificação, não numeradas lá)
 
 | RN | Resumo | Garantido no banco | Garantido no serviço | Teste |
 |---|---|---|---|---|
@@ -51,11 +51,11 @@ só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
 | RN26 | Cliente: CPF/CNPJ único e validado quanto ao formato | `uk_cliente_documento`, `ck_cliente_documento` (V6) | `Documentos.cpfOuCnpjValido`, `ClienteServico.documento` | ✅ `DocumentosTest` |
 | RN27 | Fatura: data da compra não futura | sem CHECK (regra de serviço) | `FaturaServico.criar` | ❌ |
 | RN28 | Item da fatura: quantidade e preço unitário > 0 | `ck_item_quantidade`, `ck_item_preco` (V6) | — | ❌ |
-| RN29 (do sistema, não do enunciado) | Cadastro novo só entra após confirmar o código de 6 dígitos enviado ao e-mail; cadastro pendente não segura CPF nem e-mail | colunas `email_verificado`, `codigo_verificacao_*` (V12) | `AuthService.cadastrar/verificarEmail/reenviarCodigo` | ✅ `AutenticacaoIT` |
+| RN29 (do sistema, não da especificação) | Cadastro novo só entra após confirmar o código de 6 dígitos enviado ao e-mail; cadastro pendente não segura CPF nem e-mail | colunas `email_verificado`, `codigo_verificacao_*` (V12) | `AuthService.cadastrar/verificarEmail/reenviarCodigo` | ✅ `AutenticacaoIT` |
 
-### Diferença proposital da RN26 em relação ao enunciado
+### Diferença proposital da RN26 em relação à especificação
 
-O enunciado original pede CPF/CNPJ do cliente **único no sistema inteiro** (ele não previa
+A especificação original pede CPF/CNPJ do cliente **único no sistema inteiro** (ele não previa
 múltiplos produtores usando o mesmo banco). Na aplicação real, cada produtor é uma conta
 isolada (multi-tenant), e dois produtores diferentes podem muito bem vender para o mesmo
 comprador sem que um veja o cadastro do outro. Por isso a unicidade virou **por produtor**
@@ -69,7 +69,7 @@ integração (inclui `BuscaIT`: busca por nome nas listas de clientes e colheita
 (`IsolamentoEntreProdutoresIT`), estoque e venda concorrente (`EstoqueEConcorrenciaIT`),
 regras de data (`RegrasDeDataIT`), login, recuperação de senha e limitador de tentativas
 (`AutenticacaoIT`), perfis ADMIN/PRODUTOR/OPERADOR (`PerfisIT`) e o contrato do relatório com os
-números do trabalho (`RelatorioContratoIT`: soja 18,5 ha, 620 sc60, 2.010,81 kg/ha). `mvn test`
+números da modelagem original (`RelatorioContratoIT`: soja 18,5 ha, 620 sc60, 2.010,81 kg/ha). `mvn test`
 roda tudo (precisa do Docker ligado).
 
 Ainda sem teste dedicado: RN11 (chaves compostas da V11, hoje só exercitadas indiretamente),

@@ -6,6 +6,9 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Documentação
+- Textos do projeto sem a menção à instituição de ensino e ao curso de origem.
+
 ### Início e notebook
 - Início com os botões grandes de gasto, colheita e venda sempre. Depois da primeira safra o cartão branco some, e os números e as safras sobem para o lugar dele. Um botão cinza mostra o aviso só quando tocado.
 - Notebook: o menu lateral cabe inteiro numa tela de 768 px (Suporte, Equipe e Sair aparecem sem rolar), "Nesta safra" em quatro blocos lado a lado e os botões do cartão branco e de excluir com tamanho de botão.

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 
 /**
- * Regras de data que o enunciado pede e que o banco nao expressa sozinho (dependem de
+ * Regras de data que a especificacao pede e que o banco nao expressa sozinho (dependem de
  * comparar com outra linha/tabela): plantio dentro da safra e nao futuro; colheita >=
  * plantio e nao futura; saida/venda >= colheita e nao futura.
  */
