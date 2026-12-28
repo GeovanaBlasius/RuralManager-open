@@ -73,7 +73,7 @@ O projeto nasceu na disciplina de **Banco de Dados I** (modelagem completa de 13
 - ☀️ **Tema claro** para ler no sol, tema escuro (padrão) ou automático pelo aparelho;
 - 🔎 Busca em colheitas e clientes, filtros por safra, avisos de "salvo"; a última safra e a última unidade usadas já vêm preenchidas, e com uma opção só ela já vem escolhida;
 - 📖 **Guia de uso** em **Mais > Guia de uso**, com o que pôr em cada campo, que abre sem internet;
-- 📅 **Ano oficial pela colheita**: o painel mostra colheitas e receita pelo ano em que cada colheita foi feita;
+- 📅 **Ano oficial pela colheita**: o relatório da safra e o CSV mostram o ano em que cada colheita foi feita;
 - 📲 **Instalável** no Android, iPhone, Windows, Mac e Linux, com atalhos no ícone (lançar gasto, colheita, venda);
 - 🔐 Login com confirmação de e-mail (enviado pela API do Gmail ou pelo Resend) e recuperação de senha;
 - 🆘 **Suporte**: o usuário abre chamados; a conta de suporte e o administrador atendem num painel. Chamados comuns viram issue no GitHub **sem dados pessoais**; os de segurança ficam só no painel;
