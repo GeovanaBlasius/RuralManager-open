@@ -1,6 +1,11 @@
 spring:
   application:
     name: ruralmanager
+  jackson:
+    deserialization:
+      # O Jackson 3 (Spring Boot 4) passou a recusar null em campo primitivo (boolean, int). O app sempre
+      # tratou null como o valor padrao (false, 0); continua assim para nao quebrar clientes antigos.
+      fail-on-null-for-primitives: false
   datasource:
     # Credenciais SEMPRE por variavel de ambiente. Nunca escreva a senha aqui.
     # Supabase: Project Settings > Database > Connection string (JDBC).

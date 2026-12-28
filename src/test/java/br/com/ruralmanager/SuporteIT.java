@@ -7,8 +7,8 @@ import br.com.ruralmanager.suporte.ChamadoDtos.ChamadoResponse;
 import br.com.ruralmanager.usuario.PerfilUsuario;
 import br.com.ruralmanager.usuario.Usuario;
 import br.com.ruralmanager.usuario.UsuarioRepository;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -107,10 +107,10 @@ class SuporteIT extends IntegrationTestBase {
         assertThat(TOKENS).containsExactly("Bearer token-de-teste");
         JsonNode issue = ISSUES.get(0);
         String tudo = issue.toString();
-        assertThat(issue.path("title").asText()).isEqualTo("[Suporte] Venda não salva");
+        assertThat(issue.path("title").asString()).isEqualTo("[Suporte] Venda não salva");
         assertThat(tudo).contains("Ao salvar a venda dá erro.");
         assertThat(tudo).doesNotContain("Maria", "Souza", "99123", emailProdutor);
-        assertThat(issue.path("labels").get(0).asText()).isEqualTo("suporte");
+        assertThat(issue.path("labels").get(0).asString()).isEqualTo("suporte");
 
         ChamadoResponse doUsuario = meus(produtor).get(0);
         assertThat(doUsuario.sensivel()).isFalse();

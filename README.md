@@ -4,8 +4,8 @@
 
 <p align="center">
 
-![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6DB33F?logo=springboot)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17%20(Supabase)-336791?logo=postgresql)
 ![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?logo=pwa)
@@ -128,8 +128,8 @@ Guia curto para mandar para a família: [`docs/INSTALAR.md`](docs/INSTALAR.md).
 
 ## Pré-requisitos
 
-- JDK 21 e Maven 3.9+
-- Node 22+
+- JDK 25 e Maven 3.9+
+- Node 22.12+ (o Docker e o CI usam o Node 26)
 - Um Postgres (local ou Supabase); as tabelas são criadas pelo Flyway na subida
 - Docker, só para os testes de integração e para o `docker compose`
 
@@ -209,14 +209,14 @@ RuralManager
 
 | Tecnologia | Finalidade |
 | --- | --- |
-| Java 21 + Spring Boot 3.3 | API REST |
+| Java 25 + Spring Boot 4.2 | API REST |
 | Spring Security (JWT HS256, BCrypt 12) | Autenticação stateless |
 | Spring Data JPA + Flyway | Acesso ao banco e migrations versionadas |
 | PostgreSQL 17 (Supabase) | Banco de dados |
-| React 18 + TypeScript + Vite | Interface |
+| React 19 + TypeScript 7 + Vite 8 | Interface |
 | TanStack Query + React Router 7 | Dados no front e navegação |
 | vite-plugin-pwa (Workbox) | Instalação e funcionamento offline |
-| JUnit 5 + Testcontainers + Vitest | Testes (com Postgres real) |
+| JUnit 5 + Testcontainers + Vitest 5 | Testes (com Postgres real) |
 | Docker + nginx + Render | Empacotamento e hospedagem |
 | GitHub Actions | CI e backup automático |
 

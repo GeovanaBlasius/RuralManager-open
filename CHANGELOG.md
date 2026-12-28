@@ -6,6 +6,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Início, cadastros e exclusão
 - Início com a ordem do dia a dia: **Gasto** sempre ativo; **Colheita** e **Venda** ficam em cinza até
   existir o que elas precisam e, ao tocar, dizem o que cadastrar antes e levam direto para lá.
 - Lançar gasto não cadastra mais safra ou cultura no meio do caminho: se falta a safra, o formulário
@@ -24,6 +25,28 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - Gasto sem descrição não repete a categoria na lista; colheita mostra o estoque primeiro.
 - Venda não cadastra colheita no meio: escolhe uma que já existe (a venda vem depois da colheita).
 - Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
+
+### React 19
+- React e React DOM 18 → 19 (com os tipos), TanStack Query 5.59 → 5.109. Uma linha de código mudou (`useRef` com valor inicial, como o React 19 pede).
+
+### Ferramentas do front atualizadas
+- Vite 5 → 8, @vitejs/plugin-react 4 → 6, Vitest 2 → 5, vite-plugin-pwa 0.20 → 2, TypeScript 5.6 → 7. Precisa de Node 22.12 ou mais novo.
+- `npm audit` das ferramentas caiu de 11 alertas (3 críticos) para 4 moderados, todos dentro do gerador do PWA usado só no build. O que vai para o navegador do usuário tem 0 alertas.
+
+### Spring Boot 4
+- Spring Boot 3.5 → 4.2.1 (Spring Framework 7, Hibernate 7, Jackson 3), springdoc 2.10 → 3.3.1.
+- Flyway pelo `spring-boot-starter-flyway`, JSON com Jackson 3 (`tools.jackson`), testes com `@MockitoBean` e `TestRestTemplate` do `spring-boot-resttestclient`.
+- Para quem usa, nada muda; as respostas de erro trazem os campos em ordem alfabética.
+
+### Java 25 e imagens do Docker
+- Java 21 → 25 (a versão LTS atual), no código, no Docker (`maven:3.9-eclipse-temurin-25` e `eclipse-temurin:25-jre`) e no CI.
+- Front: `node:22-alpine` → `node:26-alpine` (LTS atual) no build e `nginx:1.27-alpine` → `nginx:1.31-alpine` no site.
+
+### Atualizações pequenas e manutenção
+
+- Dependabot abre só as atualizações pequenas, agrupadas num PR por tipo; as grandes são feitas à mão, uma por vez e testadas.
+- GitHub Actions nas versões novas (checkout, setup-node, setup-java, upload-artifact e CodeQL v4).
+- Spring Boot 3.3.5 → 3.5.16 e springdoc 2.6 → 2.10.3 (correções de segurança; a 3.3 já não recebia mais).
 
 ## 2026-12-28 (tarde)
 

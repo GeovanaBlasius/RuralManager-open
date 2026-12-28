@@ -76,7 +76,7 @@ class EstoqueEConcorrenciaIT extends IntegrationTestBase {
         assertThat(venderQuantidade(new BigDecimal("100")).getStatusCode()).isEqualTo(HttpStatus.CREATED);
         // Estoque ja zerado: qualquer nova venda, por menor que seja, estoura a regra.
         var segunda = venderQuantidade(new BigDecimal("0.01"));
-        assertThat(segunda.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(segunda.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
     }
 
     @Test
@@ -85,7 +85,7 @@ class EstoqueEConcorrenciaIT extends IntegrationTestBase {
         // Restam 40; tentar destinar 50 (saida) deve falhar.
         var saida = new SaidaRequest(colheitaId, destinoId, new BigDecimal("50"), LocalDate.now(), null);
         assertThat(post("/api/saidas", produtor.token(), saida, Object.class).getStatusCode())
-                .isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+                .isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         // Mas destinar os 40 que restam funciona.
         var saidaOk = new SaidaRequest(colheitaId, destinoId, new BigDecimal("40"), LocalDate.now(), null);
         assertThat(post("/api/saidas", produtor.token(), saidaOk, Object.class).getStatusCode())
@@ -111,7 +111,7 @@ class EstoqueEConcorrenciaIT extends IntegrationTestBase {
             HttpStatusCode status = f.get(20, TimeUnit.SECONDS);
             if (status == HttpStatus.CREATED) {
                 sucessos++;
-            } else if (status == HttpStatus.UNPROCESSABLE_ENTITY) {
+            } else if (status == HttpStatus.UNPROCESSABLE_CONTENT) {
                 falhas++;
             }
         }
