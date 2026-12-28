@@ -6,7 +6,7 @@ import type { Painel as PainelDados, ProdutividadeSafra } from '../api/types';
 import { Barras } from '../ui/graficos';
 import { useAuth } from '../auth';
 import { moeda, numero } from '../lib/formato';
-import { Carregando, Icones, MensagemErro, Metrica, tomDoValor, Vazio } from '../ui/componentes';
+import { Carregando, Icones, MensagemErro, Metrica, tomDoValor } from '../ui/componentes';
 
 /** Produtividade (kg por hectare) de cada produto ao longo das safras, para ver se esta melhorando. */
 function Produtividade() {
@@ -55,7 +55,7 @@ export function oQueFalta(d: PainelDados): { colheita: Falta | null; venda: Falt
   };
 }
 
-function Lancar({ dados }: { dados: PainelDados }) {
+function Lancar({ dados, primeiraVez }: { dados: PainelDados; primeiraVez: boolean }) {
   const falta = oQueFalta(dados);
   // Sem safra ou sem cultura, o passo que falta ja aparece aberto: e a primeira coisa que a pessoa precisa fazer.
   const [aviso, setAviso] = useState<Falta | null>(falta.colheita);
@@ -66,7 +66,7 @@ function Lancar({ dados }: { dados: PainelDados }) {
   ];
   return (
     <>
-      <nav className="atalhos" aria-label="Lançar">
+      <nav className={primeiraVez ? 'atalhos grandes' : 'atalhos'} aria-label="Lançar">
         {botoes.map((b) => b.falta ? (
           <button key={b.chave} type="button" className="atalho-cinza" aria-disabled="true"
             aria-describedby={aviso === b.falta ? 'aviso-inicio' : undefined}
@@ -78,7 +78,8 @@ function Lancar({ dados }: { dados: PainelDados }) {
         ))}
       </nav>
       {aviso && (
-        <div id="aviso-inicio" className="passo-antes" role="status">
+        <div id="aviso-inicio" className={primeiraVez ? 'passo-antes grande' : 'passo-antes'} role="status">
+          {primeiraVez && <span className="icone-passo">{aviso.para.startsWith('/lavouras') ? Icones.cultura : Icones.safra}</span>}
           <p>{aviso.texto}</p>
           <Link className="btn pequeno" to={aviso.para}>{aviso.botao}</Link>
         </div>
@@ -91,6 +92,8 @@ export function Painel() {
   const { sessao } = useAuth();
   const q = useQuery({ queryKey: ['painel'], queryFn: () => api.get<PainelDados>('/api/relatorios/painel') });
   const nome = sessao?.usuario.nome.split(' ')[0] ?? '';
+  // Conta sem nenhuma safra: so os tres botoes, maiores, e o primeiro passo. Numeros zerados e lista vazia nao ajudam.
+  const primeiraVez = q.data?.safras.length === 0;
 
   return (
     <>
@@ -99,16 +102,19 @@ export function Painel() {
       {q.isLoading && <Carregando />}
       <MensagemErro erro={q.error} />
 
-      {q.data && <Lancar dados={q.data} />}
+      {q.data && <Lancar dados={q.data} primeiraVez={primeiraVez} />}
 
       {q.data && (
+        <div className="grade-metricas">
+          <Metrica destaque rotulo="Resultado" valor={moeda(q.data.lucroTotal)} tom={tomDoValor(q.data.lucroTotal)} />
+          <Metrica rotulo="Receita total" valor={moeda(q.data.receitaTotal)} />
+          <Metrica rotulo="Custo total" valor={moeda(q.data.custoTotal)} />
+          <Metrica rotulo="Safras" valor={String(q.data.totalSafras)} />
+        </div>
+      )}
+
+      {q.data && !primeiraVez && (
         <>
-          <div className="grade-metricas">
-            <Metrica rotulo="Receita total" valor={moeda(q.data.receitaTotal)} />
-            <Metrica rotulo="Custo total" valor={moeda(q.data.custoTotal)} />
-            <Metrica rotulo="Resultado" valor={moeda(q.data.lucroTotal)} tom={tomDoValor(q.data.lucroTotal)} />
-            <Metrica rotulo="Safras" valor={String(q.data.totalSafras)} />
-          </div>
 
           <Produtividade />
 
@@ -131,9 +137,6 @@ export function Painel() {
           )}
 
           <h2 className="secao">Suas safras</h2>
-          {q.data.safras.length === 0 && (
-            <Vazio><p>Comece pela safra.</p></Vazio>
-          )}
           <div className="lista">
             {q.data.safras.map((s) => (
               <Link key={s.safraId} to={`/safras/${s.safraId}/relatorio`} className="item" style={{ textDecoration: 'none', color: 'inherit' }}>

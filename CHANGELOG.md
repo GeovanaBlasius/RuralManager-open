@@ -16,6 +16,8 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 - A última unidade usada na colheita já vem preenchida.
 - **Guia de uso** em Mais, com o que pôr em cada campo.
 - Corrigido: a página podia ficar sem rolar (por exemplo, no Mais) depois de abrir um cadastro dentro de outro, como o cliente dentro da venda.
+- Início do primeiro acesso (sem safra): sem a lista vazia, botões de gasto, colheita e venda maiores e o primeiro passo num cartão branco em destaque.
+- Números do Início reorganizados: o resultado em destaque, receita e custo lado a lado, e o total de safras numa faixa.
 - Menos texto nos formulários e nas listas vazias, e botões com uma palavra.
 
 ## 2026-12-28 (tarde)

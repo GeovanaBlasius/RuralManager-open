@@ -170,9 +170,11 @@ export function AvisoPrivacidade() {
   );
 }
 
-export function Metrica({ rotulo, valor, tom }: { rotulo: string; valor: string; tom?: 'positivo' | 'negativo' }) {
+export function Metrica({ rotulo, valor, tom, destaque }: {
+  rotulo: string; valor: string; tom?: 'positivo' | 'negativo'; destaque?: boolean;
+}) {
   return (
-    <div className="metrica">
+    <div className={destaque ? 'metrica destaque' : 'metrica'}>
       <div className="rotulo">{rotulo}</div>
       <div className={`valor${tom ? ` ${tom}` : ''}`}>{valor}</div>
     </div>

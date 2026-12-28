@@ -266,14 +266,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .folha-topo button:hover { background: var(--superficie-forte); color: var(--verde-escuro); }
 .acoes { display: grid; gap: 10px; margin-top: 8px; }
 
-.grade-metricas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
-@media (min-width: 900px) { .grade-metricas { grid-template-columns: repeat(4, 1fr); } }
+.grade-metricas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+/* O resultado e o numero que importa: ocupa a linha toda e vem maior. Receita e custo lado a lado embaixo,
+   e o total de safras numa faixa fina (e so uma contagem). */
+.grade-metricas .metrica.destaque { grid-column: 1 / -1; padding: 16px 18px; }
+.metrica.destaque .valor { font-size: 1.9rem; }
+.grade-metricas .metrica:last-child:not(.destaque) {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+}
+.grade-metricas .metrica:last-child:not(.destaque) .valor { margin-top: 0; }
+@media (min-width: 900px) {
+  .grade-metricas { grid-template-columns: 2fr repeat(3, 1fr); }
+  .grade-metricas .metrica.destaque, .grade-metricas .metrica:last-child:not(.destaque) { grid-column: auto; display: block; padding: 12px 14px; }
+}
 .metrica {
   background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 12px 14px;
   box-shadow: var(--sombra); backdrop-filter: var(--vidro-blur); -webkit-backdrop-filter: var(--vidro-blur);
 }
-.metrica .rotulo { color: var(--texto-suave); font-size: 0.8rem; }
-.metrica .valor { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+.metrica .rotulo { color: var(--texto-suave); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.02em; }
+.metrica .valor { font-size: 1.05rem; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .positivo { color: var(--positivo); }
 .negativo { color: var(--perigo); }
 
@@ -291,6 +302,28 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .atalhos a:active { transform: scale(0.98); }
 .atalhos a svg { width: 26px; height: 26px; }
+/* Primeiro acesso (nenhuma safra ainda): botoes maiores, no centro da tela, e o passo que falta logo abaixo. */
+.atalhos.grandes { gap: 12px; margin-top: 18px; margin-bottom: 16px; }
+.atalhos.grandes > a, .atalhos.grandes > button { min-height: 150px; justify-content: center; gap: 12px; font-size: 1.05rem; }
+.atalhos.grandes svg { width: 42px !important; height: 42px !important; }
+/* Cores do aviso do primeiro passo num lugar so, para trocar facil. Fundo branco (escolha da Geovana) com o
+   botao verde do app; borda verde e sombra para o cartao nao sumir no tema claro. Texto escuro: contraste AAA. */
+:root { --aviso-forte-fundo: #fff; --aviso-forte-texto: #14261a; --aviso-forte-borda: #22c55e; }
+.passo-antes.grande {
+  margin-bottom: 16px; flex-direction: column; align-items: stretch; text-align: center; gap: 12px; padding: 20px 18px;
+  background: var(--aviso-forte-fundo); color: var(--aviso-forte-texto); border: 2px solid var(--aviso-forte-borda);
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.55);
+}
+.passo-antes.grande .icone-passo {
+  align-self: center; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: rgba(34, 197, 94, 0.16); color: #15803d;
+}
+.passo-antes.grande .icone-passo svg { width: 30px; height: 30px; }
+.passo-antes.grande p { font-size: 1.1rem; font-weight: 700; color: var(--aviso-forte-texto); }
+.passo-antes.grande .btn {
+  min-height: 52px; font-size: 1rem; justify-content: center; border: 0;
+  background: linear-gradient(135deg, var(--grad-a), var(--grad-b)); color: var(--verde-texto);
+}
 
 .barra { height: 8px; border-radius: 99px; background: var(--borda); overflow: hidden; margin-top: 6px; }
 .barra > span { display: block; height: 100%; background: var(--verde); }
@@ -484,7 +517,6 @@ img, svg, video { max-width: 100%; }
 @media (max-width: 359px) {
   .conteudo { padding-left: 12px; padding-right: 12px; }
   .atalhos a { font-size: 0.8rem; padding: 12px 4px; }
-  .grade-metricas { grid-template-columns: minmax(0, 1fr); }
   .nav-inferior a { font-size: 0.68rem; }
 }
 /* No celular o topo ja tem o botao de voltar. */
