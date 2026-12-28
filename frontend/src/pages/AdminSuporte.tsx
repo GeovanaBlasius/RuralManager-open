@@ -10,11 +10,12 @@ export function AdminSuporte() {
   const { sessao } = useAuth();
   const qc = useQueryClient();
   const [pagina, setPagina] = useState(0);
+  const atende = sessao?.usuario.perfil === 'ADMIN' || sessao?.usuario.perfil === 'SUPORTE';
 
   const q = useQuery({
     queryKey: ['admin-suporte', pagina],
     queryFn: () => api.get<Pagina<Chamado>>(`/api/suporte/todos?pagina=${pagina}&tamanho=20`),
-    enabled: sessao?.usuario.perfil === 'ADMIN',
+    enabled: atende,
   });
 
   const alternar = useMutation({
@@ -22,8 +23,8 @@ export function AdminSuporte() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['admin-suporte'] }),
   });
 
-  if (sessao?.usuario.perfil !== 'ADMIN') {
-    return <p className="aviso">Só a equipe (administradores) vê os chamados de todos os usuários.</p>;
+  if (!atende) {
+    return <p className="aviso">Só a equipe (administração e suporte) vê os chamados de todos os usuários.</p>;
   }
 
   const itens = q.data?.itens ?? [];
@@ -50,6 +51,12 @@ export function AdminSuporte() {
               </strong>
             </div>
             <div className="sub">{c.nomeUsuario} · {c.emailUsuario} · {dataBr(c.criadoEm)}</div>
+            {c.sensivel && (
+              <p className="selo-privado">Segurança ou dados pessoais: fica só aqui, não vai para o GitHub.</p>
+            )}
+            {c.issueUrl && (
+              <a className="sub" href={c.issueUrl} target="_blank" rel="noopener noreferrer">Ver a issue no GitHub</a>
+            )}
             <p style={{ whiteSpace: 'pre-wrap' }}>{c.descricao}</p>
             <button type="button" className="btn secundario pequeno" style={{ alignSelf: 'flex-end' }}
               disabled={alternar.isPending} onClick={() => alternar.mutate(c)}>

@@ -13,3 +13,7 @@ rm:
     remetente: "RuralManager <onboarding@resend.dev>"
   agendamento:
     habilitado: false
+  github:
+    token: ""
+    repositorio: ""
+    aviso-email: ""

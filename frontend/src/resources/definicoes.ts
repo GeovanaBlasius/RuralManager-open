@@ -162,11 +162,14 @@ export const suporte: Recurso<Chamado> = {
     { nome: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true, maxLength: 120,
       dica: 'Resuma o problema em poucas palavras.' },
     { nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', obrigatorio: true, maxLength: 2000,
-      dica: 'Conte o que você esperava que acontecesse e o que aconteceu de errado.' },
+      dica: 'Conte o que esperava e o que deu errado. Sem senha nem dados de outras pessoas: o texto, '
+        + 'sem nome, e-mail, telefone e documentos, pode virar uma tarefa pública no GitHub do projeto. '
+        + 'Assuntos de segurança ficam só com a equipe.' },
   ],
   linha: (c) => ({
     titulo: c.titulo,
-    subtitulo: `${c.status === 'RESOLVIDO' ? 'Resolvido' : 'Aberto'} · ${dataBr(c.criadoEm)}`,
+    subtitulo: `${c.status === 'RESOLVIDO' ? 'Resolvido' : 'Aberto'} · ${dataBr(c.criadoEm)}`
+      + (c.sensivel ? ' · só com a equipe' : c.issueUrl ? ' · no GitHub' : ''),
     detalhes: [c.descricao],
   }),
   paraFormulario: (c): Valores => ({ titulo: c?.titulo ?? '', descricao: c?.descricao ?? '' }),

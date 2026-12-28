@@ -21,12 +21,12 @@ export function App() {
   if (pathname === '/privacidade') return <Privacidade />;
   if (pathname === '/termos') return <Termos />;
   if (!sessao) return <Entrar />;
-  const ehAdmin = sessao.usuario.perfil === 'ADMIN';
+  const atendeChamados = sessao.usuario.perfil === 'ADMIN' || sessao.usuario.perfil === 'SUPORTE';
 
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={ehAdmin ? <AdminSuporte /> : <Painel />} />
+        <Route index element={atendeChamados ? <AdminSuporte /> : <Painel />} />
         <Route path="admin/suporte" element={<AdminSuporte />} />
         <Route path="safras" element={<CrudPagina recurso={safras} />} />
         <Route path="safras/:id/relatorio" element={<RelatorioSafra />} />

@@ -37,6 +37,15 @@ services:
         sync: false
       - key: RM_ADMIN_SENHA
         sync: false
+      # Conta de suporte e envio dos chamados para issues (docs/SUPORTE.md).
+      - key: RM_SUPORTE_EMAIL
+        sync: false
+      - key: RM_SUPORTE_SENHA
+        sync: false
+      - key: RM_GITHUB_TOKEN
+        sync: false
+      - key: RM_GITHUB_REPOSITORIO
+        sync: false
       - key: RM_OPENAPI
         value: "false"
 
