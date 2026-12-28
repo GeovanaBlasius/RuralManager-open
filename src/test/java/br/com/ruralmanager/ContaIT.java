@@ -89,7 +89,7 @@ class ContaIT extends IntegrationTestBase {
     @Test
     void excluirPedeASenhaCerta() {
         var resp = post("/api/conta/excluir", a.token(), Map.of("senha", "senhaErrada99"), Object.class);
-        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(contar("produtor", "id", a.produtorId())).isEqualTo(1);
     }
 
