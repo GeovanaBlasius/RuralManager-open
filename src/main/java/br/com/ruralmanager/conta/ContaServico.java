@@ -1,5 +1,7 @@
 package br.com.ruralmanager.conta;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.comum.RegraDeNegocioException;
 import br.com.ruralmanager.seguranca.ContextoUsuario;
 import br.com.ruralmanager.seguranca.LimitadorDeTentativas;
@@ -53,9 +55,11 @@ public class ContaServico {
     private final PasswordEncoder encoder;
     private final LimitadorDeTentativas limitador;
     private final Clock relogio;
+    private final Auditoria auditoria;
 
     public ContaServico(JdbcTemplate jdbc, ContextoUsuario contexto, UsuarioRepository usuarios,
-                        PasswordEncoder encoder, LimitadorDeTentativas limitador, Clock relogio) {
+                        PasswordEncoder encoder, LimitadorDeTentativas limitador, Clock relogio, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.jdbc = jdbc;
         this.contexto = contexto;
         this.usuarios = usuarios;
@@ -65,7 +69,7 @@ public class ContaServico {
     }
 
     /** Tudo o que a conta do produtor guarda, menos senhas e codigos. So o proprio produtor pode baixar. */
-    @Transactional(readOnly = true)
+    @Transactional
     public Map<String, Object> exportar() {
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR);
         Long pid = contexto.produtorId();
@@ -83,6 +87,8 @@ public class ContaServico {
         dados.put("itensDeVenda", linhas("SELECT * FROM item_fatura WHERE fatura_id IN (" + FATURAS + ") ORDER BY id", pid));
         dados.put("chamadosDeSuporte", linhas(
                 "SELECT * FROM chamado_suporte WHERE usuario_id IN (" + USUARIOS + ") ORDER BY id", pid));
+        dados.put("historicoDeAtividades", auditoria.paraExportar(pid));
+        auditoria.registrar(EventoAuditoria.DADOS_EXPORTADOS, contexto.atual().id(), pid);
         return dados;
     }
 
@@ -137,6 +143,7 @@ public class ContaServico {
         jdbc.update("DELETE FROM safra WHERE produtor_id = ?", pid);
         jdbc.update("DELETE FROM cliente WHERE produtor_id = ?", pid);
         jdbc.update("DELETE FROM chamado_suporte WHERE usuario_id IN (" + USUARIOS + ")", pid);
+        jdbc.update("DELETE FROM troca_de_email WHERE usuario_id IN (" + USUARIOS + ")", pid);
         jdbc.update("DELETE FROM usuario WHERE produtor_id = ?", pid);
         jdbc.update("DELETE FROM produtor WHERE id = ?", pid);
     }

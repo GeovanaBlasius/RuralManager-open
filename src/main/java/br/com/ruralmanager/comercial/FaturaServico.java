@@ -1,5 +1,7 @@
 package br.com.ruralmanager.comercial;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.comercial.ComercialDtos.FaturaRequest;
 import br.com.ruralmanager.comercial.ComercialDtos.FaturaResponse;
 import br.com.ruralmanager.comercial.ComercialDtos.ItemFaturaRequest;
@@ -38,9 +40,11 @@ public class FaturaServico {
     private final SaidaRepository saidas;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final Auditoria auditoria;
 
     public FaturaServico(FaturaRepository faturas, ItemFaturaRepository itens, ClienteServico clientes,
-                         ColheitaServico colheitas, SaidaRepository saidas, ContextoUsuario contexto, Datas datas) {
+                         ColheitaServico colheitas, SaidaRepository saidas, ContextoUsuario contexto, Datas datas, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.faturas = faturas;
         this.itens = itens;
         this.clientes = clientes;
@@ -102,6 +106,7 @@ public class FaturaServico {
         Fatura f = buscar(id);
         itens.excluirDaFatura(id);
         faturas.delete(f);
+        auditoria.registrar(EventoAuditoria.VENDA_EXCLUIDA, contexto.atual().id(), contexto.produtorId(), "venda:" + id);
     }
 
     // ---------- apoio ----------

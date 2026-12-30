@@ -336,6 +336,8 @@ Os testes de integração cobrem isolamento entre produtores, estoque e concorr�
 
 - JWT (8 h) conferido no banco a cada requisição: trocar ou redefinir a senha, **sair de todos os aparelhos** ou ter a conta desativada derruba os logins antigos na hora; BCrypt(12), CPF/CNPJ validados por dígito verificador;
 - Troca de senha para todos os perfis (pede a senha atual);
+- **Histórico de atividades** que ninguém altera (o banco recusa mudança e só apaga depois de 1 ano), na tela Atividade da conta;
+- Correção de dados pessoais pela própria pessoa (LGPD, art. 18, III); procedimento de incidente em [`docs/INCIDENTES.md`](docs/INCIDENTES.md);
 - Exclusão de safra, cultura, colheita, cliente e venda só pelo titular; o operador lança, corrige e apaga só um gasto ou uma saída avulsa;
 - **Isolamento total entre produtores**: o produtor vem só do token, toda consulta filtra pelo dono, registro de outro produtor responde 404;
 - Trava de linha no estoque contra venda duplicada em corrida;

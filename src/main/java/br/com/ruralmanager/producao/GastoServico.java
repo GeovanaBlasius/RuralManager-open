@@ -1,5 +1,7 @@
 package br.com.ruralmanager.producao;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.catalogo.CategoriaGasto;
 import br.com.ruralmanager.catalogo.CategoriaGastoRepository;
 import br.com.ruralmanager.comum.Datas;
@@ -28,10 +30,12 @@ public class GastoServico {
     private final CategoriaGastoRepository categorias;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final Auditoria auditoria;
 
     public GastoServico(GastoRepository gastos, SafraServico safras, CulturaServico culturas,
                         ColheitaServico colheitas, CategoriaGastoRepository categorias,
-                        ContextoUsuario contexto, Datas datas) {
+                        ContextoUsuario contexto, Datas datas, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.gastos = gastos;
         this.safras = safras;
         this.culturas = culturas;
@@ -103,6 +107,7 @@ public class GastoServico {
     @Transactional
     public void excluir(Long id) {
         gastos.delete(buscar(id));
+        auditoria.registrar(EventoAuditoria.GASTO_EXCLUIDO, contexto.atual().id(), contexto.produtorId(), "gasto:" + id);
     }
 
     // ---------- apoio ----------

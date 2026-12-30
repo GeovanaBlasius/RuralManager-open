@@ -1,5 +1,7 @@
 package br.com.ruralmanager.producao;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.catalogo.Destino;
 import br.com.ruralmanager.catalogo.DestinoRepository;
 import br.com.ruralmanager.comercial.ItemFaturaRepository;
@@ -26,9 +28,11 @@ public class SaidaServico {
     private final ItemFaturaRepository itens;
     private final ContextoUsuario contexto;
     private final Datas datas;
+    private final Auditoria auditoria;
 
     public SaidaServico(SaidaRepository saidas, ColheitaServico colheitas, DestinoRepository destinos,
-                        ItemFaturaRepository itens, ContextoUsuario contexto, Datas datas) {
+                        ItemFaturaRepository itens, ContextoUsuario contexto, Datas datas, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.saidas = saidas;
         this.colheitas = colheitas;
         this.destinos = destinos;
@@ -99,6 +103,7 @@ public class SaidaServico {
         Saida s = buscar(id);
         colheitas.buscarTravando(s.getColheita().getId());
         saidas.delete(s);
+        auditoria.registrar(EventoAuditoria.SAIDA_EXCLUIDA, contexto.atual().id(), contexto.produtorId(), "saida:" + id);
     }
 
     // ---------- apoio ----------

@@ -20,7 +20,11 @@ A resposta vem em até 7 dias. Depois de corrigida, a falha é descrita no aviso
 - Cabeçalhos de segurança no site (CSP, HSTS, Permissions-Policy) e na API;
 - Banco no Supabase com RLS e sem privilégio para os papéis da API pública;
 - Chamados comuns viram issue só depois de tirar os dados pessoais; os de segurança nunca saem do sistema;
-- Backup diário criptografado do banco; CodeQL e Dependabot no repositório.
+- Backup diário criptografado do banco; CodeQL e Dependabot no repositório;
+- Logins que caem na hora ao trocar a senha, ao sair de todos os aparelhos ou ao ter o acesso desligado;
+- Histórico de atividades que não pode ser alterado, guardado por 1 ano.
+
+Se acontecer um incidente, o passo a passo está em [`docs/INCIDENTES.md`](docs/INCIDENTES.md).
 
 ## Se você for publicar o seu
 

@@ -4,6 +4,7 @@
 |---|---|
 | [INSTALAR.md](INSTALAR.md) | Guia curto para a família instalar o app no celular |
 | [OPERACAO.md](OPERACAO.md) | Backup, restauração e checagens de produção |
+| [INCIDENTES.md](INCIDENTES.md) | O que fazer se alguém acessar ou vazar dados: conter, avaliar, comunicar à ANPD e registrar |
 | [EMAIL.md](EMAIL.md) | Envio do código de cadastro: API do Gmail ou Resend |
 | [SUPORTE.md](SUPORTE.md) | Perfil Suporte, chamados virando issues e chamados de segurança |
 | [REGRAS.md](REGRAS.md) | Cada regra de negócio, onde está no código e o teste que garante |

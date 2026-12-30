@@ -1,5 +1,7 @@
 package br.com.ruralmanager.producao;
 
+import br.com.ruralmanager.auditoria.Auditoria;
+import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.comum.Datas;
 import br.com.ruralmanager.comum.RecursoNaoEncontradoException;
 import br.com.ruralmanager.comum.RegraDeNegocioException;
@@ -21,9 +23,11 @@ public class SafraServico {
     private final ContextoUsuario contexto;
     private final Datas datas;
     private final ExclusaoEmCascata cascata;
+    private final Auditoria auditoria;
 
     public SafraServico(SafraRepository safras, ProdutorRepository produtores, CulturaRepository culturas,
-                        GastoRepository gastos, ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata) {
+                        GastoRepository gastos, ContextoUsuario contexto, Datas datas, ExclusaoEmCascata cascata, Auditoria auditoria) {
+        this.auditoria = auditoria;
         this.cascata = cascata;
         this.safras = safras;
         this.produtores = produtores;
@@ -90,6 +94,7 @@ public class SafraServico {
         contexto.exigirTitular();
         buscar(id);
         cascata.excluirSafra(id);
+        auditoria.registrar(EventoAuditoria.SAFRA_EXCLUIDA, contexto.atual().id(), contexto.produtorId(), "safra:" + id);
     }
 
     /** O que vai junto se a safra for excluida, para o aviso antes de confirmar. */
