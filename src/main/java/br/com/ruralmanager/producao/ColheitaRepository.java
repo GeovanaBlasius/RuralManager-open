@@ -13,22 +13,22 @@ import org.springframework.data.repository.query.Param;
 
 public interface ColheitaRepository extends JpaRepository<Colheita, Long> {
 
-    Page<Colheita> findByCultura_Safra_Produtor_IdOrderByDataColheitaDesc(Long produtorId, Pageable pageable);
+    Page<Colheita> findByCultura_Safra_PropriedadeIdOrderByDataColheitaDesc(Long propriedadeId, Pageable pageable);
 
-    Page<Colheita> findByCulturaIdAndCultura_Safra_Produtor_IdOrderByDataColheitaDesc(
-            Long culturaId, Long produtorId, Pageable pageable);
+    Page<Colheita> findByCulturaIdAndCultura_Safra_PropriedadeIdOrderByDataColheitaDesc(
+            Long culturaId, Long propriedadeId, Pageable pageable);
 
     /** Busca por parte do nome do produto ou da variedade; o padrao vem de Paginacao.padraoDeBusca. */
     @Query(value = "select c from Colheita c join c.cultura cu join cu.safra s join cu.produto p "
-            + "where s.produtor.id = :pid and (lower(p.nome) like :padrao escape '!' "
+            + "where s.propriedadeId = :pid and (lower(p.nome) like :padrao escape '!' "
             + "or lower(cu.variedade) like :padrao escape '!') "
             + "order by c.dataColheita desc, c.id desc",
             countQuery = "select count(c) from Colheita c join c.cultura cu join cu.safra s join cu.produto p "
-                    + "where s.produtor.id = :pid and (lower(p.nome) like :padrao escape '!' "
+                    + "where s.propriedadeId = :pid and (lower(p.nome) like :padrao escape '!' "
                     + "or lower(cu.variedade) like :padrao escape '!')")
-    Page<Colheita> buscarPorNome(@Param("pid") Long produtorId, @Param("padrao") String padrao, Pageable pageable);
+    Page<Colheita> buscarPorNome(@Param("pid") Long propriedadeId, @Param("padrao") String padrao, Pageable pageable);
 
-    Optional<Colheita> findByIdAndCultura_Safra_Produtor_Id(Long id, Long produtorId);
+    Optional<Colheita> findByIdAndCultura_Safra_PropriedadeId(Long id, Long propriedadeId);
 
     boolean existsByCulturaId(Long culturaId);
 
@@ -44,5 +44,5 @@ public interface ColheitaRepository extends JpaRepository<Colheita, Long> {
     @Query("select c from Colheita c where c.id = :id")
     Optional<Colheita> bloquear(@Param("id") Long id);
 
-    Optional<Colheita> findByChaveEnvioAndCultura_Safra_Produtor_Id(UUID chaveEnvio, Long produtorId);
+    Optional<Colheita> findByChaveEnvioAndCultura_Safra_PropriedadeId(UUID chaveEnvio, Long propriedadeId);
 }

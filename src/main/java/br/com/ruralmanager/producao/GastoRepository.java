@@ -8,11 +8,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface GastoRepository extends JpaRepository<Gasto, Long> {
 
-    Page<Gasto> findBySafra_Produtor_IdOrderByDataGastoDesc(Long produtorId, Pageable pageable);
+    Page<Gasto> findBySafra_PropriedadeIdOrderByDataGastoDesc(Long propriedadeId, Pageable pageable);
 
-    Page<Gasto> findBySafraIdAndSafra_Produtor_IdOrderByDataGastoDesc(Long safraId, Long produtorId, Pageable pageable);
+    Page<Gasto> findBySafraIdAndSafra_PropriedadeIdOrderByDataGastoDesc(Long safraId, Long propriedadeId, Pageable pageable);
 
-    Optional<Gasto> findByIdAndSafra_Produtor_Id(Long id, Long produtorId);
+    Optional<Gasto> findByIdAndSafra_PropriedadeId(Long id, Long propriedadeId);
 
     boolean existsBySafraId(Long safraId);
 
@@ -20,5 +20,5 @@ public interface GastoRepository extends JpaRepository<Gasto, Long> {
 
     boolean existsByColheitaId(Long colheitaId);
 
-    Optional<Gasto> findByChaveEnvioAndSafra_Produtor_Id(UUID chaveEnvio, Long produtorId);
+    Optional<Gasto> findByChaveEnvioAndSafra_PropriedadeId(UUID chaveEnvio, Long propriedadeId);
 }

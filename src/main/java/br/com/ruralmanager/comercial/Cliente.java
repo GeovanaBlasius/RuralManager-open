@@ -40,17 +40,23 @@ public class Cliente extends EntidadeAuditavel {
     @Column(length = 160)
     private String endereco;
 
+    /** Dono do cliente (V21): cada propriedade tem os seus clientes, com registros independentes. */
+    @Column(name = "propriedade_id", nullable = false, updatable = false)
+    private Long propriedadeId;
+
     protected Cliente() {
     }
 
-    public Cliente(Produtor produtor, String nome, String cpfCnpj) {
+    public Cliente(Produtor produtor, Long propriedadeId, String nome, String cpfCnpj) {
         this.produtor = produtor;
+        this.propriedadeId = propriedadeId;
         setNome(nome);
         setCpfCnpj(cpfCnpj);
     }
 
     public Long getId() { return id; }
     public Produtor getProdutor() { return produtor; }
+    public Long getPropriedadeId() { return propriedadeId; }
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome == null ? null : nome.trim(); }
     public String getCpfCnpj() { return cpfCnpj; }

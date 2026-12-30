@@ -50,7 +50,7 @@ public class DemoServico {
     @Transactional(readOnly = true)
     public Estado estado() {
         Long pid = contexto.atual().produtorId();
-        return new Estado(habilitado, habilitado && pid != null && jaCarregado(pid));
+        return new Estado(habilitado, habilitado && pid != null && jaCarregado(contexto.propriedadeId()));
     }
 
     @Transactional
@@ -59,7 +59,8 @@ public class DemoServico {
             throw new AcessoProibidoException("A carga de dados de demonstração está desativada neste ambiente.");
         }
         contexto.exigirPerfil(PerfilUsuario.PRODUTOR);
-        Long pid = contexto.produtorId();
+        // Os dados de exemplo vao para a propriedade em uso.
+        Long pid = contexto.propriedadeId();
         if (!confirmar) {
             throw new RegraDeNegocioException("Confirme que quer carregar os dados de demonstração nesta conta.");
         }
@@ -138,30 +139,30 @@ public class DemoServico {
     // ---------- apoio ----------
 
     private boolean jaCarregado(Long pid) {
-        return jdbc.sql("select count(*) from cliente where produtor_id = :p and cpf_cnpj = :d")
+        return jdbc.sql("select count(*) from cliente where propriedade_id = :p and cpf_cnpj = :d")
                 .param("p", pid).param("d", MARCA).query(Long.class).single() > 0;
     }
 
     private long cliente(Long pid, String nome, String documento, String telefone, String endereco) {
-        Optional<Long> existente = jdbc.sql("select id from cliente where produtor_id = :p and cpf_cnpj = :d")
+        Optional<Long> existente = jdbc.sql("select id from cliente where propriedade_id = :p and cpf_cnpj = :d")
                 .param("p", pid).param("d", documento).query(Long.class).optional();
         if (existente.isPresent()) {
             return existente.get();
         }
-        return jdbc.sql("insert into cliente (produtor_id, nome, cpf_cnpj, telefone, endereco, created_at, updated_at) "
-                        + "values (:p, :n, :d, :t, :e, now(), now()) returning id")
+        return jdbc.sql("insert into cliente (produtor_id, propriedade_id, nome, cpf_cnpj, telefone, endereco, created_at, updated_at) "
+                        + "values ((select produtor_id from propriedade where id = :p), :p, :n, :d, :t, :e, now(), now()) returning id")
                 .param("p", pid).param("n", nome).param("d", documento).param("t", telefone).param("e", endereco)
                 .query(Long.class).single();
     }
 
     private long safra(Long pid, int inicio, int fim) {
-        Optional<Long> existente = jdbc.sql("select id from safra where produtor_id = :p and ano_inicio = :i and ano_fim = :f")
+        Optional<Long> existente = jdbc.sql("select id from safra where propriedade_id = :p and ano_inicio = :i and ano_fim = :f")
                 .param("p", pid).param("i", inicio).param("f", fim).query(Long.class).optional();
         if (existente.isPresent()) {
             return existente.get();
         }
-        return jdbc.sql("insert into safra (produtor_id, ano_inicio, ano_fim, created_at, updated_at) "
-                        + "values (:p, :i, :f, now(), now()) returning id")
+        return jdbc.sql("insert into safra (produtor_id, propriedade_id, ano_inicio, ano_fim, created_at, updated_at) "
+                        + "values ((select produtor_id from propriedade where id = :p), :p, :i, :f, now(), now()) returning id")
                 .param("p", pid).param("i", inicio).param("f", fim).query(Long.class).single();
     }
 

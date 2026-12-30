@@ -42,14 +42,14 @@ public class SaidaServico {
     }
 
     private Saida buscar(Long id) {
-        return saidas.findByIdAndColheita_Cultura_Safra_Produtor_Id(id, contexto.produtorId())
+        return saidas.findByIdAndColheita_Cultura_Safra_PropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Saída"));
     }
 
     @Transactional(readOnly = true)
     public Pagina<SaidaResponse> listar(Pageable pageable) {
-        return Pagina.de(saidas.findByColheita_Cultura_Safra_Produtor_IdOrderByDataSaidaDesc(
-                contexto.produtorId(), pageable), SaidaResponse::de);
+        return Pagina.de(saidas.findByColheita_Cultura_Safra_PropriedadeIdOrderByDataSaidaDesc(
+                contexto.propriedadeId(), pageable), SaidaResponse::de);
     }
 
     @Transactional(readOnly = true)
@@ -66,7 +66,7 @@ public class SaidaServico {
     @Transactional
     public SaidaResponse criar(SaidaRequest req, UUID chaveEnvio) {
         if (chaveEnvio != null) {
-            var ja = saidas.findByChaveEnvioAndColheita_Cultura_Safra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            var ja = saidas.findByChaveEnvioAndColheita_Cultura_Safra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) return SaidaResponse.de(ja.get());
         }
         Colheita colheita = colheitas.buscarTravando(req.colheitaId());

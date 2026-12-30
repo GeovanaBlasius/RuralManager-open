@@ -54,7 +54,7 @@ public class ColheitaServico {
 
     /** Busca a colheita garantindo que e do produtor logado; reutilizado pelos outros servicos. */
     public Colheita buscar(Long id) {
-        return colheitas.findByIdAndCultura_Safra_Produtor_Id(id, contexto.produtorId())
+        return colheitas.findByIdAndCultura_Safra_PropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Colheita"));
     }
 
@@ -66,14 +66,14 @@ public class ColheitaServico {
 
     @Transactional(readOnly = true)
     public Pagina<ColheitaResponse> listar(Long culturaId, String busca, Pageable pageable) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
         String padrao = br.com.ruralmanager.comum.Paginacao.padraoDeBusca(busca);
         if (padrao != null && culturaId == null) {
             return montar(colheitas.buscarPorNome(pid, padrao, pageable));
         }
         Page<Colheita> pagina = culturaId == null
-                ? colheitas.findByCultura_Safra_Produtor_IdOrderByDataColheitaDesc(pid, pageable)
-                : colheitas.findByCulturaIdAndCultura_Safra_Produtor_IdOrderByDataColheitaDesc(culturaId, pid, pageable);
+                ? colheitas.findByCultura_Safra_PropriedadeIdOrderByDataColheitaDesc(pid, pageable)
+                : colheitas.findByCulturaIdAndCultura_Safra_PropriedadeIdOrderByDataColheitaDesc(culturaId, pid, pageable);
         return montar(pagina);
     }
 
@@ -92,7 +92,7 @@ public class ColheitaServico {
     @Transactional
     public ColheitaResponse criar(ColheitaRequest req, UUID chaveEnvio) {
         if (chaveEnvio != null) {
-            var ja = colheitas.findByChaveEnvioAndCultura_Safra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            var ja = colheitas.findByChaveEnvioAndCultura_Safra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) {
                 Long id = ja.get().getId();
                 return ColheitaResponse.de(ja.get(), itens.totalVendido(id), saidas.totalDestinado(id));

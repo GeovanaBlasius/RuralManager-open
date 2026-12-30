@@ -39,13 +39,13 @@ public class SafraServico {
 
     /** Busca a safra garantindo que e do produtor logado; reutilizado pelos outros servicos. */
     public Safra buscar(Long id) {
-        return safras.findByIdAndProdutor_Id(id, contexto.produtorId())
+        return safras.findByIdAndPropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Safra"));
     }
 
     @Transactional(readOnly = true)
     public List<SafraResponse> listar() {
-        return safras.findByProdutor_IdOrderByAnoInicioDesc(contexto.produtorId())
+        return safras.findByPropriedadeIdOrderByAnoInicioDesc(contexto.propriedadeId())
                 .stream().map(SafraResponse::de).toList();
     }
 
@@ -56,12 +56,13 @@ public class SafraServico {
 
     @Transactional
     public SafraResponse criar(SafraRequest req) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
         validarPeriodo(req.anoInicio(), req.anoFim());
-        if (safras.existsByProdutor_IdAndAnoInicioAndAnoFim(pid, req.anoInicio().shortValue(), req.anoFim().shortValue())) {
+        if (safras.existsByPropriedadeIdAndAnoInicioAndAnoFim(pid, req.anoInicio().shortValue(), req.anoFim().shortValue())) {
             throw new RegraDeNegocioException("Você já cadastrou a safra " + Safra.rotulo(req.anoInicio(), req.anoFim()) + ".");
         }
-        Safra s = new Safra(produtores.getReferenceById(pid), req.anoInicio(), req.anoFim(), null);
+        Safra s = new Safra(produtores.getReferenceById(contexto.acessoAtual().produtorId()), pid,
+                req.anoInicio(), req.anoFim(), null);
         s.setDescricao(req.descricao());
         s.setNome(req.nome());
         return SafraResponse.de(safras.save(s));
@@ -78,7 +79,7 @@ public class SafraServico {
                 throw new RegraDeNegocioException(
                         "Não é possível mudar o período de uma safra que já tem lavouras. Crie outra safra.");
             }
-            if (safras.existsByProdutor_IdAndAnoInicioAndAnoFimAndIdNot(s.getProdutorId(),
+            if (safras.existsByPropriedadeIdAndAnoInicioAndAnoFimAndIdNot(s.getPropriedadeId(),
                     req.anoInicio().shortValue(), req.anoFim().shortValue(), id)) {
                 throw new RegraDeNegocioException("Você já cadastrou a safra " + Safra.rotulo(req.anoInicio(), req.anoFim()) + ".");
             }

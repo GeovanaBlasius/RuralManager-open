@@ -13,9 +13,9 @@ import org.springframework.data.repository.query.Param;
 
 public interface SaidaRepository extends JpaRepository<Saida, Long> {
 
-    Page<Saida> findByColheita_Cultura_Safra_Produtor_IdOrderByDataSaidaDesc(Long produtorId, Pageable pageable);
+    Page<Saida> findByColheita_Cultura_Safra_PropriedadeIdOrderByDataSaidaDesc(Long propriedadeId, Pageable pageable);
 
-    Optional<Saida> findByIdAndColheita_Cultura_Safra_Produtor_Id(Long id, Long produtorId);
+    Optional<Saida> findByIdAndColheita_Cultura_Safra_PropriedadeId(Long id, Long propriedadeId);
 
     boolean existsByColheitaId(Long colheitaId);
 
@@ -32,5 +32,5 @@ public interface SaidaRepository extends JpaRepository<Saida, Long> {
             + "where s.colheita.id in :ids group by s.colheita.id")
     List<TotalPorColheita> totaisDestinados(@Param("ids") Collection<Long> ids);
 
-    Optional<Saida> findByChaveEnvioAndColheita_Cultura_Safra_Produtor_Id(UUID chaveEnvio, Long produtorId);
+    Optional<Saida> findByChaveEnvioAndColheita_Cultura_Safra_PropriedadeId(UUID chaveEnvio, Long propriedadeId);
 }

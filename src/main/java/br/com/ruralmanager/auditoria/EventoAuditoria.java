@@ -28,6 +28,8 @@ public enum EventoAuditoria {
     CLIENTE_EXCLUIDO("Excluiu um cliente"),
     VENDA_EXCLUIDA("Excluiu uma venda"),
     DADOS_EXPORTADOS("Baixou uma cópia dos dados"),
+    PROPRIEDADE_CRIADA("Cadastrou uma propriedade"),
+    PROPRIEDADE_EXCLUIDA("Excluiu uma propriedade, com tudo o que era dela"),
     DESCONHECIDO("Atividade");
 
     private final String descricao;

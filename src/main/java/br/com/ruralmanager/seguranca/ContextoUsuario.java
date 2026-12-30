@@ -16,6 +16,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class ContextoUsuario {
 
+    private final PropriedadeAtual propriedades;
+
+    public ContextoUsuario(PropriedadeAtual propriedades) {
+        this.propriedades = propriedades;
+    }
+
     public UsuarioLogado atual() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (!(auth instanceof JwtAuthenticationToken token)) {
@@ -38,6 +44,28 @@ public class ContextoUsuario {
         return pid;
     }
 
+    /**
+     * Propriedade em uso nesta requisicao, conferida no banco contra os acessos do usuario do token.
+     * Todos os dados de producao e comercio sao filtrados por ela.
+     */
+    public Long propriedadeId() {
+        return acessoAtual().propriedadeId();
+    }
+
+    /** O acesso do usuario a propriedade em uso: papel, permissoes e o titular (produtor) dela. */
+    public PropriedadeAtual.Acesso acessoAtual() {
+        UsuarioLogado eu = atual();
+        if (!eu.perfil().exigeProdutor()) {
+            throw new AcessoProibidoException("Esta operação exige um usuário vinculado a um produtor.");
+        }
+        return propriedades.resolver(eu.id());
+    }
+
+    /** A propriedade ja usada nesta requisicao, se houver; nunca falha nem consulta o banco. */
+    public Long propriedadeJaResolvida() {
+        return propriedades.jaResolvida();
+    }
+
     public void exigirPerfil(PerfilUsuario... permitidos) {
         PerfilUsuario perfil = atual().perfil();
         for (PerfilUsuario p : permitidos) {
@@ -53,7 +81,7 @@ public class ContextoUsuario {
      * sao so do titular da conta (perfil PRODUTOR). O operador lanca e corrige, mas nao apaga a propriedade.
      */
     public void exigirTitular() {
-        if (atual().perfil() != PerfilUsuario.PRODUTOR) {
+        if (atual().perfil() != PerfilUsuario.PRODUTOR || !acessoAtual().titular()) {
             throw new AcessoProibidoException("Só o titular da conta pode fazer esta exclusão.");
         }
     }

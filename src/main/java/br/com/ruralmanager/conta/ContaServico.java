@@ -87,6 +87,9 @@ public class ContaServico {
         dados.put("itensDeVenda", linhas("SELECT * FROM item_fatura WHERE fatura_id IN (" + FATURAS + ") ORDER BY id", pid));
         dados.put("chamadosDeSuporte", linhas(
                 "SELECT * FROM chamado_suporte WHERE usuario_id IN (" + USUARIOS + ") ORDER BY id", pid));
+        dados.put("propriedades", linhas("SELECT * FROM propriedade WHERE produtor_id = ? ORDER BY id", pid));
+        dados.put("acessosAsPropriedades", linhas("SELECT a.* FROM acesso_propriedade a JOIN propriedade p ON p.id = a.propriedade_id "
+                + "WHERE p.produtor_id = ? ORDER BY a.id", pid));
         dados.put("historicoDeAtividades", auditoria.paraExportar(pid));
         auditoria.registrar(EventoAuditoria.DADOS_EXPORTADOS, contexto.atual().id(), pid);
         return dados;
