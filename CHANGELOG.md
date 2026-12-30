@@ -7,6 +7,7 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 ## Ainda não publicado
 
 ### Segurança e LGPD: histórico de atividades e correção de dados
+- A função que protege o histórico roda com `search_path` fixo (V20), atendendo ao aviso do Supabase.
 - **Atividade da conta** (Mais): entradas, tentativas com senha errada, bloqueio por muitas tentativas, troca e redefinição de senha, saída de todos os aparelhos, mudanças na equipe, exclusões, cópia e correção de dados. O titular vê a conta inteira, com a equipe; quem é da equipe vê só o que fez. Guarda só tipo, data, quem e qual registro, nunca senha, código, e-mail ou IP (migração V19, tabela `registro_auditoria`).
 - O banco não deixa alterar nem esvaziar o histórico, e só deixa apagar um registro depois de 1 ano; uma rotina de madrugada apaga o que passou disso.
 - O histórico vai junto no **Baixar meus dados**.
