@@ -7,9 +7,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface FaturaRepository extends JpaRepository<Fatura, Long> {
 
-    Page<Fatura> findByClienteProdutorIdOrderByDataCompraDescIdDesc(Long produtorId, Pageable pageable);
+    Page<Fatura> findByClientePropriedadeIdOrderByDataCompraDescIdDesc(Long propriedadeId, Pageable pageable);
 
-    Optional<Fatura> findByIdAndClienteProdutorId(Long id, Long produtorId);
+    Optional<Fatura> findByIdAndClientePropriedadeId(Long id, Long propriedadeId);
 
     boolean existsByClienteId(Long clienteId);
 }

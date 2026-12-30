@@ -33,17 +33,17 @@ public class ClienteServico {
     }
 
     public Cliente buscar(Long id) {
-        return clientes.findByIdAndProdutorId(id, contexto.produtorId())
+        return clientes.findByIdAndPropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Cliente"));
     }
 
     @Transactional(readOnly = true)
     public Pagina<ClienteResponse> listar(String busca, Pageable pageable) {
         if (busca != null && !busca.isBlank()) {
-            return Pagina.de(clientes.findByProdutorIdAndNomeContainingIgnoreCaseOrderByNome(
-                    contexto.produtorId(), busca.trim(), pageable), ClienteResponse::de);
+            return Pagina.de(clientes.findByPropriedadeIdAndNomeContainingIgnoreCaseOrderByNome(
+                    contexto.propriedadeId(), busca.trim(), pageable), ClienteResponse::de);
         }
-        return Pagina.de(clientes.findByProdutorIdOrderByNome(contexto.produtorId(), pageable), ClienteResponse::de);
+        return Pagina.de(clientes.findByPropriedadeIdOrderByNome(contexto.propriedadeId(), pageable), ClienteResponse::de);
     }
 
     @Transactional(readOnly = true)
@@ -53,12 +53,12 @@ public class ClienteServico {
 
     @Transactional
     public ClienteResponse criar(ClienteRequest req) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
         String doc = documento(req);
-        if (clientes.existsByProdutorIdAndCpfCnpj(pid, doc)) {
+        if (clientes.existsByPropriedadeIdAndCpfCnpj(pid, doc)) {
             throw new RegraDeNegocioException("Você já cadastrou um cliente com este documento.");
         }
-        Cliente c = new Cliente(produtores.getReferenceById(pid), req.nome(), doc);
+        Cliente c = new Cliente(produtores.getReferenceById(contexto.acessoAtual().produtorId()), pid, req.nome(), doc);
         c.setTelefone(req.telefone());
         c.setEndereco(req.endereco());
         return ClienteResponse.de(clientes.save(c));
@@ -68,7 +68,7 @@ public class ClienteServico {
     public ClienteResponse atualizar(Long id, ClienteRequest req) {
         Cliente c = buscar(id);
         String doc = documento(req);
-        if (clientes.existsByProdutorIdAndCpfCnpjAndIdNot(c.getProdutor().getId(), doc, id)) {
+        if (clientes.existsByPropriedadeIdAndCpfCnpjAndIdNot(c.getPropriedadeId(), doc, id)) {
             throw new RegraDeNegocioException("Você já cadastrou um cliente com este documento.");
         }
         c.setNome(req.nome());

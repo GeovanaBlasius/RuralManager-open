@@ -47,16 +47,16 @@ public class CulturaServico {
 
     /** Busca a lavoura garantindo que e do produtor logado; reutilizado pelos outros servicos. */
     public Cultura buscar(Long id) {
-        return culturas.findByIdAndSafra_Produtor_Id(id, contexto.produtorId())
+        return culturas.findByIdAndSafra_PropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Lavoura"));
     }
 
     @Transactional(readOnly = true)
     public List<CulturaResponse> listar(Long safraId) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
         List<Cultura> lista = safraId == null
-                ? culturas.findBySafra_Produtor_IdOrderByDataPlantioDesc(pid)
-                : culturas.findBySafraIdAndSafra_Produtor_IdOrderByDataPlantioDesc(safraId, pid);
+                ? culturas.findBySafra_PropriedadeIdOrderByDataPlantioDesc(pid)
+                : culturas.findBySafraIdAndSafra_PropriedadeIdOrderByDataPlantioDesc(safraId, pid);
         return lista.stream().map(CulturaResponse::de).toList();
     }
 

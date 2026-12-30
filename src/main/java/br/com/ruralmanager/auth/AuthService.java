@@ -3,6 +3,7 @@ package br.com.ruralmanager.auth;
 import br.com.ruralmanager.auditoria.Auditoria;
 import br.com.ruralmanager.auditoria.EventoAuditoria;
 import br.com.ruralmanager.auth.AuthDtos.*;
+import br.com.ruralmanager.propriedade.PropriedadeServico;
 import br.com.ruralmanager.comum.Documentos;
 import br.com.ruralmanager.comum.EmailNaoVerificadoException;
 import br.com.ruralmanager.comum.RegraDeNegocioException;
@@ -39,17 +40,19 @@ public class AuthService {
     private final TokenService tokens;
     private final LimitadorDeTentativas limitador;
     private final EmailServico email;
-    private final PropriedadesEmail propriedades;
+    private final PropriedadesEmail propriedadesEmail;
     private final Auditoria auditoria;
+    private final PropriedadeServico propriedades;
     /** Hash de uma senha qualquer, usado para gastar o mesmo tempo quando o e-mail nao existe. */
     private final String hashFalso;
     private final SecureRandom aleatorio = new SecureRandom();
 
     public AuthService(UsuarioRepository usuarios, ProdutorRepository produtores, PasswordEncoder encoder,
                        TokenService tokens, LimitadorDeTentativas limitador, EmailServico email,
-                       PropriedadesEmail propriedades, Auditoria auditoria) {
-        this.propriedades = propriedades;
+                       PropriedadesEmail propriedadesEmail, Auditoria auditoria, PropriedadeServico propriedades) {
+        this.propriedadesEmail = propriedadesEmail;
         this.auditoria = auditoria;
+        this.propriedades = propriedades;
         this.usuarios = usuarios;
         this.produtores = produtores;
         this.encoder = encoder;
@@ -72,7 +75,7 @@ public class AuthService {
             throw new RegraDeNegocioException("CPF inválido.");
         }
         String endereco = req.email().trim().toLowerCase(Locale.ROOT);
-        boolean verificar = propriedades.exigirVerificacao();
+        boolean verificar = propriedadesEmail.exigirVerificacao();
         if (verificar && !email.disponivel()) {
             throw new ServicoIndisponivelException(
                     "Cadastro indisponível no momento: o envio do e-mail de confirmação não está configurado.");
@@ -97,12 +100,14 @@ public class AuthService {
         if (!verificar) {
             usuario.registrarAcesso(LocalDateTime.now());
             usuarios.save(usuario);
+            propriedades.criarPrimeira(produtor.getId(), usuario.getId(), null);
             auditoria.registrar(EventoAuditoria.CADASTRO, usuario.getId(), produtor.getId());
             return new CadastroResponse(endereco, false, false, resposta(usuario));
         }
         String codigo = gerarCodigo();
         usuario.exigirVerificacao(encoder.encode(codigo), LocalDateTime.now().plusMinutes(15));
         usuarios.save(usuario);
+        propriedades.criarPrimeira(produtor.getId(), usuario.getId(), null);
         auditoria.registrar(EventoAuditoria.CADASTRO, usuario.getId(), produtor.getId());
         boolean enviado = enviarCodigoDeVerificacao(usuario, codigo);
         return new CadastroResponse(endereco, true, enviado, null);

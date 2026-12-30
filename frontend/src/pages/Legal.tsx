@@ -47,6 +47,8 @@ export function Privacidade() {
       <ul>
         <li><strong>Conta:</strong> nome, CPF, e-mail, telefone (opcional) e a senha, que fica guardada só
           de forma cifrada (não conseguimos ver a sua senha).</li>
+        <li><strong>Propriedades:</strong> nome, município, UF, localidade, área e observações de cada
+          propriedade da conta, e quem da equipe tem acesso a cada uma.</li>
         <li><strong>Produção:</strong> safras, culturas, colheitas, gastos, saídas, estoque e vendas que você
           lança.</li>
         <li><strong>Seus clientes:</strong> nome, CPF ou CNPJ, telefone e endereço dos compradores que você

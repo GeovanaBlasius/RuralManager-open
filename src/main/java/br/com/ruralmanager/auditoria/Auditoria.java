@@ -5,6 +5,7 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 
+import br.com.ruralmanager.seguranca.ContextoUsuario;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -35,10 +36,12 @@ public class Auditoria {
 
     private final JdbcTemplate jdbc;
     private final Clock relogio;
+    private final ContextoUsuario contexto;
 
-    public Auditoria(JdbcTemplate jdbc, Clock relogio) {
+    public Auditoria(JdbcTemplate jdbc, Clock relogio, ContextoUsuario contexto) {
         this.jdbc = jdbc;
         this.relogio = relogio;
+        this.contexto = contexto;
     }
 
     public record Evento(OffsetDateTime quando, String tipo, String descricao, boolean sucesso, String quem,
@@ -56,6 +59,12 @@ public class Auditoria {
         inserir(tipo, usuarioId, produtorId, null, true);
     }
 
+    /** Para eventos sobre uma propriedade que nao e a da requisicao (criar ou excluir uma propriedade). */
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void registrarNaPropriedade(EventoAuditoria tipo, Long usuarioId, Long produtorId, Long propriedadeId, String alvo) {
+        gravar(tipo, usuarioId, produtorId, propriedadeId, alvo, true);
+    }
+
     /** Grava numa transacao propria: fica registrado mesmo que a operacao termine com erro. */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void registrarFalha(EventoAuditoria tipo, Long usuarioId, Long produtorId) {
@@ -63,9 +72,16 @@ public class Auditoria {
     }
 
     private void inserir(EventoAuditoria tipo, Long usuarioId, Long produtorId, String alvo, boolean sucesso) {
+        // A propriedade em uso, se esta requisicao ja a conferiu (lancamentos e exclusoes); login nao tem.
+        gravar(tipo, usuarioId, produtorId, contexto.propriedadeJaResolvida(), alvo, sucesso);
+    }
+
+    private void gravar(EventoAuditoria tipo, Long usuarioId, Long produtorId, Long propriedadeId, String alvo,
+                        boolean sucesso) {
         try {
-            jdbc.update("INSERT INTO registro_auditoria (tipo, sucesso, usuario_id, produtor_id, alvo) VALUES (?, ?, ?, ?, ?)",
-                    tipo.name(), sucesso, usuarioId, produtorId, alvo);
+            jdbc.update("INSERT INTO registro_auditoria (tipo, sucesso, usuario_id, produtor_id, propriedade_id, alvo) "
+                            + "VALUES (?, ?, ?, ?, ?, ?)",
+                    tipo.name(), sucesso, usuarioId, produtorId, propriedadeId, alvo);
         } catch (RuntimeException e) {
             // Falha no registro nao derruba a operacao da pessoa; fica no log, sem dado pessoal.
             log.error("Nao foi possivel gravar o evento {} no historico: {}", tipo, e.getClass().getSimpleName());
@@ -104,7 +120,7 @@ public class Auditoria {
     /** Para o "Baixar meus dados": tudo o que o historico guarda sobre a conta. */
     @Transactional(readOnly = true)
     public List<Map<String, Object>> paraExportar(Long produtorId) {
-        return jdbc.queryForList("SELECT id, criado_em, tipo, sucesso, usuario_id, alvo FROM registro_auditoria "
+        return jdbc.queryForList("SELECT id, criado_em, tipo, sucesso, usuario_id, propriedade_id, alvo FROM registro_auditoria "
                 + "WHERE produtor_id = ? ORDER BY id", produtorId);
     }
 

@@ -28,6 +28,10 @@ public class Safra extends EntidadeAuditavel {
     @JoinColumn(name = "produtor_id", nullable = false, updatable = false)
     private Produtor produtor;
 
+    /** Dona da safra (V21): toda consulta filtra por ela. O produtor e o titular da propriedade. */
+    @Column(name = "propriedade_id", nullable = false, updatable = false)
+    private Long propriedadeId;
+
     @Column(name = "ano_inicio", nullable = false)
     private short anoInicio;
 
@@ -43,8 +47,9 @@ public class Safra extends EntidadeAuditavel {
     protected Safra() {
     }
 
-    public Safra(Produtor produtor, int anoInicio, int anoFim, String descricao) {
+    public Safra(Produtor produtor, Long propriedadeId, int anoInicio, int anoFim, String descricao) {
         this.produtor = produtor;
+        this.propriedadeId = propriedadeId;
         definirPeriodo(anoInicio, anoFim);
         this.descricao = descricao;
     }
@@ -59,6 +64,10 @@ public class Safra extends EntidadeAuditavel {
         }
         this.anoInicio = (short) anoInicio;
         this.anoFim = (short) anoFim;
+    }
+
+    public Long getPropriedadeId() {
+        return propriedadeId;
     }
 
     public String getRotulo() {

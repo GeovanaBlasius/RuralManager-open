@@ -7,14 +7,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
-    Page<Cliente> findByProdutorIdOrderByNome(Long produtorId, Pageable pageable);
+    Page<Cliente> findByPropriedadeIdOrderByNome(Long propriedadeId, Pageable pageable);
 
     /** Busca por parte do nome (o Spring escapa % e _ no Containing). */
-    Page<Cliente> findByProdutorIdAndNomeContainingIgnoreCaseOrderByNome(Long produtorId, String nome, Pageable pageable);
+    Page<Cliente> findByPropriedadeIdAndNomeContainingIgnoreCaseOrderByNome(Long propriedadeId, String nome, Pageable pageable);
 
-    Optional<Cliente> findByIdAndProdutorId(Long id, Long produtorId);
+    Optional<Cliente> findByIdAndPropriedadeId(Long id, Long propriedadeId);
 
-    boolean existsByProdutorIdAndCpfCnpj(Long produtorId, String cpfCnpj);
+    boolean existsByPropriedadeIdAndCpfCnpj(Long propriedadeId, String cpfCnpj);
 
-    boolean existsByProdutorIdAndCpfCnpjAndIdNot(Long produtorId, String cpfCnpj, Long id);
+    boolean existsByPropriedadeIdAndCpfCnpjAndIdNot(Long propriedadeId, String cpfCnpj, Long id);
 }

@@ -6,6 +6,17 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Várias propriedades por conta (1 de 3: banco e servidor)
+- Cada conta pode ter **várias propriedades**, e cada propriedade tem os próprios registros: safras, lavouras, colheitas, gastos, saídas, clientes e vendas (migração V21, tabelas `propriedade` e `acesso_propriedade`). A tela ainda não muda; o seletor de propriedade vem no próximo PR.
+- A migração cria uma "Minha propriedade" para cada conta e põe nela tudo o que já existia, sem apagar nada. Ela confere que todo registro ganhou propriedade e que nenhum ficou na conta errada, e desfaz tudo se algo não bater. As colunas antigas (`produtor_id`) continuam no banco.
+- O servidor confere a propriedade em toda requisição pelo cabeçalho `X-Propriedade-Id`. Sem o cabeçalho, vale a única propriedade da pessoa ou a padrão. Propriedade de outra conta, ou sem acesso, responde como se não existisse (404).
+- O banco também não deixa um registro apontar para outro de outra propriedade (chaves estrangeiras compostas), e todo registro novo herda a propriedade do registro pai.
+- Mesmo período de safra e mesmo comprador podem existir em propriedades diferentes da mesma conta.
+- O operador trabalha só nas propriedades em que tem acesso. O operador criado agora ganha acesso à propriedade em uso.
+- Novos endpoints em `/api/propriedades`: listar, cadastrar, editar, escolher a padrão, ver o que vai junto numa exclusão e excluir. Cadastrar e excluir são só do titular; excluir pede a senha e não aceita apagar a última propriedade.
+- O histórico de atividades guarda em qual propriedade cada evento aconteceu, e o **Baixar meus dados** inclui as propriedades e os acessos.
+- Política de privacidade cita os dados das propriedades.
+
 ### Segurança e LGPD: histórico de atividades e correção de dados
 - A função que protege o histórico roda com `search_path` fixo (V20), atendendo ao aviso do Supabase.
 - **Atividade da conta** (Mais): entradas, tentativas com senha errada, bloqueio por muitas tentativas, troca e redefinição de senha, saída de todos os aparelhos, mudanças na equipe, exclusões, cópia e correção de dados. O titular vê a conta inteira, com a equipe; quem é da equipe vê só o que fez. Guarda só tipo, data, quem e qual registro, nunca senha, código, e-mail ou IP (migração V19, tabela `registro_auditoria`).

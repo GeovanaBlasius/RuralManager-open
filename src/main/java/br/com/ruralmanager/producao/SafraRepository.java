@@ -10,11 +10,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface SafraRepository extends JpaRepository<Safra, Long> {
 
-    List<Safra> findByProdutor_IdOrderByAnoInicioDesc(Long produtorId);
+    List<Safra> findByPropriedadeIdOrderByAnoInicioDesc(Long propriedadeId);
 
-    Optional<Safra> findByIdAndProdutor_Id(Long id, Long produtorId);
+    Optional<Safra> findByIdAndPropriedadeId(Long id, Long propriedadeId);
 
-    boolean existsByProdutor_IdAndAnoInicioAndAnoFim(Long produtorId, short anoInicio, short anoFim);
+    boolean existsByPropriedadeIdAndAnoInicioAndAnoFim(Long propriedadeId, short anoInicio, short anoFim);
 
-    boolean existsByProdutor_IdAndAnoInicioAndAnoFimAndIdNot(Long produtorId, short anoInicio, short anoFim, Long id);
+    boolean existsByPropriedadeIdAndAnoInicioAndAnoFimAndIdNot(Long propriedadeId, short anoInicio, short anoFim, Long id);
 }

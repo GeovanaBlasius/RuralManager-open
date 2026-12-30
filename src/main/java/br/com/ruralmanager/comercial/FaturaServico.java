@@ -55,14 +55,14 @@ public class FaturaServico {
     }
 
     private Fatura buscar(Long id) {
-        return faturas.findByIdAndClienteProdutorId(id, contexto.produtorId())
+        return faturas.findByIdAndClientePropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Venda"));
     }
 
     @Transactional(readOnly = true)
     public Pagina<FaturaResponse> listar(Pageable pageable) {
-        Page<Fatura> pagina = faturas.findByClienteProdutorIdOrderByDataCompraDescIdDesc(
-                contexto.produtorId(), pageable);
+        Page<Fatura> pagina = faturas.findByClientePropriedadeIdOrderByDataCompraDescIdDesc(
+                contexto.propriedadeId(), pageable);
         List<Long> ids = pagina.getContent().stream().map(Fatura::getId).toList();
         // Uma consulta para os itens da pagina inteira, em vez de uma por fatura.
         Map<Long, List<ItemFatura>> porFatura = ids.isEmpty() ? Map.of()

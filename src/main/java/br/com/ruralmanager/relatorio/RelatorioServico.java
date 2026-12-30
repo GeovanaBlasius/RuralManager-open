@@ -15,7 +15,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Relatorios calculados no banco com SQL agregado, em poucas consultas por tela.
  * Carregar entidades e somar em Java faria uma consulta por lavoura e nao escalaria.
  *
- * Toda consulta filtra por produtor_id. O produtor vem do token, nunca da requisicao.
+ * Toda consulta filtra por propriedade_id: a propriedade em uso, conferida no banco contra os acessos do
+ * usuario do token (ContextoUsuario.propriedadeId), nunca um id solto vindo da requisicao.
  */
 @Service
 public class RelatorioServico {
@@ -45,10 +46,10 @@ public class RelatorioServico {
                           JOIN cultura cu ON cu.id = co.cultura_id
                          WHERE cu.safra_id = s.id) AS receita
                   FROM safra s
-                 WHERE s.produtor_id = :pid
+                 WHERE s.propriedade_id = :pid
                  ORDER BY s.ano_inicio DESC, s.ano_fim DESC
                 """)
-                .param("pid", contexto.produtorId())
+                .param("pid", contexto.propriedadeId())
                 .query((rs, n) -> {
                     BigDecimal custo = rs.getBigDecimal("custo");
                     BigDecimal receita = rs.getBigDecimal("receita");
@@ -65,11 +66,11 @@ public class RelatorioServico {
                   FROM colheita co
                   JOIN cultura cu ON cu.id = co.cultura_id
                   JOIN safra s ON s.id = cu.safra_id
-                 WHERE s.produtor_id = :pid
+                 WHERE s.propriedade_id = :pid
                  GROUP BY 1
                  ORDER BY 1 DESC
                 """)
-                .param("pid", contexto.produtorId())
+                .param("pid", contexto.propriedadeId())
                 .query((rs, n) -> new AnoDaColheita(rs.getInt("ano"), rs.getLong("colheitas"), rs.getBigDecimal("receita")))
                 .list();
         return new Painel(safras.size(), custo, receita, receita.subtract(custo), safras, porAno);
@@ -79,9 +80,9 @@ public class RelatorioServico {
 
     @Transactional(readOnly = true)
     public RelatorioSafra safra(Long safraId) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
 
-        var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim, nome FROM safra WHERE id = :sid AND produtor_id = :pid")
+        var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim, nome FROM safra WHERE id = :sid AND propriedade_id = :pid")
                 .param("sid", safraId).param("pid", pid)
                 .query((rs, n) -> new Object[]{rs.getLong("id"), Safra.rotulo(rs.getString("nome"), rs.getInt("ano_inicio"), rs.getInt("ano_fim"))})
                 .optional()
@@ -173,14 +174,14 @@ public class RelatorioServico {
                           JOIN cultura cu ON cu.id = co.cultura_id
                           JOIN safra sa ON sa.id = cu.safra_id
                           JOIN unidade_medida u ON u.id = co.unidade_medida_id
-                         WHERE sa.produtor_id = :pid
+                         WHERE sa.propriedade_id = :pid
                          GROUP BY co.cultura_id
                         HAVING BOOL_AND(u.fator_kg IS NOT NULL)) k ON k.cultura_id = c.id
-                 WHERE s.produtor_id = :pid
+                 WHERE s.propriedade_id = :pid
                  GROUP BY s.id, s.ano_inicio, s.ano_fim, s.nome, p.nome
                  ORDER BY p.nome, s.ano_inicio, s.ano_fim
                 """)
-                .param("pid", contexto.produtorId())
+                .param("pid", contexto.propriedadeId())
                 .query((rs, n) -> {
                     BigDecimal area = rs.getBigDecimal("area");
                     BigDecimal kg = rs.getBigDecimal("kg");
@@ -203,11 +204,11 @@ public class RelatorioServico {
                   JOIN safra sa ON sa.id = cu.safra_id
                   JOIN produto p ON p.id = cu.produto_id
                   JOIN unidade_medida u ON u.id = co.unidade_medida_id
-                 WHERE sa.produtor_id = :pid
+                 WHERE sa.propriedade_id = :pid
                    AND (CAST(:sid AS BIGINT) IS NULL OR sa.id = :sid)
                  ORDER BY co.data_colheita DESC, co.id DESC
                 """)
-                .param("pid", contexto.produtorId())
+                .param("pid", contexto.propriedadeId())
                 .param("sid", safraId, java.sql.Types.BIGINT)
                 .query((rs, n) -> {
                     BigDecimal colhido = rs.getBigDecimal("colhido");

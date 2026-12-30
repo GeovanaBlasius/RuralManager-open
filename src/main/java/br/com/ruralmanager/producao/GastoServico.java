@@ -46,16 +46,16 @@ public class GastoServico {
     }
 
     private Gasto buscar(Long id) {
-        return gastos.findByIdAndSafra_Produtor_Id(id, contexto.produtorId())
+        return gastos.findByIdAndSafra_PropriedadeId(id, contexto.propriedadeId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Gasto"));
     }
 
     @Transactional(readOnly = true)
     public Pagina<GastoResponse> listar(Long safraId, Pageable pageable) {
-        Long pid = contexto.produtorId();
+        Long pid = contexto.propriedadeId();
         var pagina = safraId == null
-                ? gastos.findBySafra_Produtor_IdOrderByDataGastoDesc(pid, pageable)
-                : gastos.findBySafraIdAndSafra_Produtor_IdOrderByDataGastoDesc(safraId, pid, pageable);
+                ? gastos.findBySafra_PropriedadeIdOrderByDataGastoDesc(pid, pageable)
+                : gastos.findBySafraIdAndSafra_PropriedadeIdOrderByDataGastoDesc(safraId, pid, pageable);
         return Pagina.de(pagina, GastoResponse::de);
     }
 
@@ -73,7 +73,7 @@ public class GastoServico {
     @Transactional
     public GastoResponse criar(GastoRequest req, UUID chaveEnvio) {
         if (chaveEnvio != null) {
-            var ja = gastos.findByChaveEnvioAndSafra_Produtor_Id(chaveEnvio, contexto.produtorId());
+            var ja = gastos.findByChaveEnvioAndSafra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) return GastoResponse.de(ja.get());
         }
         Safra safra = safras.buscar(req.safraId());

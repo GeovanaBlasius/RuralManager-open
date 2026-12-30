@@ -12,7 +12,7 @@ integração — Testcontainers).
 
 | RN | Resumo | Garantido no banco | Garantido no serviço | Teste |
 |---|---|---|---|---|
-| RN01 | Produtor 1:N Safra | `fk_safra_produtor` (V4) | `SafraServico` filtra tudo por `contexto.produtorId()` | ✅ `IsolamentoEntreProdutoresIT` |
+| RN01 | Produtor 1:N Propriedade 1:N Safra | `fk_safra_produtor` (V4), `fk_propriedade_produtor` e `fk_safra_propriedade` (V21) | `SafraServico` filtra tudo por `contexto.propriedadeId()` | ✅ `IsolamentoEntreProdutoresIT`, `VariasPropriedadesIT` |
 | RN02 | Safra 1:N Cultura | `fk_cultura_safra` (V4) | `CulturaServico.buscar/criar` | ✅ indireto: `IsolamentoEntreProdutoresIT` (monta o cenário pela API) |
 | RN03 | Safra 1:N Gasto | `fk_gasto_safra` (V5) | `GastoServico.criar` exige `safraId` | ✅ indireto: `IsolamentoEntreProdutoresIT` (monta o cenário pela API) |
 | RN04 | Produto N:M Safra via Cultura | `fk_cultura_produto` + `fk_cultura_safra` (V4) | `CulturaServico.criar` | ✅ indireto: `IsolamentoEntreProdutoresIT` (monta o cenário pela API) |
@@ -32,6 +32,35 @@ original tinha e que a V11 reproduziu no Postgres: `gasto(safra_id, cultura_id) 
 cultura(safra_id, id)` e `gasto(cultura_id, colheita_id) → colheita(cultura_id, id)`, as
 duas com `MATCH SIMPLE` (permite `cultura_id`/`colheita_id` nulos). Antes eram garantidas
 só pelo serviço (`GastoServico.vinculos`); agora o banco também garante.
+
+## Várias propriedades por conta (V21)
+
+Cada conta (produtor) tem uma ou mais propriedades, e cada registro pertence a uma só:
+`safra`, `cliente`, `cultura`, `colheita`, `gasto`, `saida`, `fatura` e `item_fatura` têm
+`propriedade_id NOT NULL`.
+
+- **No banco**: chaves estrangeiras compostas `(propriedade_id, pai_id) → pai(propriedade_id, id)`
+  impedem que um registro aponte para outro de outra propriedade (por exemplo, a venda de uma
+  propriedade com a colheita de outra). A função `herdar_propriedade()` preenche a propriedade de
+  um registro novo a partir do pai. Período da safra (`uk_safra_periodo`) e documento do cliente
+  (`uk_cliente_documento`) são únicos por propriedade.
+- **No servidor**: `PropriedadeAtual` lê o cabeçalho `X-Propriedade-Id` e confere em
+  `acesso_propriedade` se a pessoa tem acesso ativo àquela propriedade. Sem o cabeçalho vale a única
+  propriedade da pessoa ou a `usuario.propriedade_padrao_id`; com várias e nenhuma padrão, a API
+  pede para escolher (422). Sem acesso, ou propriedade de outra conta, responde 404.
+- **Quem pode o quê**: cadastrar e excluir propriedade só o titular. Excluir pede a senha, mostra
+  antes o que vai junto (`GET /api/propriedades/{id}/exclusao`) e não aceita apagar a última
+  propriedade. O operador vê só as propriedades em que tem acesso.
+- **Lançamento sem internet**: a mesma `Idempotency-Key` reenviada na mesma propriedade devolve o
+  registro já salvo; em outra propriedade a API recusa (409) e nunca devolve o registro da outra.
+- **Migração**: a V21 cria "Minha propriedade" para cada produtor, liga o titular e os operadores a
+  ela e põe nela todos os registros, conferindo no fim que nenhum ficou sem propriedade ou na conta
+  errada. As colunas `produtor_id` antigas ficam no banco.
+
+Testes: `VariasPropriedadesIT` (isolamento entre propriedades da mesma conta e de contas
+diferentes, padrão, operador, exclusão, reenvio sem internet e chaves compostas) e
+`MigracaoVariasPropriedadesIT` (sobe um banco até a V20 com dados fictícios de dois produtores,
+roda a V21 e confere contagens, donos e acessos).
 
 ## Demais regras de validação (descritas na especificação, não numeradas lá)
 
@@ -59,7 +88,8 @@ A especificação original pede CPF/CNPJ do cliente **único no sistema inteiro*
 múltiplos produtores usando o mesmo banco). Na aplicação real, cada produtor é uma conta
 isolada (multi-tenant), e dois produtores diferentes podem muito bem vender para o mesmo
 comprador sem que um veja o cadastro do outro. Por isso a unicidade virou **por produtor**
-(`UNIQUE(produtor_id, cpf_cnpj)`, não `UNIQUE(cpf_cnpj)`). Essa mudança é intencional e
+(`UNIQUE(produtor_id, cpf_cnpj)`, não `UNIQUE(cpf_cnpj)`) e, desde a V21, **por propriedade**
+(`UNIQUE(propriedade_id, cpf_cnpj)`). Essa mudança é intencional e
 seguida das demais diferenças de schema, listadas no README.
 
 ## Cobertura de testes

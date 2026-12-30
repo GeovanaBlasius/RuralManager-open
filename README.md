@@ -328,7 +328,7 @@ Regra a regra, da especificação original até a classe Java e o teste que gara
 | `cd frontend && npm test` | Lógica do front com Vitest (cliente HTTP, formatação, exportação, fila offline, tema, última escolha) |
 | `cd frontend && npm run build` | Checagem de tipos e build de produção |
 
-Os testes de integração cobrem isolamento entre produtores, estoque e concorrência, regras de data, login, recuperação e verificação de e-mail, perfis (Operador/Produtor/Admin/Suporte), contrato do relatório, busca, superfície exposta da API, carga de demonstração, exportação e exclusão da conta, e chamados virando issue sem dados pessoais (com um GitHub falso local). O perfil `test` usa um segredo JWT fixo que existe só para os testes. O **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo isso em cada push e pull request.
+Os testes de integração cobrem isolamento entre produtores e entre propriedades da mesma conta, a migração para várias propriedades, estoque e concorrência, regras de data, login, recuperação e verificação de e-mail, perfis (Operador/Produtor/Admin/Suporte), contrato do relatório, busca, superfície exposta da API, carga de demonstração, exportação e exclusão da conta, e chamados virando issue sem dados pessoais (com um GitHub falso local). O perfil `test` usa um segredo JWT fixo que existe só para os testes. O **CI** ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) roda tudo isso em cada push e pull request.
 
 ---
 
@@ -340,6 +340,7 @@ Os testes de integração cobrem isolamento entre produtores, estoque e concorr�
 - Correção de dados pessoais pela própria pessoa (LGPD, art. 18, III); procedimento de incidente em [`docs/INCIDENTES.md`](docs/INCIDENTES.md);
 - Exclusão de safra, cultura, colheita, cliente e venda só pelo titular; o operador lança, corrige e apaga só um gasto ou uma saída avulsa;
 - **Isolamento total entre produtores**: o produtor vem só do token, toda consulta filtra pelo dono, registro de outro produtor responde 404;
+- **Isolamento entre propriedades** da mesma conta: o servidor confere em toda requisição se a pessoa tem acesso à propriedade (`X-Propriedade-Id`), toda consulta filtra por ela, e o banco não deixa um registro apontar para outro de outra propriedade;
 - Trava de linha no estoque contra venda duplicada em corrida;
 - Limitador de tentativas de login e de código de recuperação;
 - Confirmação de e-mail no cadastro (código de 6 dígitos guardado só como hash);
