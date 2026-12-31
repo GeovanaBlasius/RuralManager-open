@@ -35,6 +35,7 @@ public class RelatorioServico {
 
     @Transactional(readOnly = true)
     public Painel painel() {
+        contexto.exigirVerValores();
         List<ResumoSafra> safras = jdbc.sql("""
                 SELECT s.id, s.ano_inicio, s.ano_fim, s.nome,
                        (SELECT COUNT(*) FROM cultura cu WHERE cu.safra_id = s.id) AS culturas,
@@ -80,6 +81,7 @@ public class RelatorioServico {
 
     @Transactional(readOnly = true)
     public RelatorioSafra safra(Long safraId) {
+        contexto.exigirVerValores();
         Long pid = contexto.propriedadeId();
 
         var safra = jdbc.sql("SELECT id, ano_inicio, ano_fim, nome FROM safra WHERE id = :sid AND propriedade_id = :pid")

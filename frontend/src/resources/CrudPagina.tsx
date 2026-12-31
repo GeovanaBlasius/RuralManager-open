@@ -24,8 +24,14 @@ interface Props<T extends { id: number }> {
   podeCriar?: boolean;
 }
 
-export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = true, podeCriar }: Props<T>) {
-  const criar = podeCriar ?? podeEditar;
+export function CrudPagina<T extends { id: number }>({ recurso, podeEditar: podeEditarTela = true, podeCriar }: Props<T>) {
+  // O que o titular liberou nesta propriedade: a tela esconde os botoes, e o servidor recusa de qualquer jeito.
+  const { permissoes } = usePropriedade();
+  const ehDaPropriedade = !['suporte'].includes(recurso.chave);
+  const podeEditar = podeEditarTela && (!ehDaPropriedade || permissoes.editar);
+  const criar = (podeCriar ?? podeEditarTela) && (!ehDaPropriedade || permissoes.lancar);
+  // Gastos mostram valores: sem essa permissao, a lista nem e pedida.
+  const semValores = recurso.chave === 'gastos' && !permissoes.verValores;
   const [params, setParams] = useSearchParams();
   const [pagina, setPagina] = useState(0);
   // O filtro pode vir no endereco (ex.: /gastos?safraId=7, vindo da tela da safra).
@@ -46,6 +52,7 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
 
   const consulta = useQuery({
     queryKey: [recurso.chave, pagina, filtro, busca],
+    enabled: !semValores,
     queryFn: async () => {
       const q = new URLSearchParams();
       if (recurso.paginado) {
@@ -89,7 +96,13 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
         )}
       </div>
 
-      {(recurso.filtro || recurso.busca) && (
+      {semValores && (
+        <p className="aviso" role="status">
+          O titular não liberou ver os valores nesta propriedade, então a lista de gastos fica escondida.
+          {criar ? ' Você pode lançar gastos normalmente.' : ''}
+        </p>
+      )}
+      {!semValores && (recurso.filtro || recurso.busca) && (
         <div className="barra-lista">
           {recurso.busca && (
             <div className="campo">
@@ -115,7 +128,7 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
       {!consulta.isLoading && !consulta.error && total > 0 && recurso.paginado && (
         <p className="resumo-lista">{total} {total === 1 ? 'registro' : 'registros'}{filtrando ? ' encontrados' : ''}</p>
       )}
-      {!consulta.isLoading && !consulta.error && itens.length === 0 && (
+      {!consulta.isLoading && !consulta.error && !semValores && itens.length === 0 && (
         filtrando ? (
           <Vazio>Nada encontrado com esse filtro.</Vazio>
         ) : (

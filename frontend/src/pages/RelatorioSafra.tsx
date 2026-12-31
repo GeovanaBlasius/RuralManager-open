@@ -17,10 +17,13 @@ import type { PreviaExclusao } from '../lib/exclusao';
 export function RelatorioSafra() {
   const { id } = useParams();
   const { sessao } = useAuth();
-  const { atual: propriedade, propriedades } = usePropriedade();
+  const { atual: propriedade, propriedades, permissoes } = usePropriedade();
   // Excluir a safra inteira e so do titular; o servidor tambem recusa o operador.
   const podeExcluir = podeExcluirVendaOuSafra(sessao?.usuario.perfil);
-  const q = useQuery({ queryKey: ['relatorio-safra', id], queryFn: () => api.get<Dados>(`/api/relatorios/safras/${id}`) });
+  const q = useQuery({
+    queryKey: ['relatorio-safra', id], enabled: permissoes.verValores,
+    queryFn: () => api.get<Dados>(`/api/relatorios/safras/${id}`),
+  });
   const r = q.data;
 
   return (
@@ -44,6 +47,9 @@ export function RelatorioSafra() {
           <Link className="btn secundario pequeno so-computador" to="/">← Início</Link>
         </div>
       </div>
+      {!permissoes.verValores && (
+        <p className="aviso" role="status">O titular não liberou ver os valores desta propriedade, então o relatório fica escondido.</p>
+      )}
       {q.isLoading && <Carregando />}
       <MensagemErro erro={q.error} />
       {r && (

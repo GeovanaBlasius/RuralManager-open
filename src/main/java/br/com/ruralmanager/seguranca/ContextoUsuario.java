@@ -85,4 +85,28 @@ public class ContextoUsuario {
             throw new AcessoProibidoException("Só o titular da conta pode fazer esta exclusão.");
         }
     }
+
+    /** Lancar (criar) nesta propriedade: o titular sempre; o operador se o titular liberou. */
+    public void exigirLancar() {
+        PropriedadeAtual.Acesso a = acessoAtual();
+        if (!a.titular() && !a.podeLancar()) {
+            throw new AcessoProibidoException("O titular não liberou lançar nesta propriedade.");
+        }
+    }
+
+    /** Corrigir ou apagar um lancamento nesta propriedade: o titular sempre; o operador se o titular liberou. */
+    public void exigirEditar() {
+        PropriedadeAtual.Acesso a = acessoAtual();
+        if (!a.titular() && !a.podeEditar()) {
+            throw new AcessoProibidoException("O titular não liberou corrigir ou apagar lançamentos nesta propriedade.");
+        }
+    }
+
+    /** Ver valores em dinheiro (gastos, vendas, resultado): o titular sempre; o operador se o titular liberou. */
+    public void exigirVerValores() {
+        PropriedadeAtual.Acesso a = acessoAtual();
+        if (!a.titular() && !a.podeVerValores()) {
+            throw new AcessoProibidoException("O titular não liberou ver valores nesta propriedade.");
+        }
+    }
 }

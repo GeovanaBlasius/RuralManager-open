@@ -679,3 +679,10 @@ img, svg, video { max-width: 100%; }
 .folha .sub + .campo, .folha p.sub { margin-bottom: 12px; }
 @media print { .faixa-propriedade { display: none !important; } }
 .propriedade-do-relatorio { margin: -6px 0 10px; color: var(--texto-suave); }
+.acoes-equipe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.acesso-propriedade .caixa-marcar { margin: 0; }
+.acesso-propriedade .permissoes { display: grid; gap: 10px; margin-top: 12px; padding-left: 30px; }
+.caixa-marcar.pequena { align-items: flex-start; font-weight: 400; margin: 0; }
+.caixa-marcar.pequena input { margin-top: 2px; }
+.caixa-marcar.pequena > span { display: grid; gap: 2px; }
+.caixa-marcar .dica { color: var(--texto-suave); font-size: 0.82rem; }

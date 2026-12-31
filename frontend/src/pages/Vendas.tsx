@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth';
+import { usePropriedade } from '../propriedade';
 import { podeExcluirVendaOuSafra } from '../resources/permissoes';
 import type { Pagina, Venda } from '../api/types';
 import { dataBr, hojeIso, lerDecimal, moeda, numero } from '../lib/formato';
@@ -19,12 +20,15 @@ interface InfoColheita { sigla: string; estoque: number }
 const txt = (n: number) => String(n).replace('.', ',');
 
 export function Vendas() {
+  const { permissoes } = usePropriedade();
   const [params, setParams] = useSearchParams();
   const [pagina, setPagina] = useState(0);
-  const [aberto, setAberto] = useState<{ venda?: Venda } | null>(params.get('novo') === '1' ? {} : null);
+  const [aberto, setAberto] = useState<{ venda?: Venda } | null>(params.get('novo') === '1' && permissoes.lancar ? {} : null);
 
   const q = useQuery({
     queryKey: ['vendas', pagina],
+    // Vendas mostram valores: sem essa permissao, a lista nem e pedida.
+    enabled: permissoes.verValores,
     queryFn: () => api.get<Pagina<Venda>>(`/api/vendas?pagina=${pagina}&tamanho=20`),
   });
 
@@ -37,18 +41,24 @@ export function Vendas() {
     <>
       <div className="cabecalho-pagina">
         <h1>Vendas</h1>
-        <button className="btn" type="button" onClick={() => setAberto({})}>+ Nova venda</button>
+        {permissoes.lancar && <button className="btn" type="button" onClick={() => setAberto({})}>+ Nova venda</button>}
       </div>
+      {!permissoes.verValores && (
+        <p className="aviso" role="status">
+          O titular não liberou ver os valores nesta propriedade, então a lista de vendas fica escondida.
+          {permissoes.lancar ? ' Você pode registrar vendas normalmente.' : ''}
+        </p>
+      )}
       {q.isLoading && <Carregando />}
       <MensagemErro erro={q.error} />
       {q.data && q.data.total > 0 && <p className="resumo-lista">{q.data.total} {q.data.total === 1 ? 'venda' : 'vendas'}</p>}
       {q.data && q.data.itens.length === 0 && (
         <CartaoVazio icone={Icones.venda} texto="Nenhuma venda ainda. Ao vender, o estoque baixa sozinho."
-          botao="Registrar venda" aoTocar={() => setAberto({})} />
+          botao={permissoes.lancar ? 'Registrar venda' : undefined} aoTocar={() => setAberto({})} />
       )}
       <div className="lista">
         {q.data?.itens.map((v) => (
-          <button key={v.id} type="button" className="item" onClick={() => setAberto({ venda: v })}>
+          <button key={v.id} type="button" className="item" onClick={() => permissoes.editar && setAberto({ venda: v })}>
             <span className="icone-linha">{Icones.venda}</span>
             <div className="corpo">
               <div className="titulo">{v.clienteNome}</div>

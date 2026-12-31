@@ -67,6 +67,7 @@ public class CulturaServico {
 
     @Transactional
     public CulturaResponse criar(CulturaRequest req) {
+        contexto.exigirLancar();
         Safra safra = safras.buscar(req.safraId());
         Produto produto = produto(req.produtoId());
         validarCampos(safra, req);
@@ -80,6 +81,7 @@ public class CulturaServico {
 
     @Transactional
     public CulturaResponse atualizar(Long id, CulturaRequest req) {
+        contexto.exigirEditar();
         Cultura c = buscar(id);
         if (!c.getSafra().getId().equals(req.safraId())) {
             throw new RegraDeNegocioException("Não é possível mover a lavoura para outra safra.");

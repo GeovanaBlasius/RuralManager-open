@@ -42,6 +42,17 @@ export interface PropriedadeResumo {
   id: number;
   nome: string;
   padrao: boolean;
+  /** O que a pessoa pode fazer nela. Ausente (guardado por versao antiga): tudo; o servidor confere sempre. */
+  podeLancar?: boolean;
+  podeEditar?: boolean;
+  podeVerValores?: boolean;
+}
+
+export interface Permissoes { lancar: boolean; editar: boolean; verValores: boolean }
+
+/** O que a tela mostra para a propriedade em uso. So esconde botoes: quem decide e o servidor. */
+export function permissoesDe(p: PropriedadeResumo | null): Permissoes {
+  return { lancar: p?.podeLancar !== false, editar: p?.podeEditar !== false, verValores: p?.podeVerValores !== false };
 }
 
 /**

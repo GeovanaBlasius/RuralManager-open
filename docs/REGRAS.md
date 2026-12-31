@@ -57,7 +57,14 @@ Cada conta (produtor) tem uma ou mais propriedades, e cada registro pertence a u
   ela e põe nela todos os registros, conferindo no fim que nenhum ficou sem propriedade ou na conta
   errada. As colunas `produtor_id` antigas ficam no banco.
 
-Testes: `VariasPropriedadesIT` (isolamento entre propriedades da mesma conta e de contas
+- **Equipe por propriedade**: o titular decide, em cada propriedade, se cada operador entra e se pode
+  lançar (`pode_lancar`), corrigir e apagar (`pode_editar`) e ver valores (`pode_ver_valores`), em
+  `acesso_propriedade`. `ContextoUsuario.exigirLancar/exigirEditar/exigirVerValores` conferem em cada
+  serviço; o titular pode tudo nas próprias propriedades. Sem ver valores ficam fechados a lista e o detalhe
+  de gastos e vendas, o painel e o relatório da safra. Só operadores e propriedades da própria conta.
+
+Testes: `OperadoresPorPropriedadeIT` (permissões por propriedade, acesso tirado na hora com a padrão
+trocada, histórico, e titular ou operador de outra conta recusados), `VariasPropriedadesIT` (isolamento entre propriedades da mesma conta e de contas
 diferentes, padrão, operador, exclusão, reenvio sem internet e chaves compostas) e
 `MigracaoVariasPropriedadesIT` (sobe um banco até a V20 com dados fictícios de dois produtores,
 roda a V21 e confere contagens, donos e acessos).

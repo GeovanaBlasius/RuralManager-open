@@ -59,12 +59,14 @@ public class SaidaServico {
 
     @Transactional
     public SaidaResponse criar(SaidaRequest req) {
+        contexto.exigirLancar();
         return criar(req, null);
     }
 
     /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve a saida ja salva. */
     @Transactional
     public SaidaResponse criar(SaidaRequest req, UUID chaveEnvio) {
+        contexto.exigirLancar();
         if (chaveEnvio != null) {
             var ja = saidas.findByChaveEnvioAndColheita_Cultura_Safra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) return SaidaResponse.de(ja.get());
@@ -81,6 +83,7 @@ public class SaidaServico {
 
     @Transactional
     public SaidaResponse atualizar(Long id, SaidaRequest req) {
+        contexto.exigirEditar();
         Saida s = buscar(id);
         if (!s.getColheita().getId().equals(req.colheitaId())) {
             throw new RegraDeNegocioException("Não é possível mover a saída para outra colheita.");
@@ -100,6 +103,7 @@ public class SaidaServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirEditar();
         Saida s = buscar(id);
         colheitas.buscarTravando(s.getColheita().getId());
         saidas.delete(s);

@@ -70,7 +70,7 @@ public class PropriedadeServico {
         Long eu = contexto.atual().id();
         return jdbc.query("""
                 SELECT p.id, p.nome, p.municipio, p.uf, p.localidade, p.area_ha, p.observacoes, a.papel,
-                       (u.propriedade_padrao_id = p.id) AS padrao
+                       (u.propriedade_padrao_id = p.id) AS padrao, a.pode_lancar, a.pode_editar, a.pode_ver_valores
                   FROM acesso_propriedade a
                   JOIN propriedade p ON p.id = a.propriedade_id
                   JOIN usuario u ON u.id = a.usuario_id
@@ -78,7 +78,11 @@ public class PropriedadeServico {
                  ORDER BY p.nome, p.id
                 """, (rs, i) -> new PropriedadeResponse(rs.getLong("id"), rs.getString("nome"), rs.getString("municipio"),
                 rs.getString("uf"), rs.getString("localidade"), rs.getBigDecimal("area_ha"), rs.getString("observacoes"),
-                rs.getString("papel"), rs.getBoolean("padrao")), eu);
+                rs.getString("papel"), rs.getBoolean("padrao"),
+                // O titular pode tudo na propriedade dele, seja qual for o que esta gravado.
+                "TITULAR".equals(rs.getString("papel")) || rs.getBoolean("pode_lancar"),
+                "TITULAR".equals(rs.getString("papel")) || rs.getBoolean("pode_editar"),
+                "TITULAR".equals(rs.getString("papel")) || rs.getBoolean("pode_ver_valores")), eu);
     }
 
     @Transactional

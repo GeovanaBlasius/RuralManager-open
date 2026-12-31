@@ -39,3 +39,13 @@ describe('propriedade em uso', () => {
     expect(() => gravarPropriedadeEscolhida(1, 10, quebrado)).not.toThrow();
   });
 });
+
+describe('permissões da propriedade em uso', () => {
+  it('o que não veio do servidor conta como liberado (o servidor confere sempre)', async () => {
+    const { permissoesDe } = await import('./propriedadeEscolhida');
+    expect(permissoesDe(null)).toEqual({ lancar: true, editar: true, verValores: true });
+    expect(permissoesDe({ id: 1, nome: 'A', padrao: true })).toEqual({ lancar: true, editar: true, verValores: true });
+    expect(permissoesDe({ id: 1, nome: 'A', padrao: true, podeLancar: true, podeEditar: false, podeVerValores: false }))
+      .toEqual({ lancar: true, editar: false, verValores: false });
+  });
+});

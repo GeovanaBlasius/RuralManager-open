@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api/client';
 import type { Painel as PainelDados } from '../api/types';
 import { useAuth } from '../auth';
+import { usePropriedade } from '../propriedade';
 import { moeda, numero } from '../lib/formato';
 import { Carregando, Icones, MensagemErro, Metrica, tomDoValor } from '../ui/componentes';
 
@@ -71,7 +72,11 @@ function Lancar({ dados, primeiraVez }: { dados: PainelDados; primeiraVez: boole
 
 export function Painel() {
   const { sessao } = useAuth();
-  const q = useQuery({ queryKey: ['painel'], queryFn: () => api.get<PainelDados>('/api/relatorios/painel') });
+  const { permissoes } = usePropriedade();
+  // O Inicio mostra resultado, receita e custo: sem permissao de ver valores, so os atalhos de lancar.
+  const q = useQuery({
+    queryKey: ['painel'], enabled: permissoes.verValores, queryFn: () => api.get<PainelDados>('/api/relatorios/painel'),
+  });
   const nome = sessao?.usuario.nome.split(' ')[0] ?? '';
   // Conta sem nenhuma safra: os tres botoes, o primeiro passo e os numeros zerados; sem a lista vazia.
   const primeiraVez = q.data?.safras.length === 0;
@@ -82,6 +87,20 @@ export function Painel() {
     <>
       <div className="cabecalho-pagina"><h1>Olá, {nome}</h1></div>
 
+      {!permissoes.verValores && (
+        <>
+          {permissoes.lancar && (
+            <nav className="atalhos grandes" aria-label="Lançar">
+              <Link to="/gastos?novo=1">{Icones.gasto}Gasto</Link>
+              <Link to="/colheitas?novo=1">{Icones.colheita}Colheita</Link>
+              <Link to="/vendas?novo=1">{Icones.venda}Venda</Link>
+            </nav>
+          )}
+          <div className="passo-antes" role="status">
+            <p>O titular não liberou ver os valores desta propriedade, então o resultado, a receita e o custo ficam escondidos.</p>
+          </div>
+        </>
+      )}
       {q.isLoading && <Carregando />}
       {semInternet ? (
         <>

@@ -85,12 +85,14 @@ public class ColheitaServico {
 
     @Transactional
     public ColheitaResponse criar(ColheitaRequest req) {
+        contexto.exigirLancar();
         return criar(req, null);
     }
 
     /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve a colheita ja salva. */
     @Transactional
     public ColheitaResponse criar(ColheitaRequest req, UUID chaveEnvio) {
+        contexto.exigirLancar();
         if (chaveEnvio != null) {
             var ja = colheitas.findByChaveEnvioAndCultura_Safra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) {
@@ -109,6 +111,7 @@ public class ColheitaServico {
 
     @Transactional
     public ColheitaResponse atualizar(Long id, ColheitaRequest req) {
+        contexto.exigirEditar();
         Colheita c = buscarTravando(id);
         if (!c.getCultura().getId().equals(req.culturaId())) {
             throw new RegraDeNegocioException("Não é possível mover a colheita para outra lavoura.");

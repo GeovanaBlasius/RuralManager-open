@@ -32,6 +32,7 @@ export function Propriedades() {
   // Sem internet so os nomes estao guardados: a lista aparece, mas sem editar nem excluir.
   const lista: Propriedade[] = detalhes.length > 0 ? detalhes : propriedades.map((p) => ({
     ...p, municipio: null, uf: null, localidade: null, areaHa: null, observacoes: null, papel: 'OPERADOR' as const,
+    podeLancar: p.podeLancar !== false, podeEditar: p.podeEditar !== false, podeVerValores: p.podeVerValores !== false,
   }));
   const semDetalhes = detalhes.length === 0;
 
@@ -65,6 +66,9 @@ export function Propriedades() {
                   {atual?.id === p.id && <span className="etiqueta em-uso">Em uso</span>}
                   {p.padrao && <span className="etiqueta">Padrão</span>}
                   {!semDetalhes && p.papel === 'OPERADOR' && <span className="etiqueta">Você é operador</span>}
+                  {!semDetalhes && p.papel === 'OPERADOR' && !p.podeLancar && <span className="etiqueta">Só consulta</span>}
+                  {!semDetalhes && p.papel === 'OPERADOR' && p.podeLancar && !p.podeEditar && <span className="etiqueta">Lança, sem corrigir</span>}
+                  {!semDetalhes && p.papel === 'OPERADOR' && !p.podeVerValores && <span className="etiqueta">Sem valores</span>}
                 </div>
                 <div className="acoes-propriedade">
                   {atual?.id !== p.id && (

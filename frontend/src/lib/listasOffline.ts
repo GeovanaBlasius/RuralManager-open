@@ -67,7 +67,7 @@ export function lerLista(
 export function guardarPropriedades(s: Armazenamento, c: Cofre, usuarioId: number, lista: PropriedadeResumo[]): Promise<void> {
   return emFila(async () => {
     const g = await ler(s, c, usuarioId);
-    g.propriedades = lista.map(({ id, nome, padrao }) => ({ id, nome, padrao }));
+    g.propriedades = lista.map(({ id, nome, padrao, podeLancar, podeEditar, podeVerValores }) => ({ id, nome, padrao, podeLancar, podeEditar, podeVerValores }));
     // Listas de propriedades que a pessoa nao usa mais (excluida, acesso tirado) saem do aparelho.
     const validas = new Set([SEM_PROPRIEDADE, ...lista.map((p) => String(p.id))]);
     for (const k of Object.keys(g.listas)) if (!validas.has(k)) delete g.listas[k];
