@@ -30,6 +30,9 @@ public enum EventoAuditoria {
     DADOS_EXPORTADOS("Baixou uma cópia dos dados"),
     PROPRIEDADE_CRIADA("Cadastrou uma propriedade"),
     PROPRIEDADE_EXCLUIDA("Excluiu uma propriedade, com tudo o que era dela"),
+    ACESSO_CONCEDIDO("Deu a alguém da equipe acesso a uma propriedade"),
+    ACESSO_ALTERADO("Mudou o que alguém da equipe pode fazer numa propriedade"),
+    ACESSO_REVOGADO("Tirou o acesso de alguém da equipe a uma propriedade"),
     DESCONHECIDO("Atividade");
 
     private final String descricao;

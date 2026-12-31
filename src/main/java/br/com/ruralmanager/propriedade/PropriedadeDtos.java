@@ -12,9 +12,19 @@ public final class PropriedadeDtos {
     private PropriedadeDtos() {
     }
 
-    /** Uma propriedade que a pessoa pode usar, com o papel dela ali. */
+    /** Uma propriedade que a pessoa pode usar, com o papel dela ali e o que ela pode fazer (o titular, tudo). */
     public record PropriedadeResponse(Long id, String nome, String municipio, String uf, String localidade,
-                                      BigDecimal areaHa, String observacoes, String papel, boolean padrao) {
+                                      BigDecimal areaHa, String observacoes, String papel, boolean padrao,
+                                      boolean podeLancar, boolean podeEditar, boolean podeVerValores) {
+    }
+
+    /** O acesso de uma pessoa da equipe a uma propriedade do titular, para a tela Equipe. */
+    public record AcessoDaEquipe(Long propriedadeId, String nome, boolean ativo, boolean podeLancar, boolean podeEditar,
+                                 boolean podeVerValores) {
+    }
+
+    public record AlterarAcesso(@jakarta.validation.constraints.NotNull(message = "Diga se a pessoa tem acesso") Boolean ativo,
+                                boolean podeLancar, boolean podeEditar, boolean podeVerValores) {
     }
 
     public record PropriedadeRequest(

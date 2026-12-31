@@ -1,5 +1,8 @@
 package br.com.ruralmanager.usuario;
 
+import br.com.ruralmanager.propriedade.AcessoDaEquipeServico;
+import br.com.ruralmanager.propriedade.PropriedadeDtos.AcessoDaEquipe;
+import br.com.ruralmanager.propriedade.PropriedadeDtos.AlterarAcesso;
 import br.com.ruralmanager.usuario.UsuarioDtos.NovoOperador;
 import br.com.ruralmanager.usuario.UsuarioDtos.UsuarioResponse;
 import jakarta.validation.Valid;
@@ -12,9 +15,23 @@ import org.springframework.web.bind.annotation.*;
 public class UsuarioController {
 
     private final UsuarioServico servico;
+    private final AcessoDaEquipeServico acessos;
 
-    public UsuarioController(UsuarioServico servico) {
+    public UsuarioController(UsuarioServico servico, AcessoDaEquipeServico acessos) {
         this.servico = servico;
+        this.acessos = acessos;
+    }
+
+    /** Em quais propriedades a pessoa da equipe entra, e o que pode fazer em cada uma. */
+    @GetMapping("/{id}/acessos")
+    public List<AcessoDaEquipe> acessos(@PathVariable Long id) {
+        return acessos.daPessoa(id);
+    }
+
+    @PutMapping("/{id}/acessos/{propriedadeId}")
+    public AcessoDaEquipe alterarAcesso(@PathVariable Long id, @PathVariable Long propriedadeId,
+                                        @Valid @RequestBody AlterarAcesso req) {
+        return acessos.alterar(id, propriedadeId, req);
     }
 
     @GetMapping

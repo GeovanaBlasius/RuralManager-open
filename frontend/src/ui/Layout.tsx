@@ -7,6 +7,7 @@ import { useOpcoes } from '../lib/fontes';
 import { BloqueioPin } from './BloqueioPin';
 import { BotaoSair } from './BotaoSair';
 import { SeletorPropriedade } from './SeletorPropriedade';
+import { usePropriedade } from '../propriedade';
 
 const PRINCIPAIS: { para: string; rotulo: string; icone: ReactNode; fim?: boolean }[] = [
   { para: '/', rotulo: 'Início', icone: Icones.inicio, fim: true },
@@ -55,6 +56,7 @@ function PreCarregarListas() {
 
 export function Layout() {
   const { sessao } = useAuth();
+  const { semNenhuma } = usePropriedade();
   const { pathname } = useLocation();
   const ehProdutor = sessao?.usuario.perfil === 'PRODUTOR';
   const ehProdutorOuOperador = ehProdutor || sessao?.usuario.perfil === 'OPERADOR';
@@ -108,6 +110,11 @@ export function Layout() {
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1}>
           {ehProdutorOuOperador && <SeletorPropriedade />}
+          {ehProdutorOuOperador && semNenhuma && (
+            <div className="aviso erro" role="alert">
+              O titular da conta ainda não liberou nenhuma propriedade para você. Quem libera é o titular, na tela Equipe.
+            </div>
+          )}
           <AvisosDeConexao />
           {ehProdutorOuOperador && <PreCarregarListas />}
           <Outlet />

@@ -6,8 +6,8 @@ import { useAuth } from './auth';
 import { cofreDoAparelho } from './lib/cofre';
 import { guardarPropriedades, lerPropriedades } from './lib/listasOffline';
 import {
-  EVENTO_PROPRIEDADE_SEM_ACESSO, gravarPropriedadeEscolhida, lerPropriedadeEscolhida, resolverPropriedade,
-  type PropriedadeResumo,
+  EVENTO_PROPRIEDADE_SEM_ACESSO, gravarPropriedadeEscolhida, lerPropriedadeEscolhida, permissoesDe, resolverPropriedade,
+  type Permissoes, type PropriedadeResumo,
 } from './lib/propriedadeEscolhida';
 
 interface ContextoPropriedade {
@@ -18,6 +18,10 @@ interface ContextoPropriedade {
   /** A propriedade em uso: tudo o que aparece e tudo o que se lanca e dela. */
   atual: PropriedadeResumo | null;
   carregando: boolean;
+  /** Carregou e a pessoa nao tem acesso a nenhuma propriedade (operador sem propriedade liberada). */
+  semNenhuma: boolean;
+  /** O que a pessoa pode fazer na propriedade em uso (lancar, corrigir, ver valores). */
+  permissoes: Permissoes;
   /** Troca a propriedade em uso: tudo o que estava na tela e descartado e buscado de novo para a outra. */
   trocar: (id: number) => Promise<void>;
 }
@@ -49,7 +53,7 @@ export function ProvedorPropriedade({ children }: { children: ReactNode }) {
       const s = armazenamento();
       try {
         const detalhes = await api.get<Propriedade[]>('/api/propriedades');
-        const resumo = detalhes.map(({ id, nome, padrao }) => ({ id, nome, padrao }));
+        const resumo = detalhes.map(({ id, nome, padrao, podeLancar, podeEditar, podeVerValores }) => ({ id, nome, padrao, podeLancar, podeEditar, podeVerValores }));
         if (s && usuarioId !== undefined) void guardarPropriedades(s, cofreDoAparelho, usuarioId, resumo).catch(() => undefined);
         return { resumo, detalhes };
       } catch (e) {
@@ -80,7 +84,9 @@ export function ProvedorPropriedade({ children }: { children: ReactNode }) {
     setEscolhida(atual.id);
     // A escolhida deste aparelho nao vale mais: o que veio para ela sai da tela.
     if (escolhida !== null) void recarregarTudo();
-  }, [usuarioId, atual, escolhida, recarregarTudo]);
+    // Primeira abertura (sem escolha): o que falhou por nao saber a propriedade e buscado de novo com ela.
+    else void qc.refetchQueries({ type: 'active', predicate: (q) => q.state.status === 'error' });
+  }, [usuarioId, atual, escolhida, recarregarTudo, qc]);
 
   const trocar = useCallback(async (id: number) => {
     if (usuarioId === undefined || id === atual?.id) return;
@@ -102,7 +108,8 @@ export function ProvedorPropriedade({ children }: { children: ReactNode }) {
 
   const valor = useMemo<ContextoPropriedade>(() => ({
     propriedades, detalhes: consulta.data?.detalhes ?? [], atual, carregando: consulta.isLoading, trocar,
-  }), [propriedades, consulta.data, atual, consulta.isLoading, trocar]);
+    semNenhuma: consulta.isSuccess && propriedades.length === 0, permissoes: permissoesDe(atual),
+  }), [propriedades, consulta.data, atual, consulta.isLoading, consulta.isSuccess, trocar]);
 
   return <Ctx.Provider value={valor}>{children}</Ctx.Provider>;
 }

@@ -6,6 +6,15 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Várias propriedades por conta (3 de 3: equipe por propriedade)
+- **Equipe > Propriedades**: o titular escolhe em quais propriedades cada pessoa da equipe entra e, em cada uma, se ela pode **lançar**, **corrigir e apagar** e **ver valores**. Vale na hora, também nos aparelhos em que a pessoa já está logada, e o acesso tirado fica guardado, desligado.
+- O servidor confere as permissões em toda requisição: sem lançar, recusa criar; sem corrigir, recusa mudar e apagar; sem ver valores, recusa a lista de gastos e vendas, o Início e o relatório da safra. Estoque, colheitas e produtividade continuam abertos.
+- Na tela, os botões somem e aparece um aviso dizendo o que o titular não liberou. Em Propriedades, o operador vê o que pode fazer em cada uma.
+- Operador sem nenhuma propriedade liberada vê um aviso.
+- Só operadores da própria conta e só propriedades da própria conta: um operador nunca entra em propriedade de outro titular.
+- Histórico de atividades registra quando o titular dá, muda ou tira o acesso de alguém.
+- Novos endpoints: `GET /api/usuarios/{id}/acessos` e `PUT /api/usuarios/{id}/acessos/{propriedadeId}`. `GET /api/propriedades` passa a dizer o que a pessoa pode fazer em cada uma.
+
 ### Várias propriedades por conta (2 de 3: tela, cadastro e sem internet)
 - **Propriedade em uso no alto de todas as telas**, no celular e no notebook. Com mais de uma, troca-se ali mesmo, e listas, Início, relatórios e formulários recarregam para a propriedade escolhida.
 - **Mais > Propriedades**: trocar, escolher a padrão (cada pessoa a sua), e para o titular cadastrar, editar e excluir. Excluir mostra antes quantas safras, lavouras, colheitas, gastos, saídas, clientes e vendas vão junto e quem perde o acesso, e pede a senha.

@@ -98,6 +98,13 @@ export interface Propriedade {
   observacoes: string | null;
   papel: 'TITULAR' | 'OPERADOR';
   padrao: boolean;
+  podeLancar: boolean;
+  podeEditar: boolean;
+  podeVerValores: boolean;
+}
+/** Em quais propriedades uma pessoa da equipe entra, e o que pode fazer em cada uma. */
+export interface AcessoDaEquipe {
+  propriedadeId: number; nome: string; ativo: boolean; podeLancar: boolean; podeEditar: boolean; podeVerValores: boolean;
 }
 export interface PreviaExclusaoPropriedade {
   nome: string; safras: number; culturas: number; colheitas: number; gastos: number; saidas: number;

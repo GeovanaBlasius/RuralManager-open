@@ -78,6 +78,7 @@ const SECOES: Secao[] = [
       ['Padrão', 'A que abre primeiro. Cada pessoa escolhe a sua em Mais > Propriedades.'],
       ['Sem internet', 'O lançamento vai para a propriedade em que você estava, mesmo se trocar depois.'],
       ['Excluir', 'Só o titular, com a senha. Antes, o app mostra tudo o que vai junto.'],
+      ['Equipe', 'Em Equipe, o titular escolhe em quais propriedades cada pessoa entra e se ela pode lançar, corrigir e ver valores.'],
     ],
   },
 ];

@@ -53,6 +53,7 @@ public class ClienteServico {
 
     @Transactional
     public ClienteResponse criar(ClienteRequest req) {
+        contexto.exigirLancar();
         Long pid = contexto.propriedadeId();
         String doc = documento(req);
         if (clientes.existsByPropriedadeIdAndCpfCnpj(pid, doc)) {
@@ -66,6 +67,7 @@ public class ClienteServico {
 
     @Transactional
     public ClienteResponse atualizar(Long id, ClienteRequest req) {
+        contexto.exigirEditar();
         Cliente c = buscar(id);
         String doc = documento(req);
         if (clientes.existsByPropriedadeIdAndCpfCnpjAndIdNot(c.getPropriedadeId(), doc, id)) {

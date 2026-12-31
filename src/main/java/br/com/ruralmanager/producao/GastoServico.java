@@ -52,6 +52,7 @@ public class GastoServico {
 
     @Transactional(readOnly = true)
     public Pagina<GastoResponse> listar(Long safraId, Pageable pageable) {
+        contexto.exigirVerValores();
         Long pid = contexto.propriedadeId();
         var pagina = safraId == null
                 ? gastos.findBySafra_PropriedadeIdOrderByDataGastoDesc(pid, pageable)
@@ -61,17 +62,20 @@ public class GastoServico {
 
     @Transactional(readOnly = true)
     public GastoResponse obter(Long id) {
+        contexto.exigirVerValores();
         return GastoResponse.de(buscar(id));
     }
 
     @Transactional
     public GastoResponse criar(GastoRequest req) {
+        contexto.exigirLancar();
         return criar(req, null);
     }
 
     /** Com chaveEnvio (lancamento feito sem internet), um reenvio devolve o gasto ja salvo. */
     @Transactional
     public GastoResponse criar(GastoRequest req, UUID chaveEnvio) {
+        contexto.exigirLancar();
         if (chaveEnvio != null) {
             var ja = gastos.findByChaveEnvioAndSafra_PropriedadeId(chaveEnvio, contexto.propriedadeId());
             if (ja.isPresent()) return GastoResponse.de(ja.get());
@@ -88,6 +92,7 @@ public class GastoServico {
 
     @Transactional
     public GastoResponse atualizar(Long id, GastoRequest req) {
+        contexto.exigirEditar();
         Gasto g = buscar(id);
         if (!g.getSafra().getId().equals(req.safraId())) {
             throw new RegraDeNegocioException("Não é possível mover o gasto para outra safra.");
@@ -106,6 +111,7 @@ public class GastoServico {
 
     @Transactional
     public void excluir(Long id) {
+        contexto.exigirEditar();
         gastos.delete(buscar(id));
         auditoria.registrar(EventoAuditoria.GASTO_EXCLUIDO, contexto.atual().id(), contexto.produtorId(), "gasto:" + id);
     }

@@ -56,6 +56,7 @@ public class SafraServico {
 
     @Transactional
     public SafraResponse criar(SafraRequest req) {
+        contexto.exigirLancar();
         Long pid = contexto.propriedadeId();
         validarPeriodo(req.anoInicio(), req.anoFim());
         if (safras.existsByPropriedadeIdAndAnoInicioAndAnoFim(pid, req.anoInicio().shortValue(), req.anoFim().shortValue())) {
@@ -70,6 +71,7 @@ public class SafraServico {
 
     @Transactional
     public SafraResponse atualizar(Long id, SafraRequest req) {
+        contexto.exigirEditar();
         Safra s = buscar(id);
         boolean periodoMudou = s.getAnoInicio() != req.anoInicio() || s.getAnoFim() != req.anoFim();
         if (periodoMudou) {

@@ -61,6 +61,7 @@ public class FaturaServico {
 
     @Transactional(readOnly = true)
     public Pagina<FaturaResponse> listar(Pageable pageable) {
+        contexto.exigirVerValores();
         Page<Fatura> pagina = faturas.findByClientePropriedadeIdOrderByDataCompraDescIdDesc(
                 contexto.propriedadeId(), pageable);
         List<Long> ids = pagina.getContent().stream().map(Fatura::getId).toList();
@@ -72,12 +73,14 @@ public class FaturaServico {
 
     @Transactional(readOnly = true)
     public FaturaResponse obter(Long id) {
+        contexto.exigirVerValores();
         Fatura f = buscar(id);
         return FaturaResponse.de(f, itens.findByFaturaId(id));
     }
 
     @Transactional
     public FaturaResponse criar(FaturaRequest req) {
+        contexto.exigirLancar();
         Cliente cliente = clientes.buscar(req.clienteId());
         datas.naoFutura(req.dataCompra(), "A data da venda");
         validarItensDistintos(req.itens());
@@ -88,6 +91,7 @@ public class FaturaServico {
 
     @Transactional
     public FaturaResponse atualizar(Long id, FaturaRequest req) {
+        contexto.exigirEditar();
         Fatura f = buscar(id);
         if (!f.getCliente().getId().equals(req.clienteId())) {
             throw new RegraDeNegocioException("Não é possível trocar o cliente de uma venda. Exclua e lance de novo.");
