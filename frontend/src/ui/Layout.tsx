@@ -6,6 +6,7 @@ import { Icones } from './componentes';
 import { useOpcoes } from '../lib/fontes';
 import { BloqueioPin } from './BloqueioPin';
 import { BotaoSair } from './BotaoSair';
+import { SeletorPropriedade } from './SeletorPropriedade';
 
 const PRINCIPAIS: { para: string; rotulo: string; icone: ReactNode; fim?: boolean }[] = [
   { para: '/', rotulo: 'Início', icone: Icones.inicio, fim: true },
@@ -39,7 +40,7 @@ const RELATORIO = /^\/safras\/\d+\/relatorio/;
 /** Para onde o botao "voltar" do topo leva nas telas que nao estao na barra de baixo. */
 export function destinoVoltar(pathname: string): { para: string; rotulo: string } | null {
   if (RELATORIO.test(pathname)) return { para: '/', rotulo: 'Início' };
-  if (pathname === '/equipe' || SECUNDARIOS.some((l) => pathname.startsWith(l.para))) return { para: '/mais', rotulo: 'Mais' };
+  if (pathname === '/equipe' || pathname === '/propriedades' || SECUNDARIOS.some((l) => pathname.startsWith(l.para))) return { para: '/mais', rotulo: 'Mais' };
   return null;
 }
 
@@ -106,6 +107,7 @@ export function Layout() {
           {primeiroNome && <span className="usuario">{primeiroNome}</span>}
         </header>
         <main className="conteudo" id="conteudo" tabIndex={-1}>
+          {ehProdutorOuOperador && <SeletorPropriedade />}
           <AvisosDeConexao />
           {ehProdutorOuOperador && <PreCarregarListas />}
           <Outlet />

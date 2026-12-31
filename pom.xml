@@ -130,6 +130,9 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <!-- O servidor conta os dias no horario de Brasilia (RelogioConfig). Os testes tambem,
+                         senao, das 21h a meia-noite, "hoje" no teste ja seria amanha para o servidor. -->
+                    <argLine>-Duser.timezone=America/Sao_Paulo</argLine>
                     <includes>
                         <include>**/*Test.java</include>
                         <include>**/*IT.java</include>

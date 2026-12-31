@@ -156,6 +156,12 @@ public class PropriedadeServico {
             jdbc.update("DELETE FROM " + tabela + " WHERE propriedade_id = ?", id);
         }
         jdbc.update("DELETE FROM propriedade WHERE id = ?", id); // acessos saem junto; padroes viram nulo
+        // Quem tinha a excluida como padrao passa a ter a mais antiga que ainda pode usar.
+        jdbc.update("""
+                UPDATE usuario u SET propriedade_padrao_id =
+                       (SELECT min(a.propriedade_id) FROM acesso_propriedade a WHERE a.usuario_id = u.id AND a.ativo)
+                 WHERE u.produtor_id = ? AND u.propriedade_padrao_id IS NULL
+                """, produtor);
         auditoria.registrarNaPropriedade(EventoAuditoria.PROPRIEDADE_EXCLUIDA, eu, produtor, id, "propriedade:" + id);
     }
 

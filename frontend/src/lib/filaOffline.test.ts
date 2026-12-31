@@ -94,6 +94,25 @@ describe('fila offline', () => {
     expect(await lerFila(s, c)).toHaveLength(3);
   });
 
+  it('cada lançamento vai para a propriedade em que foi feito', async () => {
+    await enfileirar(s, c, { ...item(1, 'no Sítio'), propriedadeId: 10, propriedadeNome: 'Sítio' });
+    await enfileirar(s, c, { ...item(1, 'na Chácara'), propriedadeId: 20, propriedadeNome: 'Chácara' });
+    await enfileirar(s, c, item(1, 'de antes')); // feito antes das várias propriedades: vai para a padrão
+    const destinos: (number | undefined)[] = [];
+    await enviarFila(s, c, 1, async (_c, _corpo, _chave, propriedadeId) => { destinos.push(propriedadeId); });
+    expect(destinos).toEqual([10, 20, undefined]);
+  });
+
+  it('lançamento recusado por falta de acesso à propriedade fica guardado, mesmo depois do prazo', async () => {
+    const a = await enfileirar(s, c, { ...item(1, 'gasto'), propriedadeId: 10 });
+    await enviarFila(s, c, 1, async () => { throw new ApiError(404, 'Você não tem acesso a esta propriedade, ou ela foi excluída.', {}, 'PROPRIEDADE_SEM_ACESSO'); });
+    const depois = Date.parse(a.criadoEm) + (PRAZO_DIAS + 5) * 86_400_000;
+    const fila = await lerFila(s, c, depois);
+    expect(fila).toHaveLength(1);
+    expect(fila[0].erro).toContain('não tem acesso');
+    expect(fila[0].propriedadeId).toBe(10);
+  });
+
   it('permite descartar um item e apagar tudo', async () => {
     const a = await enfileirar(s, c, item(1, 'A'));
     await enfileirar(s, c, item(1, 'B'));

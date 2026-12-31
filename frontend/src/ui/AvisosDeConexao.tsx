@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState } from 'react';
 import { api, EVENTO_API_ACORDANDO } from '../api/client';
 import { useAuth } from '../auth';
+import { CABECALHO_PROPRIEDADE } from '../lib/propriedadeEscolhida';
+import { usePropriedade } from '../propriedade';
 import { cofreDoAparelho } from '../lib/cofre';
 import {
   descartar, diasRestantes, enviarFila, EVENTO_FILA, lerFila, type ItemFila,
@@ -44,7 +46,11 @@ export function AvisosDeConexao() {
     setEnviando(true);
     try {
       const r = await enviarFila(s, cofreDoAparelho, usuarioId,
-        (caminho, corpo, chave) => api.post(caminho, corpo, { 'Idempotency-Key': chave }));
+        // Cada lancamento vai para a propriedade em que foi feito, mesmo que a pessoa tenha trocado depois.
+        (caminho, corpo, chave, propriedadeId) => api.post(caminho, corpo, {
+          'Idempotency-Key': chave,
+          ...(propriedadeId !== undefined ? { [CABECALHO_PROPRIEDADE]: String(propriedadeId) } : {}),
+        }));
       if (r.enviados > 0) await qc.invalidateQueries();
     } finally {
       setEnviando(false);
@@ -72,6 +78,9 @@ export function AvisosDeConexao() {
     };
   }, [recarregar, enviar]);
 
+  const { propriedades } = usePropriedade();
+  // Com mais de uma propriedade, o aviso diz em qual cada lancamento vai entrar.
+  const rotulo = (i: ItemFila) => (propriedades.length > 1 && i.propriedadeNome ? `${i.rotulo} (${i.propriedadeNome})` : i.rotulo);
   const pendentes = fila.filter((i) => !i.erro);
   const recusados = fila.filter((i) => i.erro);
 
@@ -85,7 +94,7 @@ export function AvisosDeConexao() {
       {pendentes.length > 0 && (
         <div className="aviso aviso-conexao" role="status">
           {pendentes.length === 1 ? '1 lançamento aguardando envio' : `${pendentes.length} lançamentos aguardando envio`}:{' '}
-          {pendentes.map((i) => i.rotulo).join(', ')}.{' '}
+          {pendentes.map(rotulo).join(', ')}.{' '}
           {Math.min(...pendentes.map((i) => diasRestantes(i))) <= 3 && (
             <>Se não enviar em {Math.min(...pendentes.map((i) => diasRestantes(i)))} dia(s), o aparelho apaga sozinho.{' '}</>
           )}
@@ -98,7 +107,7 @@ export function AvisosDeConexao() {
       )}
       {recusados.map((i) => (
         <div key={i.id} className="aviso erro" role="alert">
-          O servidor não aceitou &quot;{i.rotulo}&quot;: {i.erro}{' '}
+          O servidor não aceitou &quot;{rotulo(i)}&quot;: {i.erro} O lançamento continua guardado neste aparelho até você descartar.{' '}
           <button type="button" className="btn secundario pequeno"
             onClick={() => { const s = armazenamento(); if (s) void descartar(s, cofreDoAparelho, i.id); }}>
             Descartar

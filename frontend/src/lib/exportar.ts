@@ -24,9 +24,10 @@ export function gerarCsv(linhas: Celula[][]): string {
 }
 
 /** Linhas do relatorio de uma safra: resumo, culturas e gastos por categoria. */
-export function linhasDoRelatorio(r: RelatorioSafra): Celula[][] {
+export function linhasDoRelatorio(r: RelatorioSafra, propriedade?: string): Celula[][] {
   return [
     [`Relatório da safra ${r.rotulo}`],
+    ...(propriedade ? [['Propriedade', propriedade]] : []),
     ['Ano oficial (ano da colheita)', r.anosDaColheita.length ? r.anosDaColheita.join(' e ') : 'sem colheita ainda'],
     [],
     ['Resumo'],

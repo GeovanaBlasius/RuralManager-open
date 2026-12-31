@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ApiError } from './api/client';
 import { App } from './App';
 import { AuthProvider } from './auth';
+import { ProvedorPropriedade } from './propriedade';
 import { acompanharSistema, aplicarTema, lerTema } from './lib/tema';
 import { ProvedorAvisos } from './ui/Toast';
 import './styles.css';
@@ -28,9 +29,11 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <AuthProvider>
-          <ProvedorAvisos>
-            <App />
-          </ProvedorAvisos>
+          <ProvedorPropriedade>
+            <ProvedorAvisos>
+              <App />
+            </ProvedorAvisos>
+          </ProvedorPropriedade>
         </AuthProvider>
       </BrowserRouter>
     </QueryClientProvider>

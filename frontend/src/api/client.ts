@@ -1,4 +1,5 @@
 import { limparSessao, lerSessao } from './sessao';
+import { CABECALHO_PROPRIEDADE, EVENTO_PROPRIEDADE_SEM_ACESSO, gravarPropriedadeEscolhida, lerPropriedadeEscolhida } from '../lib/propriedadeEscolhida';
 
 /** Vazio = mesma origem (proxy no dev, ou API atras do mesmo dominio). Defina VITE_API_URL para hospedar separado. */
 const BASE: string = import.meta.env.VITE_API_URL ?? '';
@@ -95,7 +96,11 @@ async function request<T>(metodo: string, caminho: string, corpo?: unknown, extr
   const cabecalhos: Record<string, string> = { Accept: 'application/json' };
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
   if (sessao) cabecalhos.Authorization = `Bearer ${sessao.token}`;
+  // A propriedade em uso vai em toda chamada; um lancamento guardado sem internet manda a dele (extras).
+  const propriedade = sessao ? lerPropriedadeEscolhida(sessao.usuario.id) : null;
+  if (propriedade !== null) cabecalhos[CABECALHO_PROPRIEDADE] = String(propriedade);
   Object.assign(cabecalhos, extras);
+  const propriedadeDoAparelho = propriedade !== null && cabecalhos[CABECALHO_PROPRIEDADE] === String(propriedade);
 
   const resposta = await buscarComRetentativa(`${BASE}${caminho}`, {
     method: metodo,
@@ -116,6 +121,12 @@ async function request<T>(metodo: string, caminho: string, corpo?: unknown, extr
     if (resposta.status === 401 && sessao) {
       limparSessao();
       window.dispatchEvent(new Event(EVENTO_SESSAO_EXPIRADA));
+    }
+    // A propriedade escolhida neste aparelho foi excluida ou o acesso foi tirado: esquece a escolha e o app
+    // volta para a padrao. Um lancamento guardado de outra propriedade nao mexe na escolha.
+    if (resposta.status === 404 && p.codigo === 'PROPRIEDADE_SEM_ACESSO' && sessao && propriedadeDoAparelho) {
+      gravarPropriedadeEscolhida(sessao.usuario.id, null);
+      window.dispatchEvent(new Event(EVENTO_PROPRIEDADE_SEM_ACESSO));
     }
     throw new ApiError(
       resposta.status,

@@ -68,6 +68,7 @@ O projeto nasceu como uma modelagem completa de 13 entidades, passou por um prot
 - 📦 **Estoque por colheita**: colhido − vendido − outras saídas, nunca negativo (trava no banco contra venda duplicada);
 - 📊 **Painel e relatório da safra**: receita, custo, resultado, margem, custo/ha, receita/ha, produtividade kg/ha e retorno por cultura, com gráficos;
 - 📄 **Exportação**: planilha CSV (abre no Excel em português, protegida contra fórmulas injetadas) e PDF pelo botão "Salvar em PDF";
+- 🗺️ **Várias propriedades** na mesma conta, cada uma com as próprias safras, gastos, colheitas, clientes e vendas; a propriedade em uso aparece no alto de todas as telas;
 - 👨‍👩‍👧 **Equipe**: o titular adiciona operadores (pai, cônjuge, filho, contador) que lançam dados na mesma conta;
 - 📶 **Sem internet, com segurança**: gasto e colheita lançados sem sinal ficam no aparelho **cifrados** (AES-GCM, chave que não sai do aparelho), saem assim que o servidor confirma e não duplicam no reenvio. Funciona no navegador e instalado (instalado é mais garantido, principalmente no iPhone). Veja [docs/DADOS-NO-APARELHO.md](docs/DADOS-NO-APARELHO.md);
 - 🔒 **PIN do app** opcional, e sair da conta apaga deste aparelho tudo o que é da conta;

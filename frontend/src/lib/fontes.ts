@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { api, ApiError } from '../api/client';
 import { useAuth } from '../auth';
+import { usePropriedade } from '../propriedade';
 import { cofreDoAparelho } from './cofre';
 import { guardarLista, lerLista } from './listasOffline';
 import type { Cliente, Colheita, Cultura, Item, Pagina, Safra, Unidade } from '../api/types';
@@ -81,8 +82,9 @@ function armazenamento(): Storage | null {
 export function useOpcoes(fonte: Fonte, ativo = true): { opcoes: Opcao[]; carregando: boolean } {
   const d = FONTES[fonte];
   const usuarioId = useAuth().sessao?.usuario.id;
+  const propriedadeId = usePropriedade().atual?.id ?? null;
   const q = useQuery({
-    queryKey: ['opcoes', fonte],
+    queryKey: ['opcoes', fonte, propriedadeId],
     enabled: ativo,
     staleTime: 30_000,
     queryFn: async (): Promise<Opcao[]> => {
@@ -92,11 +94,11 @@ export function useOpcoes(fonte: Fonte, ativo = true): { opcoes: Opcao[]; carreg
         const itens = Array.isArray(r) ? r : r.itens;
         const opcoes = itens.map(d.mapa);
         // So nomes e ids, cifrados, para o formulario abrir na roca sem sinal (lib/listasOffline.ts).
-        if (s && usuarioId !== undefined) void guardarLista(s, cofreDoAparelho, usuarioId, fonte, opcoes).catch(() => undefined);
+        if (s && usuarioId !== undefined) void guardarLista(s, cofreDoAparelho, usuarioId, propriedadeId, fonte, opcoes).catch(() => undefined);
         return opcoes;
       } catch (e) {
         if (e instanceof ApiError && e.status === 0 && s && usuarioId !== undefined) {
-          const guardada = await lerLista(s, cofreDoAparelho, usuarioId, fonte).catch(() => null);
+          const guardada = await lerLista(s, cofreDoAparelho, usuarioId, propriedadeId, fonte).catch(() => null);
           if (guardada) return guardada;
         }
         throw e;

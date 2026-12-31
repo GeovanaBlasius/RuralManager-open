@@ -3,13 +3,15 @@ import { cofreDoAparelho } from './cofre';
 import { apagarFila, lerFila } from './filaOffline';
 import { apagarListas } from './listasOffline';
 import { removerPin } from './pin';
+import { PREFIXO_PROPRIEDADE } from './propriedadeEscolhida';
 
 /**
  * Tudo o que o app guarda neste aparelho, num lugar so:
  *  - sessao de login (token de curta duracao, nome e e-mail): api/sessao.ts
  *  - lancamentos aguardando envio, cifrados: lib/filaOffline.ts
  *  - nomes das listas de escolha para lancar sem internet, cifrados: lib/listasOffline.ts
- *  - a ultima safra e unidade usadas (so o numero de cada uma): lib/ultimaEscolha.ts
+ *  - a ultima safra e unidade usadas (so o numero de cada uma, por propriedade): lib/ultimaEscolha.ts
+ *  - qual propriedade esta em uso (so o numero dela): lib/propriedadeEscolhida.ts
  *  - o PIN opcional (so um resumo dele, nunca o PIN): lib/pin.ts
  *  - tema e "aviso de privacidade ja lido": nao identificam ninguem e ficam.
  * O service worker guarda so as telas do app (HTML, JS, CSS e icones), nunca respostas da API.
@@ -32,7 +34,7 @@ export async function apagarDadosDoAparelho(): Promise<void> {
     removerPin(s);
     for (let i = s.length - 1; i >= 0; i--) {
       const k = s.key(i);
-      if (k?.startsWith('rm:ultima:')) s.removeItem(k);
+      if (k?.startsWith('rm:ultima:') || k?.startsWith(PREFIXO_PROPRIEDADE)) s.removeItem(k);
     }
   }
   await cofreDoAparelho.esquecerChave();

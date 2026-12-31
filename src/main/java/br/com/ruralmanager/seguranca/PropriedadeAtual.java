@@ -1,7 +1,7 @@
 package br.com.ruralmanager.seguranca;
 
 import br.com.ruralmanager.comum.AcessoProibidoException;
-import br.com.ruralmanager.comum.RecursoNaoEncontradoException;
+import br.com.ruralmanager.comum.PropriedadeSemAcessoException;
 import br.com.ruralmanager.comum.RegraDeNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
@@ -87,11 +87,11 @@ public class PropriedadeAtual {
             try {
                 id = Long.parseLong(cabecalho);
             } catch (NumberFormatException e) {
-                throw new RecursoNaoEncontradoException("Propriedade");
+                throw new PropriedadeSemAcessoException();
             }
             List<Acesso> um = jdbc.query(SQL + " AND a.propriedade_id = ?", PropriedadeAtual::linha, usuarioId, id);
             if (um.isEmpty()) {
-                throw new RecursoNaoEncontradoException("Propriedade");
+                throw new PropriedadeSemAcessoException();
             }
             return um.get(0);
         }

@@ -433,6 +433,12 @@ export function Mais() {
         <div key={grupo}>
           <h2 className="secao">{grupo}</h2>
           <div className="lista">
+            {grupo === 'Cadastros' && (sessao?.usuario.perfil === 'PRODUTOR' || sessao?.usuario.perfil === 'OPERADOR') && (
+              <Link to="/propriedades" className="item" style={{ textDecoration: 'none', color: 'inherit' }}>
+                <span style={{ width: 24, height: 24, color: 'var(--verde)' }}>{Icones.local}</span>
+                <div className="corpo"><div className="titulo">Propriedades</div><div className="sub">Trocar, cadastrar e escolher a padrão</div></div>
+              </Link>
+            )}
             {LINKS_SECUNDARIOS.filter((l) => l.grupo === grupo).map((l) => (
               <Link key={l.para} to={l.para} className="item" style={{ textDecoration: 'none', color: 'inherit' }}>
                 <span style={{ width: 24, height: 24, color: 'var(--verde)' }}>{l.icone}</span>

@@ -10,13 +10,21 @@ import type { Cofre } from './cofre';
  *  - a fila fica cifrada (lib/cofre.ts), nunca em texto aberto;
  *  - cada item tem uma chave unica gerada aqui, mandada no cabecalho Idempotency-Key: se a resposta se
  *    perder e o app enviar de novo, o servidor devolve o registro ja salvo em vez de duplicar;
- *  - item com mais de PRAZO_DIAS sem conseguir enviar e apagado (o aviso mostra quantos dias faltam);
- *  - cada item guarda o usuario que o criou: ninguem envia lancamento de outra conta.
+ *  - item com mais de PRAZO_DIAS sem conseguir enviar e apagado (o aviso mostra quantos dias faltam); o
+ *    recusado pelo servidor fica ate a pessoa descartar, porque so ela sabe o que fazer com ele;
+ *  - cada item guarda o usuario que o criou: ninguem envia lancamento de outra conta;
+ *  - cada item guarda a propriedade em que foi feito e vai para ela, mesmo que a pessoa troque de propriedade
+ *    antes de a internet voltar. Se o servidor recusar (acesso tirado, propriedade excluida), o item fica
+ *    guardado com o motivo, para a pessoa ver e decidir; nada some sem aviso.
  */
 export interface ItemFila {
   /** Tambem e a chave de envio (Idempotency-Key). */
   id: string;
   usuarioId: number;
+  /** Propriedade em que foi lancado. Itens de antes das varias propriedades nao tem: vao para a padrao. */
+  propriedadeId?: number;
+  /** Nome da propriedade, para o aviso mostrar onde o lancamento vai entrar. */
+  propriedadeNome?: string;
   caminho: string;
   corpo: unknown;
   /** Texto curto para a pessoa reconhecer o item (ex.: "Gasto: Adubo"). */
@@ -85,7 +93,7 @@ async function ler(s: Armazenamento, c: Cofre, agora: number): Promise<ItemFila[
       // ignorada
     }
   }
-  const valida = lista.filter((i) => Date.parse(i.criadoEm) + PRAZO_DIAS * DIA > agora);
+  const valida = lista.filter((i) => i.erro || Date.parse(i.criadoEm) + PRAZO_DIAS * DIA > agora);
   if (antiga || valida.length !== lista.length) {
     await gravar(s, c, valida);
     s.removeItem(CHAVE_FILA_ANTIGA);
@@ -135,14 +143,14 @@ export function enviarFila(
   s: Armazenamento,
   c: Cofre,
   usuarioId: number,
-  postar: (caminho: string, corpo: unknown, chaveEnvio: string) => Promise<unknown>,
+  postar: (caminho: string, corpo: unknown, chaveEnvio: string, propriedadeId?: number) => Promise<unknown>,
 ): Promise<ResumoEnvio> {
   return emFila(async () => {
     const resumo: ResumoEnvio = { enviados: 0, recusados: 0, interrompido: false };
     for (const item of await ler(s, c, Date.now())) {
       if (item.usuarioId !== usuarioId || item.erro) continue;
       try {
-        await postar(item.caminho, item.corpo, item.id);
+        await postar(item.caminho, item.corpo, item.id, item.propriedadeId);
         await gravar(s, c, (await ler(s, c, Date.now())).filter((i) => i.id !== item.id));
         resumo.enviados++;
       } catch (e) {

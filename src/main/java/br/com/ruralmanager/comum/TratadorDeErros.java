@@ -45,6 +45,13 @@ public class TratadorDeErros {
         return problema(HttpStatus.SERVICE_UNAVAILABLE, "Serviço indisponível", e.getMessage());
     }
 
+    @ExceptionHandler(PropriedadeSemAcessoException.class)
+    ProblemDetail propriedadeSemAcesso(PropriedadeSemAcessoException e) {
+        ProblemDetail p = problema(HttpStatus.NOT_FOUND, "Propriedade não encontrada", e.getMessage());
+        p.setProperty("codigo", "PROPRIEDADE_SEM_ACESSO");
+        return p;
+    }
+
     @ExceptionHandler(EmailNaoVerificadoException.class)
     ProblemDetail emailNaoVerificado(EmailNaoVerificadoException e) {
         ProblemDetail p = problema(HttpStatus.FORBIDDEN, "E-mail não confirmado", e.getMessage());
