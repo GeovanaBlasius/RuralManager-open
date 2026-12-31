@@ -15,6 +15,15 @@ describe('última escolha', () => {
     expect(valoresSugeridos(arm, 7, ['colheitaId'])).toEqual({}); // formulario sem safra
   });
 
+  it('lembra separado por propriedade', () => {
+    const arm = memoria();
+    lembrarEscolhas(arm, 7, { safraId: '3' }, 10);
+    lembrarEscolhas(arm, 7, { safraId: '9' }, 20);
+    expect(valoresSugeridos(arm, 7, ['safraId'], undefined, 10)).toEqual({ safraId: '3' });
+    expect(valoresSugeridos(arm, 7, ['safraId'], undefined, 20)).toEqual({ safraId: '9' });
+    expect(valoresSugeridos(arm, 7, ['safraId'], undefined, 30)).toEqual({});
+  });
+
   it('o filtro da tela vence a lembrança', () => {
     const arm = memoria();
     lembrarEscolhas(arm, 1, { safraId: '3' });

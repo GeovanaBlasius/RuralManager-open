@@ -8,10 +8,11 @@ e o que o sistema faz em cada um. Vale para quem mantém o projeto e para quem r
 | O quê | Onde | Por quanto tempo | Protegido como |
 |---|---|---|---|
 | Sessão de login (token, nome, e-mail, perfil) | `localStorage` `rm.sessao` | 8 horas (sem internet, até 7 dias, só para continuar lançando) | Token curto; a API recusa token vencido e o que foi encerrado (troca de senha, sair de todos, conta desativada) |
-| Lançamentos feitos sem internet | `localStorage` `rm:fila-cifrada` | Até o servidor confirmar, no máximo 7 dias | Cifrado (AES-GCM 256) |
-| Nomes das listas de escolha (safras, culturas, categorias, unidades, destinos) | `localStorage` `rm:listas-cifradas` | Até sair da conta; trocadas a cada abertura com internet | Cifrado; só nome e id, nada de valores, clientes ou estoque |
+| Lançamentos feitos sem internet, cada um com a propriedade em que foi feito | `localStorage` `rm:fila-cifrada` | Até o servidor confirmar, no máximo 7 dias; o que o servidor recusou fica até a pessoa descartar | Cifrado (AES-GCM 256) |
+| Nomes das listas de escolha (safras, culturas, categorias, unidades, destinos), separados por propriedade, e os nomes das propriedades | `localStorage` `rm:listas-cifradas` | Até sair da conta; trocadas a cada abertura com internet | Cifrado; só nome e id, nada de valores, clientes ou estoque |
 | Chave da cifra | IndexedDB `rm-cofre` | Até sair da conta | Chave **não exportável**: nem o próprio app lê os bytes dela |
-| Última safra e unidade usadas | `localStorage` `rm:ultima:*` | Até sair da conta | Só o número de cada uma |
+| Última safra e unidade usadas, por propriedade | `localStorage` `rm:ultima:*` | Até sair da conta | Só o número de cada uma |
+| Propriedade em uso | `localStorage` `rm:propriedade:*` | Até sair da conta | Só o número da propriedade; o servidor confere o acesso em toda chamada |
 | PIN do app (opcional) | `localStorage` `rm:pin` | Até desligar ou sair | Só um resumo PBKDF2-SHA-256 com sal, nunca o PIN |
 | Tema, aviso de privacidade lido | `localStorage` | Sempre | Não identifica ninguém |
 | Telas do app (HTML, JS, CSS, ícones) | Cache do service worker | Até a próxima versão | Não contém dados |
@@ -39,6 +40,11 @@ o PIN do app (Mais > PIN do app), que tranca a tela ao abrir e depois de 5 minut
 - Reenvio sem duplicar: cada lançamento leva uma chave gerada no aparelho no cabeçalho `Idempotency-Key`;
   se a resposta se perder e o app enviar de novo, o servidor devolve o registro já salvo (colunas
   `chave_envio`, migração V17, índice único). Teste: `ReenvioOfflineIT`.
+- **Várias propriedades:** cada lançamento guarda a propriedade em que foi feito e vai para ela (cabeçalho
+  `X-Propriedade-Id`), mesmo que a pessoa troque de propriedade antes de a internet voltar. Se o servidor
+  recusar (acesso tirado, propriedade excluída, chave já usada em outra propriedade), o lançamento fica
+  guardado com o motivo até a pessoa descartar. Lançamentos de antes das várias propriedades vão para a
+  padrão. Testes: `filaOffline.test.ts`, `VariasPropriedadesIT`.
 
 ## Outros lugares onde dado pessoal poderia escapar
 

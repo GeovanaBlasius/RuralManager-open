@@ -88,3 +88,18 @@ export interface EstoqueColheita {
   colheitaId: number; produto: string; variedade: string; safra: string; dataColheita: string; anoDaColheita: number;
   unidade: string; colhido: number; vendido: number; destinado: number; estoque: number;
 }
+export interface Propriedade {
+  id: number;
+  nome: string;
+  municipio: string | null;
+  uf: string | null;
+  localidade: string | null;
+  areaHa: number | null;
+  observacoes: string | null;
+  papel: 'TITULAR' | 'OPERADOR';
+  padrao: boolean;
+}
+export interface PreviaExclusaoPropriedade {
+  nome: string; safras: number; culturas: number; colheitas: number; gastos: number; saidas: number;
+  clientes: number; vendas: number; pessoasComAcesso: number;
+}

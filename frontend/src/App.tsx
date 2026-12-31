@@ -10,6 +10,7 @@ import { ConfigurarPin } from './pages/ConfigurarPin';
 import { Mais } from './pages/Mais';
 import { Painel } from './pages/Painel';
 import { Privacidade, Termos } from './pages/Legal';
+import { Propriedades } from './pages/Propriedades';
 import { RelatorioSafra } from './pages/RelatorioSafra';
 import { Vendas } from './pages/Vendas';
 import { CrudPagina } from './resources/CrudPagina';
@@ -41,6 +42,7 @@ export function App() {
         <Route path="estoque" element={<Estoque />} />
         <Route path="cadastros" element={<Cadastros />} />
         <Route path="equipe" element={<Equipe />} />
+        <Route path="propriedades" element={<Propriedades />} />
         <Route path="suporte" element={<CrudPagina recurso={suporte} />} />
         <Route path="mais" element={<Mais />} />
         <Route path="guia" element={<Guia />} />

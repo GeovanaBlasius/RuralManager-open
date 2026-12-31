@@ -6,6 +6,16 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Várias propriedades por conta (2 de 3: tela, cadastro e sem internet)
+- **Propriedade em uso no alto de todas as telas**, no celular e no notebook. Com mais de uma, troca-se ali mesmo, e listas, Início, relatórios e formulários recarregam para a propriedade escolhida.
+- **Mais > Propriedades**: trocar, escolher a padrão (cada pessoa a sua), e para o titular cadastrar, editar e excluir. Excluir mostra antes quantas safras, lavouras, colheitas, gastos, saídas, clientes e vendas vão junto e quem perde o acesso, e pede a senha.
+- **Sem internet**: cada lançamento guarda a propriedade em que foi feito e vai para ela, mesmo depois de trocar. O aviso diz em qual propriedade cada um vai entrar. O que o servidor recusar fica guardado com o motivo até a pessoa descartar, também depois dos 7 dias.
+- Listas guardadas para lançar sem internet e a última safra e unidade usadas ficam separadas por propriedade.
+- Relatório da safra, PDF e planilha mostram a propriedade.
+- Se a propriedade escolhida for excluída ou o acesso for tirado, o app volta sozinho para a padrão (a API responde com o código `PROPRIEDADE_SEM_ACESSO`). Excluir a propriedade padrão faz a mais antiga que sobrou virar a padrão.
+- Guia de uso com a seção Propriedades.
+- Os testes do servidor rodam no horário de Brasília, como o servidor; antes, das 21h à meia-noite, os testes com a data de hoje falhavam.
+
 ### Várias propriedades por conta (1 de 3: banco e servidor)
 - Cada conta pode ter **várias propriedades**, e cada propriedade tem os próprios registros: safras, lavouras, colheitas, gastos, saídas, clientes e vendas (migração V21, tabelas `propriedade` e `acesso_propriedade`). A tela ainda não muda; o seletor de propriedade vem no próximo PR.
 - A migração cria uma "Minha propriedade" para cada conta e põe nela tudo o que já existia, sem apagar nada. Ela confere que todo registro ganhou propriedade e que nenhum ficou na conta errada, e desfaz tudo se algo não bater. As colunas antigas (`produtor_id`) continuam no banco.

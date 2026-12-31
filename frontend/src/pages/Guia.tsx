@@ -70,6 +70,16 @@ const SECOES: Secao[] = [
       ['Dúvida ou erro', 'Mais > Suporte.'],
     ],
   },
+  {
+    id: 'propriedades', titulo: 'Propriedades', icone: Icones.local, para: '/propriedades',
+    itens: [
+      ['O que é', 'Cada propriedade tem as próprias safras, culturas, gastos, colheitas, clientes e vendas.'],
+      ['Qual está em uso', 'Aparece no alto de todas as telas. Com mais de uma, troque ali mesmo.'],
+      ['Padrão', 'A que abre primeiro. Cada pessoa escolhe a sua em Mais > Propriedades.'],
+      ['Sem internet', 'O lançamento vai para a propriedade em que você estava, mesmo se trocar depois.'],
+      ['Excluir', 'Só o titular, com a senha. Antes, o app mostra tudo o que vai junto.'],
+    ],
+  },
 ];
 
 export function Guia() {

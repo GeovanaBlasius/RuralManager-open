@@ -5,6 +5,7 @@ import { api, ApiError } from '../api/client';
 import type { Pagina } from '../api/types';
 import { CampoForm, CartaoVazio, Carregando, Folha, MensagemErro, Vazio } from '../ui/componentes';
 import { useAuth } from '../auth';
+import { usePropriedade } from '../propriedade';
 import { podeExcluir } from './permissoes';
 import { oQueVaiJunto, type PreviaExclusao } from '../lib/exclusao';
 import { cofreDoAparelho } from '../lib/cofre';
@@ -36,6 +37,7 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
     return () => clearTimeout(t);
   }, [texto]);
   const { sessao } = useAuth();
+  const { atual: propriedadeAtual } = usePropriedade();
   const [aberto, setAberto] = useState<{ registro?: T } | null>(
     params.get('novo') === '1' && criar ? {} : null,
   );
@@ -72,7 +74,7 @@ export function CrudPagina<T extends { id: number }>({ recurso, podeEditar = tru
   // Formulario novo ja vem com a safra do filtro da tela ou a ultima usada neste aparelho.
   const sugeridos = sessao
     ? valoresSugeridos(window.localStorage, sessao.usuario.id, recurso.campos.map((c) => c.nome),
-      recurso.filtro ? { parametro: recurso.filtro.parametro, valor: filtro } : undefined)
+      recurso.filtro ? { parametro: recurso.filtro.parametro, valor: filtro } : undefined, propriedadeAtual?.id)
     : {};
   const novo = `${recurso.feminino ? 'Nova' : 'Novo'}`;
 
@@ -185,6 +187,7 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
   const [tocado, setTocado] = useState(false);
 
   const { sessao } = useAuth();
+  const { atual: propriedade } = usePropriedade();
   const avisar = useAvisar();
   const nomeSingular = `${recurso.singular[0].toUpperCase()}${recurso.singular.slice(1)}`;
   // Exclusao em cascata e de cadastros (clientes) e so do titular; o servidor tambem recusa.
@@ -201,6 +204,7 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
         if (offline && sessao && RECURSOS_NA_FILA.has(recurso.chave) && !aninhado) {
           await enfileirar(window.localStorage, cofreDoAparelho, {
             usuarioId: sessao.usuario.id,
+            ...(propriedade ? { propriedadeId: propriedade.id, propriedadeNome: propriedade.nome } : {}),
             caminho: recurso.caminho,
             corpo: recurso.paraPayload(valores),
             rotulo: `${nomeSingular}: ${valores.descricao || (valores.valor ? `R$ ${valores.valor}` : '') || (valores.quantidade ? `${valores.quantidade}` : '') || 'novo'}`,
@@ -211,7 +215,7 @@ export function FormularioRecurso<T extends { id: number }>({ recurso, registro,
       }
     },
     onSuccess: async (resultado) => {
-      if (sessao) lembrarEscolhas(window.localStorage, sessao.usuario.id, valores);
+      if (sessao) lembrarEscolhas(window.localStorage, sessao.usuario.id, valores, propriedade?.id);
       avisar(
         resultado === undefined && !editando
           ? 'Sem internet: guardado no aparelho, envia sozinho quando a conexão voltar.'

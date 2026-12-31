@@ -197,6 +197,22 @@ class VariasPropriedadesIT extends IntegrationTestBase {
                 .isEqualTo(HttpStatus.NOT_FOUND);
         assertThat(get("/api/propriedades/" + propDoOutro + "/exclusao", titular.token(), Object.class).getStatusCode())
                 .isEqualTo(HttpStatus.NOT_FOUND);
+        // O app reconhece o caso e volta para uma propriedade que a pessoa pode usar.
+        @SuppressWarnings("unchecked")
+        Map<String, Object> corpo = getEm(propDoOutro, titular.token(), "/api/safras", Map.class).getBody();
+        assertThat(corpo).containsEntry("codigo", "PROPRIEDADE_SEM_ACESSO");
+    }
+
+    @Test
+    void excluirAPadraoEscolheOutraPadrao() {
+        put("/api/propriedades/" + propB + "/padrao", titular.token(), null, PropriedadeResponse.class);
+        assertThat(post("/api/propriedades/" + propB + "/excluir", titular.token(), new ExcluirRequest(SENHA), Void.class)
+                .getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+        PropriedadeResponse[] lista = get("/api/propriedades", titular.token(), PropriedadeResponse[].class).getBody();
+        assertThat(lista).hasSize(1);
+        assertThat(lista[0].id()).isEqualTo(propA);
+        assertThat(lista[0].padrao()).isTrue();
+        assertThat(get("/api/safras", titular.token(), Object.class).getStatusCode()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
