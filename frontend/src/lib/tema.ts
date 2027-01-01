@@ -6,7 +6,8 @@
 export type Tema = 'auto' | 'claro' | 'escuro';
 
 const CHAVE = 'rm:tema';
-const COR_TOPO = { claro: '#16a34a', escuro: '#22c55e' } as const;
+// Cor da barra do sistema (celular): o verde-floresta da marca nos dois temas, igual ao topo do app.
+const COR_TOPO = { claro: '#1d5a3a', escuro: '#1d5a3a' } as const;
 
 export function lerTema(armazenamento: Pick<Storage, 'getItem'> = window.localStorage): Tema {
   try {

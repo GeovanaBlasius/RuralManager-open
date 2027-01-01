@@ -6,6 +6,15 @@ para o mais antigo. Quem abre um PR acrescenta uma linha na seção **Ainda não
 
 ## Ainda não publicado
 
+### Nova identidade visual (redesign 1 de 5: cores, componentes e temas)
+- Cores novas: verde-floresta na marca e no topo do celular, verde natural nos botões e neutros esverdeados no fundo. O tema escuro não usa mais preto puro e o claro não usa mais branco puro.
+- Botões, campos, listas, cartões, abas, janelas e avisos sem gradiente, sem brilho e sem efeito de vidro. Cantos menos arredondados, sombras suaves e bordas discretas.
+- Campos com contorno visível (3:1) e anel de foco ao digitar. Botão de excluir continua vermelho ao passar o mouse.
+- Carregamento mostra uma rodinha discreta, parada para quem pediu menos movimento no aparelho.
+- Barra do sistema e ícone instalado usam o verde-floresta nos dois temas.
+- Novo teste confere o contraste de todas as cores dos dois temas (WCAG 2.2 AA) e que nenhum componente volta a usar gradiente.
+- Só visual: nenhuma regra, tela, API, banco, login, permissão ou modo sem internet mudou. Detalhes em [docs/IDENTIDADE-VISUAL.md](docs/IDENTIDADE-VISUAL.md).
+
 ### Várias propriedades por conta (3 de 3: equipe por propriedade)
 - **Equipe > Propriedades**: o titular escolhe em quais propriedades cada pessoa da equipe entra e, em cada uma, se ela pode **lançar**, **corrigir e apagar** e **ver valores**. Vale na hora, também nos aparelhos em que a pessoa já está logada, e o acesso tirado fica guardado, desligado.
 - O servidor confere as permissões em toda requisição: sem lançar, recusa criar; sem corrigir, recusa mudar e apagar; sem ver valores, recusa a lista de gastos e vendas, o Início e o relatório da safra. Estoque, colheitas e produtividade continuam abertos.
