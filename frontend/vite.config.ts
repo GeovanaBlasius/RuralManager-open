@@ -20,8 +20,8 @@ export default defineConfig({
         display: 'standalone',
         // 'any': no celular gira normal; no computador e no tablet a janela instalada nao fica travada em pe.
         orientation: 'any',
-        background_color: '#0a0d0a',
-        theme_color: '#22c55e',
+        background_color: '#111714',
+        theme_color: '#1d5a3a',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -47,5 +47,6 @@ export default defineConfig({
     // Em desenvolvimento a API roda em outra porta; o proxy evita CORS e mantem o front sem URL fixa.
     proxy: { '/api': 'http://localhost:8080' },
   },
-  test: { environment: 'node' },
+  // css.include: o teste de contraste le o styles.css como texto (?raw).
+  test: { environment: 'node', css: { include: [/styles\.css/] } },
 });
